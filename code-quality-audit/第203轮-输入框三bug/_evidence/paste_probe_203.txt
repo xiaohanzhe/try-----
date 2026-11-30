@@ -1,0 +1,15 @@
+=== 方式1：直接 te.paste() ===
+textChanged 触发次数: 1
+最终 toPlainText(): 'PROBE_粘贴测试_123'
+等于一份: True
+等于两份: False
+份数（按内容长度/单份长度）: 1.0
+
+=== 方式2：QTest 发 Ctrl+V ===
+textChanged 触发次数: 1
+最终 toPlainText(): 'PROBE_粘贴测试_123'
+等于一份: True
+等于两份: False
+
+=== 补充：clipboard 实际内容 ===
+clipboard.text(): 'PROBE_粘贴测试_123'

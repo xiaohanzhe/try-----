@@ -2628,9 +2628,28 @@ class DialogueUI(QWidget):
                 screen = QApplication.desktop().availableGeometry()
                 left, top, right, bottom = screen.left(), screen.top(), screen.right(), screen.bottom()
 
-            # 水平居中，垂直贴底
-            center_x = (left + right) // 2 - dw // 2
-            bottom_y = bottom - dh - 4
+            # ★ 203轮：优先贴宠物头顶（拿得到宠物矩形时），否则退回屏幕底部居中。
+            #   宠物本体是 42×82 量级的小窗，长文本对话框贴屏幕底部会与它重叠，
+            #   改贴它头顶上方即可让出空间。
+            pet_geom = None
+            try:
+                _pet = getattr(self, 'parent', None)
+                if _pet is not None:
+                    _pg = _pet.frameGeometry()
+                    if _pet.isVisible() and _pg.width() > 0 and _pg.height() > 0:
+                        pet_geom = _pg
+            except Exception:
+                pet_geom = None
+
+            if pet_geom is not None:
+                center_x = pet_geom.center().x() - dw // 2
+                bottom_y = pet_geom.top() - 4 - dh
+            else:
+                # 拿不到宠物矩形：保持原「水平居中，垂直贴底」
+                center_x = (left + right) // 2 - dw // 2
+                bottom_y = bottom - dh - 4
+            # 水平 clamp：不出屏幕（对话框可能比宠物上方可容纳空间更宽）
+            center_x = max(left, min(center_x, right - dw))
             # 修复：_follow_timer 每 100ms 调用本函数，位置没变时不要重复 move
             # （重复 move 会持续触发窗口移动事件，浪费 CPU 且可能引起轻微抖动）
             if (center_x, bottom_y) != getattr(self, '_last_anchor_pos', None):
@@ -2720,6 +2739,15 @@ class DialogueUI(QWidget):
         if not user_input:
             return
         self.input_field.clear()
+
+        # ★ 203轮：清空后重置输入法预编辑缓冲。中文输入法（拼音）的组合串
+        #   不随 QTextEdit.clear() 清掉，会在下一拍被 IME 重新 commit 回来，
+        #   表象就是「发完字还在/又冒出来」。
+        try:
+            from PyQt5.QtGui import QGuiApplication
+            QGuiApplication.inputMethod().reset()
+        except Exception:
+            pass
 
         # —— "训练"钩子：从对话里记住主人的名字/喜好（显式自述，非被动追踪）——
         self._learn_from_user_input(user_input)
