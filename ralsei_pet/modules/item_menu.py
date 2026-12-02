@@ -536,6 +536,9 @@ class ItemMenu(object):
 
         if k == 'menu':
             return self.close()
+        # ★ 204轮：根页按取消(Esc/X/Backspace)= 关菜单（原作：根菜单按取消即回到游戏）。
+        if k == 'cancel' and self.page == PAGE_ROOT:
+            return self.close()
 
         handler = {
             PAGE_ROOT: self._key_root,

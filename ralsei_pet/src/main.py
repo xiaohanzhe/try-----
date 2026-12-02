@@ -7483,6 +7483,14 @@ class RalseiPet(QMainWindow):
                 return False
             self._item_menu_toggle_at = now
             self.item_menu_ui.handle_key('menu')
+            # ★ 204轮：菜单打开后聚焦宠物窗口。菜单与宠物都是 Qt.Tool，show() 不夺焦点，
+            #   全局热键开菜单时若不抢焦点，Esc/Enter/方向键会漏到用户正在用的别的程序。
+            try:
+                if self.item_menu_ui.is_open():
+                    self.raise_()
+                    self.activateWindow()
+            except Exception:
+                pass
             return True
         except Exception:
             _log.exception('开关菜单失败')
