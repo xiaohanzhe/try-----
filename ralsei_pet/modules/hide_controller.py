@@ -215,14 +215,14 @@ class HideAndSeekController(object):
         #   见 main.py:961 的字段声明）。
         _scene = getattr(self, 'current_scene', None)
         if _scene not in (None, '', 'desktop'):
-            # 这是"为什么没反应"的**功能说明**（不是闲聊）⇒ 保留罐头兜底，
-            # 与 energy_hunger 里 rest()/eat() 的拒绝原因同一口径。
+            # 这是"为什么没反应"的**功能说明**（不是闲聊）⇒ 与 energy_hunger 里
+            # rest()/eat() 的拒绝原因同一口径：直接经 dialogue_ui 弹出。
+            # 第205轮「预制台词全删」：不再走 speak_event 的 pool 罐头兜底。
             try:
-                self.speak_event(
-                    "hide_seek_not_desktop",
-                    pool=["这里不是桌面呀，等我们回到桌面上再玩躲猫猫好不好？"],
-                    face="confused")
-            except Exception as e:  # 防御性：宿主没接这条事件也不能炸
+                self.dialogue_ui.add_dialogue(
+                    "ralsei", "这里不是桌面呀，等我们回到桌面上再玩躲猫猫好不好？", "confused")
+                self.dialogue_ui.show_dialogue()
+            except Exception as e:  # 防御性：宿主没接 dialogue_ui 也不能炸
                 self._log_().debug("hide_controller 防御性异常（已忽略）: %s", e)
             return False
         # 暂停自主代理

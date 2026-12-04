@@ -164,13 +164,13 @@ check("A5 反控制：rest()/eat() 各自**仍恰好 1 处** add_dialogue（= �
 import event_speech as E                                            # noqa: E402
 
 _NEW_KINDS = ["energy_critical", "energy_low", "hunger_critical", "hunger_low",
-              "ate_enough", "rested_well", "hide_seek_not_desktop", "game_thanks"]
+              "ate_enough", "rested_well", "game_thanks"]
 _unregistered = [k for k in _NEW_KINDS if k not in E.EVENT_TIERS]
 _undirected = [k for k in _NEW_KINDS if k not in E.EVENT_DIRECTIVES]
 _not_ai = [k for k in _NEW_KINDS if E.tier_of(k) != E.TIER_AI]
-check("A6 8 个新事件名全部登记进 EVENT_TIERS 且是 AI 档", not _unregistered and not _not_ai,
+check("A6 7 个新事件名全部登记进 EVENT_TIERS 且是 AI 档", not _unregistered and not _not_ai,
       "未登记=%r 非AI档=%r" % (_unregistered, _not_ai))
-check("A7 8 个新事件名全部有 EVENT_DIRECTIVES 旁白", not _undirected, "缺旁白=%r" % (_undirected,))
+check("A7 7 个新事件名全部有 EVENT_DIRECTIVES 旁白", not _undirected, "缺旁白=%r" % (_undirected,))
 check("A8 旁白是「（…）」形式的动作描述，不是台词示范（写示范=复读机成因）",
       all(str(E.EVENT_DIRECTIVES[k]).startswith('（')
           and str(E.EVENT_DIRECTIVES[k]).endswith('）') for k in _NEW_KINDS))
@@ -234,10 +234,10 @@ check("D0 hide_controller.py 可编译", HC is not None and not _hc_err, _hc_err
 _start = _func(HC, 'start_hide_and_seek_game')
 _strs = _func_strings(_start)
 _src = ast.unparse(_start) if _start is not None else ''
-check("D1 源码级：入口先查 `current_scene`，非桌面用 `hide_seek_not_desktop` 说明并 return False",
-      ('current_scene' in _src) and ('hide_seek_not_desktop' in _src)
+check("D1 源码级：入口先查 `current_scene`，非桌面弹功能说明并 return False（不再走 hide_seek_not_desktop 事件）",
+      ('current_scene' in _src) and ('这里不是桌面呀' in _src)
       and ('returnFalse' in _src.replace(' ', '') or 'return False' in _src),
-      "current_scene=%s kind=%s" % ('current_scene' in _src, 'hide_seek_not_desktop' in _src))
+      "current_scene=%s 功能说明=%s" % ('current_scene' in _src, '这里不是桌面呀' in _src))
 
 # ---- 行为级：桩宿主 + **真控制器**
 from hide_controller import HideAndSeekController                    # noqa: E402
@@ -255,15 +255,21 @@ class _StubAgent(object):
         self.suspended += 1
 
 
+class _StubDialogueUI(object):
+    # 桩对话 UI：只记调用，不真画。★ `calls` 是实例属性，
+    # 保证 _h1.dialogue_ui 与 _h2.dialogue_ui 各自独立、互不串。
+    def __init__(self):
+        self.calls = []
+
+    def add_dialogue(self, who, text, face="normal"):
+        self.calls.append({'who': who, 'text': text, 'face': face})
+
+    def show_dialogue(self):
+        pass
+
+
 def _make_host(scene):
-    calls = []
-
     class Host(object):
-        # 用类属性给出 host 身上的方法（`__getattr__` 第二条白名单要能查到）
-        def speak_event(self, kind, pool=None, face="happy", instant=False):
-            calls.append({'kind': kind, 'pool': pool, 'face': face})
-            return ""
-
         def _current_screen_rect(self):
             raise _GatePassed('已越过桌面闸')
 
@@ -273,27 +279,28 @@ def _make_host(scene):
     h.current_scene = scene
     h._hide_stage = None
     h.autonomous_agent = _StubAgent()
-    return h, calls
+    h.dialogue_ui = _StubDialogueUI()
+    return h
 
 
 # —— 负控制：不在桌面 ⇒ 拒绝、状态零污染、有说明 ——
-_h1, _c1 = _make_host('ch1.room_town_north')
+_h1 = _make_host('ch1.room_town_north')
 _ctrl1 = HideAndSeekController(_h1)
 _r1 = _ctrl1.start_hide_and_seek_game()
 check("D2 非桌面（ch1.room_town_north）⇒ 返回 False", _r1 is False, "返回 %r" % (_r1,))
 check("D3 ★状态零污染：`game_state['is_playing']` 仍为 False、`_hide_stage` 仍为 None",
       _h1.game_state['is_playing'] is False and _h1._hide_stage is None,
       "is_playing=%r hide_stage=%r" % (_h1.game_state['is_playing'], _h1._hide_stage))
-check("D4 拒绝时给出了说明（kind=hide_seek_not_desktop 且**带罐头兜底**）",
-      len(_c1) == 1 and _c1[0]['kind'] == 'hide_seek_not_desktop'
-      and bool(_c1[0]['pool']),
-      "calls=%r" % (_c1,))
+check("D4 拒绝时弹出了功能说明（dialogue_ui 直接说「这里不是桌面」，不再走 speak_event 罐头）",
+      len(_h1.dialogue_ui.calls) == 1
+      and '这里不是桌面呀' in _h1.dialogue_ui.calls[0]['text'],
+      "calls=%r" % (_h1.dialogue_ui.calls,))
 check("D5 拒绝路径**没有**去暂停自主代理（闸在最前面）",
       _h1.autonomous_agent.suspended == 0,
       "suspend 次数=%d" % _h1.autonomous_agent.suspended)
 
 # —— 正控制：就在桌面 ⇒ 必须放行（用一个"越过闸才会抛"的哨兵证明） ——
-_h2, _c2 = _make_host('desktop')
+_h2 = _make_host('desktop')
 _ctrl2 = HideAndSeekController(_h2)
 _passed = False
 try:
@@ -311,8 +318,9 @@ check("D6 正控制：在桌面（desktop）时闸**放行**（越过后才会�
                                  _unexpected if not _passed else ''))
 
 # 恒真判据自查：桩宿主真的被控制器用到了（否则上面全是空跑）
-check("D7 判据自证：桩宿主的 speak_event 真的被控制器调到（不是空跑）",
-      len(_c1) == 1 and len(_c2) == 0, "非桌面 calls=%d 桌面 calls=%d" % (len(_c1), len(_c2)))
+check("D7 判据自证：桩宿主的 dialogue_ui 真的被控制器调到（不是空跑）",
+      len(_h1.dialogue_ui.calls) == 1 and len(_h2.dialogue_ui.calls) == 0,
+      "非桌面 calls=%d 桌面 calls=%d" % (len(_h1.dialogue_ui.calls), len(_h2.dialogue_ui.calls)))
 
 # ------------------------------------------------------------------ summary
 _n_pass = sum(1 for ok, _n, _d in RESULTS if ok)
