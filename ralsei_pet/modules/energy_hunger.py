@@ -129,8 +129,8 @@ class EnergyHungerSystem:
 
         `pool=None` = **不给内置台词**（`speak_event` 的 docstring 写明的
         "全权交给 AI" 口径）：模型说了就听模型的，模型不可用/超时/判退就**安静**，
-        不再甩一句写死的台词。这与本文件 `rest_start`/`eat_start`（S7 batch 2）
-        的 `pool=[罐头]` 不同 —— 那两处是历史口径，本批新迁移一律不保留罐头。
+        不再甩一句写死的台词。`rest_start`/`eat_start`（S7 batch 2）也已迁到
+        `pool=None`（第205轮），与本文件其余事件同一口径。
 
         ⚠️ 但 `rest()`/`eat()` 里"**为什么没反应**"的拒绝说明**不迁**：
         那是功能反馈（交模型会丢信息），`verify_s7_event_speech` 的 C12 锁着这条。
@@ -199,12 +199,11 @@ class EnergyHungerSystem:
             self.is_resting = True
             # S7 batch 2：用户**显式点了"休息"按钮**、台词是纯情绪（"呼..."）、
             # 每次点都同一句 —— 与 batch 1 的鼠标体感交互同性质，因此走事件唯一出口
-            # `speak_event`（AI 可用时现编一句，关闭/超时回落同一句罐头）。
+            # `speak_event`（AI 可用时现编一句，pool=None，AI 不可用/超时就安静）。
             # 注意：`speak_event` 内部已把 `add_dialogue` + `show_dialogue` 成对做完，
             # 这里**不能**再保留原来那两行，否则一次事件弹两个气泡（回归锁 C10 钉这条）。
             try:
-                self.parent.speak_event("rest_start",
-                                        pool=["我要休息一下啦... 呼..."], face="normal")
+                self.parent.speak_event("rest_start", None, face="normal")
             except Exception as e:
                 _log.debug("energy_hunger 防御性异常（已忽略）: %s", e)
             # 修复：不直接改 current_animation（绕过 change_animation 会破坏动画状态机），
@@ -224,10 +223,9 @@ class EnergyHungerSystem:
             return False
         if not self.is_eating:
             self.is_eating = True
-            # S7 batch 2：同 rest()—— 用户点了"喂食"按钮 → 走事件唯一出口。
+            # S7 batch 2：同 rest()—— 用户点了"喂食"按钮 → 走事件唯一出口。（pool=None）
             try:
-                self.parent.speak_event("eat_start",
-                                        pool=["哇！有好吃的！我开动啦！"], face="happy")
+                self.parent.speak_event("eat_start", None, face="happy")
             except Exception as e:
                 _log.debug("energy_hunger 防御性异常（已忽略）: %s", e)
             # 修复：同上，不直接改 current_animation。
