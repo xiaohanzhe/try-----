@@ -161,32 +161,32 @@ EVENT_TIERS = {
 # 事件 → 给模型看的"刚刚发生了什么"（写成括号内的旁白，与 start_autonomous_speech
 # 用的是同一套已验证写法：App 把这段当"用户消息"发过去）。
 EVENT_DIRECTIVES = {
-    "poke_body": "（主人用手指戳了戳你的身体。）",
-    "poke_shoulder": "（主人轻轻推了推你的肩膀。）",
-    "poke_default": "（主人戳了戳你。）",
-    "pinch_ear": "（主人捏着你的耳朵捏了一会儿。）",
-    "pull_arm": "（主人拉住你的手臂。）",
-    "press_body": "（主人按住你的身体。）",
-    "pat_belly": "（主人拍了拍你的肚子。）",
-    "pinch_face": "（主人捏了捏你的脸。）",
-    "pull_shoulder": "（主人拉住你的肩膀。）",
-    "double_hair": "（主人摸了摸你的头。）",
-    "double_belly": "（主人用力拍了拍你的肚子。）",
-    "double_face": "（主人捏住你的脸。）",
-    "double_shoulder": "（主人拍了拍你的肩膀。）",
-    "double_other": "（主人双击了你。）",
-    "pet_hair": "（主人轻轻抚摸你的头发。）",
-    "pet_ear": "（主人轻轻抚摸你的耳朵。）",
-    "pet_face": "（主人轻轻抚摸你的脸。）",
-    "pet_body": "（主人轻轻抚摸你的身体。）",
-    "pet_arm": "（主人轻轻抚摸你的手臂。）",
-    "pet_shoulder": "（主人轻轻抚摸你的肩膀。）",
-    "pet_other": "（主人轻轻抚摸你。）",
-    "feed": "（主人刚喂你吃了东西。）",
-    "pet_menu": "（主人从菜单里摸了摸你。）",
+    "poke_body": "（他用手指戳了戳你的身体。）",
+    "poke_shoulder": "（他轻轻推了推你的肩膀。）",
+    "poke_default": "（他戳了戳你。）",
+    "pinch_ear": "（他捏着你的耳朵捏了一会儿。）",
+    "pull_arm": "（他拉住你的手臂。）",
+    "press_body": "（他按住你的身体。）",
+    "pat_belly": "（他拍了拍你的肚子。）",
+    "pinch_face": "（他捏了捏你的脸。）",
+    "pull_shoulder": "（他拉住你的肩膀。）",
+    "double_hair": "（他摸了摸你的头。）",
+    "double_belly": "（他用力拍了拍你的肚子。）",
+    "double_face": "（他捏住你的脸。）",
+    "double_shoulder": "（他拍了拍你的肩膀。）",
+    "double_other": "（他双击了你。）",
+    "pet_hair": "（他轻轻抚摸你的头发。）",
+    "pet_ear": "（他轻轻抚摸你的耳朵。）",
+    "pet_face": "（他轻轻抚摸你的脸。）",
+    "pet_body": "（他轻轻抚摸你的身体。）",
+    "pet_arm": "（他轻轻抚摸你的手臂。）",
+    "pet_shoulder": "（他轻轻抚摸你的肩膀。）",
+    "pet_other": "（他轻轻抚摸你。）",
+    "feed": "（他刚喂你吃了东西。）",
+    "pet_menu": "（他从菜单里摸了摸你。）",
     # —— 第二批：菜单按钮触发的开始休息 / 开始进食 ——
-    "rest_start": "（主人让你去休息，你乖乖躺下了。）",
-    "eat_start": "（主人喂了你东西，你开心地吃了起来。）",
+    "rest_start": "（他让你去休息，你乖乖躺下了。）",
+    "eat_start": "（他喂了你东西，你开心地吃了起来。）",
     # —— 第三批（第52轮）：精力/饥饿的纯情绪播报 ——
     # 旁白只描述"状态"，**不写台词示范**（写示例 = 复读机的直接成因，
     # 见 _PROMPT_TAIL 上方那条第十八轮的教训）。
@@ -194,20 +194,20 @@ EVENT_DIRECTIVES = {
     "energy_low": "（你开始有些累了。）",
     "hunger_critical": "（你饿得受不了了。）",
     "hunger_low": "（你开始有些饿了。）",
-    "ate_enough": "（主人喂你吃了东西，你已经吃饱了。）",
+    "ate_enough": "（他喂你吃了东西，你已经吃饱了。）",
     "rested_well": "（你休息够了，精力恢复了过来。）",
-    "game_thanks": "（主人刚陪你玩完一局游戏。）",
+    "game_thanks": "（他刚陪你玩完一局游戏。）",
     "sleep_enter": "（你困了，正要睡过去。说一句睡前的迷糊话。）",
-    "sleep_stir": "（你正睡着，主人碰了你一下把你吵到了。半梦半醒地哼一句。）",
-    "wake_up": "（主人把你叫醒了；或者早上到了，你刚醒过来。）",
+    "sleep_stir": "（你正睡着，他碰了你一下把你吵到了。半梦半醒地哼一句。）",
+    "wake_up": "（他把你叫醒了；或者早上到了，你刚醒过来。）",
     # 第98轮补（同上）：`fall` 当前是 INSTANT 档、`build_prompt` 用不到它，
     # 但 `EVENT_TIERS` 的**每个键都必须有旁白**（`verify_s7_event_speech` 的
     # `_undirected` 判据），故一并登记 —— 将来若把它改成 AI 档，直接就有旁白可用，
-    # 不会退化成"（主人和你互动了一下。）"这种通用兜底。
+    # 不会退化成"（他和你互动了一下。）"这种通用兜底。
     "fall": "（你从高处摔了下来，或者刚摔醒、正缓过神来。）",
-    "fling": "（主人把你甩了出去。）",
-    "splat_poked": "（你已经摔扁了，主人又戳了你一下。）",
-    "ear_ruffle": "（主人连着弹了三次你的耳朵。）",
+    "fling": "（他把你甩了出去。）",
+    "splat_poked": "（你已经摔扁了，他又戳了你一下。）",
+    "ear_ruffle": "（他连着弹了三次你的耳朵。）",
 }
 
 # 提示词尾部：约束形状。**不要**在这里写"示例台词" —— 3B 会把示例当模板照抄
@@ -232,7 +232,7 @@ def build_prompt(kind, detail=""):
     """事件 → 交给模型的"用户消息"（括号旁白 + 形状约束）。"""
     desc = EVENT_DIRECTIVES.get(kind)
     if not desc:
-        desc = "（%s）" % (str(detail).strip() or "主人和你互动了一下。")
+        desc = "（%s）" % (str(detail).strip() or "他和你互动了一下。")
     return desc + _PROMPT_TAIL
 
 
@@ -1428,7 +1428,7 @@ def looks_like_meta_leak(text):
 
 
 def looks_like_narration(text):
-    """句首是括号/星号 = 舞台指示式旁白，不是"对主人说的台词"。"""
+    """句首是括号/星号 = 舞台指示式旁白，不是"对他说的台词"。"""
     if not isinstance(text, str):
         return False
     t = text.strip()
