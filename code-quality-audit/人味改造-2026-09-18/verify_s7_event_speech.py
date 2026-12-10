@@ -504,8 +504,12 @@ _calls = re.findall(r'speak_event\(\s*"([a-z_]+)"', code_no_comment(MAIN_TEXT))
 #   ⚠️ 这条计数锁的用途是**迁移面清单**（少一处、名字抄错都得报红），
 #   所以"随迁移同步改数字"是正确处置；**不许**为省事放宽成 `>= 18`
 #   —— 那样删掉一半迁移点也不会报红，锁就废了。
-_S7_MAIN_SPEAK_CALLS = 18         # main.py 的 self.speak_event( 调用点
-_S7_MAIN_LITERAL_KINDS = 16       # 其中字面量 kind（含 9 处 "fall"）
+# ★★ 第211轮：运动/动画/互动 5 处情绪台词迁到事件出口（`follow_mouse` /
+#   `stop_follow_mouse` / `dance_start` / `sing_start` / `random_anim`），
+#   另 2 处（`feed` / `pet_menu`）把位置参数 pool 改成 None（调用点不变）。
+#   ⇒ 调用点 18→23、字面量 16→21。C2 随 5 个新事件登记而自洽（未登记=报红）。
+_S7_MAIN_SPEAK_CALLS = 23         # main.py 的 self.speak_event( 调用点
+_S7_MAIN_LITERAL_KINDS = 21       # 其中字面量 kind（含 9 处 "fall"）
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 _SPEC_TEXT = io.open(os.path.join(_REPO_ROOT, 'ralsei_pet', 'modules',

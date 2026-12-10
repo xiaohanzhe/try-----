@@ -16234,8 +16234,7 @@ class RalseiPet(QMainWindow):
         # 修复：记录开始时间，配合 update_movement 里的超时自动停止——
         # 否则菜单/指令触发后若用户不再操作，Ralsei 会永远追鼠标。
         self._follow_mouse_start = time.time()
-        self.dialogue_ui.add_dialogue("ralsei", "我来追着鼠标跑啦！", "happy")
-        self.dialogue_ui.show_dialogue()
+        self.speak_event("follow_mouse", None, "happy")
         # 设置初始方向为向下
         self.current_direction = "down"
         self.change_animation(f"run_{self.current_direction}", force=True)
@@ -16245,8 +16244,7 @@ class RalseiPet(QMainWindow):
         self.is_following_mouse = False
         self._follow_mouse_start = None
         if announce:
-            self.dialogue_ui.add_dialogue("ralsei", "我不追啦，有点累了！", "tired")
-            self.dialogue_ui.show_dialogue()
+            self.speak_event("stop_follow_mouse", None, "tired")
         self.change_animation("idle", force=True)
     
     def mouseMoveEvent(self, event):
@@ -16934,12 +16932,10 @@ class RalseiPet(QMainWindow):
         game = random.choice(games)
         if game == "dance":
             self.play_animation_once("dance")
-            self.dialogue_ui.add_dialogue("ralsei", "来跳舞吧！转圈圈~ 嘻嘻！", "happy")
-            self.dialogue_ui.show_dialogue()
+            self.speak_event("dance_start", None, "happy")
         elif game == "sing":
             self.play_animation_once("sing")
-            self.dialogue_ui.add_dialogue("ralsei", "啦啦啦~ 唱首歌给你听！", "happy")
-            self.dialogue_ui.show_dialogue()
+            self.speak_event("sing_start", None, "happy")
         elif game == "chase_cursor":
             # 修复：原来只弹一句对话，从未调用 start_following_mouse()，
             # "追鼠标"游戏实际没有启动。现在真正启动追鼠标模式。
@@ -16967,13 +16963,13 @@ class RalseiPet(QMainWindow):
         self.emotion_system.add_emotion("happy", 30)
         self.emotion_system.add_emotion("grateful", 15)
         self.play_animation_once("laugh")
-        self.speak_event("feed", ["谢谢你喂我！肚子饱饱的，好幸福~"], "happy")
+        self.speak_event("feed", None, "happy")
     
     def pet_ralsei(self):
         # 抚摸Ralsei
         self.emotion_system.add_emotion("happy", 40)
         self.play_animation_once("nuzzle")
-        self.speak_event("pet_menu", ["嘿嘿~ 好舒服呀！"], "happy")
+        self.speak_event("pet_menu", None, "happy")
     
     def change_animation_randomly(self):
         # 随机切换动画（用户主动从菜单点的，所以可以活泼一些）
@@ -16988,8 +16984,7 @@ class RalseiPet(QMainWindow):
         if available:
             new_animation = random.choice(available)
             self.play_animation_once(new_animation)
-            self.dialogue_ui.add_dialogue("ralsei", f"看！我会做这个动作~", "happy")
-            self.dialogue_ui.show_dialogue()
+            self.speak_event("random_anim", None, "happy")
     
     # 本地 AI 接入（OpenAI 兼容 / register_provider 自定义实现）
     def init_api_client(self, api_key=None, base_url=None, model=None, agent_id=None, api_version=None):

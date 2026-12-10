@@ -109,6 +109,15 @@ EVENT_TIERS = {
     "pet_other": TIER_AI,
     "feed": TIER_AI,
     "pet_menu": TIER_AI,
+    # —— 第211轮（运动/动画/互动）：菜单与"玩游戏"触发的动作开场白 ——
+    # 与 batch 1/2 同性质：用户显式触发（点"追鼠标"/"随机动作"、"玩游戏"抽到
+    # 跳舞/唱歌/追光标），台词是纯情绪、每次触发都同一句 ⇒ 交给模型。
+    # ★ 一律 pool=None（不给内置台词，AI 不可用就安静地做动作）。
+    "follow_mouse": TIER_AI,        # 开始追鼠标（菜单"追鼠标"/玩游戏"追光标"）
+    "stop_follow_mouse": TIER_AI,   # 追累了停下
+    "dance_start": TIER_AI,         # 玩游戏抽到"跳舞"
+    "sing_start": TIER_AI,          # 玩游戏抽到"唱歌"
+    "random_anim": TIER_AI,         # 菜单"随机动作"
     # —— 第二批（S7 batch 2）：菜单按钮触发的"开始休息 / 开始进食" ——
     # 与 batch 1 同性质：用户**显式点了按钮**（不是环境自动触发）、台词是纯情绪、
     # 每次点都同一句。它们**不在** main.py 里，而在 modules/energy_hunger.py。
@@ -184,6 +193,12 @@ EVENT_DIRECTIVES = {
     "pet_other": "（他轻轻抚摸你。）",
     "feed": "（他刚喂你吃了东西。）",
     "pet_menu": "（他从菜单里摸了摸你。）",
+    # —— 第211轮：运动/动画/互动的动作开场旁白 ——
+    "follow_mouse": "（他让你去追鼠标玩，你追着鼠标跑了起来。）",
+    "stop_follow_mouse": "（你追鼠标追累了，停了下来。）",
+    "dance_start": "（他点了玩游戏，你跳起舞来。）",
+    "sing_start": "（他点了玩游戏，你唱起歌来。）",
+    "random_anim": "（他让你表演一个动作，你做了个动作给他看。）",
     # —— 第二批：菜单按钮触发的开始休息 / 开始进食 ——
     "rest_start": "（他让你去休息，你乖乖躺下了。）",
     "eat_start": "（他喂了你东西，你开心地吃了起来。）",
