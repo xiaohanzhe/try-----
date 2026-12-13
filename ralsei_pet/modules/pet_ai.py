@@ -437,26 +437,22 @@ class PetAI:
         if 7 <= current_hour < 9:
             # 早上，可能会打招呼
             if random.random() < 0.05:
-                self.parent.dialogue_ui.add_dialogue("ralsei", "早上好！今天看起来是个美好的一天！", "happy")
-                self.parent.dialogue_ui.show_dialogue()
+                self.parent.speak_event("greet_time", None, "happy")
                 self._last_special_event_say = now
         elif 12 <= current_hour < 14:
             # 中午，可能会提到吃饭
             if random.random() < 0.05:
-                self.parent.dialogue_ui.add_dialogue("ralsei", "中午了呢，你有没有好好吃饭呀？", "neutral")
-                self.parent.dialogue_ui.show_dialogue()
+                self.parent.speak_event("greet_time", None, "neutral")
                 self._last_special_event_say = now
         elif 18 <= current_hour < 20:
             # 晚上，可能会提醒休息
             if random.random() < 0.05:
-                self.parent.dialogue_ui.add_dialogue("ralsei", "晚上好！今天过得怎么样呀？", "happy")
-                self.parent.dialogue_ui.show_dialogue()
+                self.parent.speak_event("greet_time", None, "happy")
                 self._last_special_event_say = now
         elif 22 <= current_hour or current_hour < 6:
             # 深夜，可能会提醒睡觉
             if random.random() < 0.05:
-                self.parent.dialogue_ui.add_dialogue("ralsei", "已经这么晚了，要注意休息哦！", "concerned")
-                self.parent.dialogue_ui.show_dialogue()
+                self.parent.speak_event("greet_time", None, "concerned")
                 self._last_special_event_say = now
     
     def check_action_triggers(self):
@@ -652,8 +648,7 @@ class PetAI:
                 self.parent.is_moving = True
 
                 # 显示交互对话：只是好奇地看看，不承诺打开
-                self.parent.dialogue_ui.add_dialogue("ralsei", f"咦，这个{folder['name']}文件夹里会有什么呢？... 我就远远看看好啦。", "curious")
-                self.parent.dialogue_ui.show_dialogue()
+                self.parent.speak_event("observe_desktop", None, "curious")
         elif target == "file":
             # 与文件交互：走过去远远看看（不擅自打开用户文件）
             files = self.parent.desktop_interaction.get_desktop_files()
@@ -666,12 +661,10 @@ class PetAI:
                 self.parent.is_moving = True
 
                 # 显示交互对话：只是好奇，不承诺打开
-                self.parent.dialogue_ui.add_dialogue("ralsei", f"这个{file['name']}看起来有点意思... 不过我还是不随便打开啦。", "curious")
-                self.parent.dialogue_ui.show_dialogue()
+                self.parent.speak_event("observe_desktop", None, "curious")
         elif target == "app":
             # 与应用程序交互
-            self.parent.dialogue_ui.add_dialogue("ralsei", "那个图标是什么呀？看起来很好玩！", "curious")
-            self.parent.dialogue_ui.show_dialogue()
+            self.parent.speak_event("observe_desktop", None, "curious")
     
     def play_something(self):
         # 玩一些东西，改进游戏逻辑
@@ -688,24 +681,19 @@ class PetAI:
             # 想跳舞：先开心地表达，动画交给 ai_driver 触发
             self.parent.emotion_system.add_emotion("happy", 15)
             self.parent.emotion_system.add_emotion("excited", 10)
-            self.parent.dialogue_ui.add_dialogue("ralsei", "来跳舞吧！转圈圈~ 嘻嘻！", "happy")
-            self.parent.dialogue_ui.show_dialogue()
+            self.parent.speak_event("want_play", None, "happy")
         elif game == "sing":
             # 想唱歌：先表达，动画交给 ai_driver
             self.parent.emotion_system.add_emotion("happy", 10)
-            self.parent.dialogue_ui.add_dialogue("ralsei", "啦啦啦~ 唱首歌给你听！", "happy")
-            self.parent.dialogue_ui.show_dialogue()
+            self.parent.speak_event("want_play", None, "happy")
         elif game == "chase_cursor":
             # 追逐鼠标游戏
-            self.parent.dialogue_ui.add_dialogue("ralsei", "我来追你的鼠标啦！快动一动！", "excited")
-            self.parent.dialogue_ui.show_dialogue()
+            self.parent.speak_event("want_play", None, "excited")
             # 这里可以添加追逐鼠标的逻辑
         elif game == "hide_and_seek":
-            self.parent.dialogue_ui.add_dialogue("ralsei", "我们来玩躲猫猫吧！我先藏起来~", "happy")
-            self.parent.dialogue_ui.show_dialogue()
+            self.parent.speak_event("want_play", None, "happy")
         elif game == "puzzle":
-            self.parent.dialogue_ui.add_dialogue("ralsei", "我们来玩猜谜游戏吧！我出个题目给你猜！", "happy")
-            self.parent.dialogue_ui.show_dialogue()
+            self.parent.speak_event("want_play", None, "happy")
     
     def rest(self):
         # 休息
@@ -792,13 +780,11 @@ class PetAI:
 
         if event_type == 'game_start':
             game_name = event_data.get('game_name', '游戏')
-            self.parent.dialogue_ui.add_dialogue("ralsei", f"好耶！一起来玩{game_name}吧！", "happy")
-            self.parent.dialogue_ui.show_dialogue()
+            self.parent.speak_event("join_activity", None, "happy")
             self.parent.change_animation("jump", force=True)
         elif event_type == 'creative_activity_start':
             activity_name = event_data.get('activity_name', '创意活动')
-            self.parent.dialogue_ui.add_dialogue("ralsei", f"哇，{activity_name}！我来帮忙～", "happy")
-            self.parent.dialogue_ui.show_dialogue()
+            self.parent.speak_event("join_activity", None, "happy")
             self.parent.change_animation("wave", force=True)
         elif event_type == 'level_up':
             new_level = event_data.get('new_level', 0)

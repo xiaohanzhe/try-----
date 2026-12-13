@@ -393,8 +393,6 @@ class VideoController(object):
         current_minute = int(time.strftime("%M"))
         if current_hour >= 23 or current_hour < 6:
             # 快到12点了，准备关闭
-            self.dialogue_ui.add_dialogue("ralsei", "时间不早了，我该睡觉了，晚安！", "tired")
-            self.dialogue_ui.show_dialogue()
             self.stop_watching_video()
             self.close_bilibili()
             self.enter_sleep_mode()

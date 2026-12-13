@@ -118,6 +118,13 @@ EVENT_TIERS = {
     "dance_start": TIER_AI,         # 玩游戏抽到"跳舞"
     "sing_start": TIER_AI,          # 玩游戏抽到"唱歌"
     "random_anim": TIER_AI,         # 菜单"随机动作"
+    # —— 第212轮（宠物自主行为）：主动问候 / 观察桌面 / 想玩 / 响应邀请 ——
+    # 与前面同性质：都是"宠物自己发起"的纯情绪台词、零信息、每次同一句 ⇒ 交给模型。
+    # ★ 一律 pool=None（AI 不可用就安静）。
+    "greet_time": TIER_AI,        # 主动看时间打招呼
+    "observe_desktop": TIER_AI,   # 观察桌面的文件夹/文件/图标
+    "want_play": TIER_AI,         # 自己想找点乐子
+    "join_activity": TIER_AI,     # 响应对方的游戏/活动邀请
     # —— 第二批（S7 batch 2）：菜单按钮触发的"开始休息 / 开始进食" ——
     # 与 batch 1 同性质：用户**显式点了按钮**（不是环境自动触发）、台词是纯情绪、
     # 每次点都同一句。它们**不在** main.py 里，而在 modules/energy_hunger.py。
@@ -199,6 +206,11 @@ EVENT_DIRECTIVES = {
     "dance_start": "（他点了玩游戏，你跳起舞来。）",
     "sing_start": "（他点了玩游戏，你唱起歌来。）",
     "random_anim": "（他让你表演一个动作，你做了个动作给他看。）",
+    # —— 第212轮：宠物自主行为的旁白 ——
+    "greet_time": "（你抬头看了看时间，主动和他打了个招呼。）",
+    "observe_desktop": "（你注意到桌面上的一个东西，好奇地说了一句。）",
+    "want_play": "（你突然想找点乐子，想和他一起玩。）",
+    "join_activity": "（他邀请你一起做件事或玩个游戏。）",
     # —— 第二批：菜单按钮触发的开始休息 / 开始进食 ——
     "rest_start": "（他让你去休息，你乖乖躺下了。）",
     "eat_start": "（他喂了你东西，你开心地吃了起来。）",
