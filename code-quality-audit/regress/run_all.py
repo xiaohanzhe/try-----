@@ -496,7 +496,9 @@ SUITES = [
         'offscreen': True,
         'desc': '第三十四轮：楼层实现不许回退 —— `_index_of_floor` 退化分支不得返回 -1'
                 '（A1/A2 + 全低反向控制 A3）'
-                '+ get_drop_destination 落点不得被"上吸"（B1 正控制 / B2 修复 / B3 单调性）'
+                '+ get_drop_destination 落点 = 紧邻起点之下的最高可见活楼层、且严格低于'
+                '起点高度（B1 正控制 / B2 修复 / B3 不上吸；★P0 修订：不再把"跳过紧邻'
+                '下一层"当正确）'
                 '+ adjacent_lower_floor 不得把"有下层"误报成 None（C1 正控制 / C2 修复）'
                 '+ 正常路径 i>=1 的 i-1 语义保持（D 三个活楼层 + D2 stale 落在层间）'
                 '+ 只有桌面 / 桌面最底层口径保持（E1/E2/E3）',

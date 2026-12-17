@@ -7,6 +7,13 @@
       · `get_drop_destination` 从最高的活楼层开始向下扫 → 宠物被"上吸"一层；
       · `adjacent_lower_floor` 返回 None（语义 =「下面没楼板了」）→ 明明有下层却报"到底了"。
 
+⚠ P0 修订（本次）：`get_drop_destination` 不再依赖 `_index_of_floor` 的下标，而是以
+    `current_floor['platform_height']` 为锚做"严格低于起点"的降序扫描 ⇒ B 段的行为
+    口径随之修正为「落点 = 紧邻起点之下的最高**可见**活楼层」。原 B2 断言"stale h=15
+    应跳过 h=10 落到 h=5"，恰恰把用户报的 P0 缺陷（关窗跳过紧邻下一层）当成了正确
+    行为，故 B2/B3 同步改写；A/C/D/E 段（`_index_of_floor` / `adjacent_lower_floor`
+    自身语义）保持原样。
+
 判据纪律（§5）：
   · 全部走**产品真函数**（`floor_manager.FloorManager`），不重写被测逻辑；
   · 先建 `QApplication` 再读任何坐标（DPI 量纲铁律，§4.10）；
@@ -100,7 +107,7 @@ check(idx_lo == len(_sorted_all(fm)) - 1,
 # ======================================================================
 # [B] 下游行为：get_drop_destination 不许把宠物"上吸"到更高的楼层
 # ======================================================================
-print('--- [B] get_drop_destination 落点不得高于正确解 ---')
+print('--- [B] get_drop_destination 落点 = 紧邻起点之下的最高可见活楼层 ---')
 
 # 重叠布局：h=10 (y300..699) 与 h=5 (y500..899) 同时覆盖 y=600
 fm = _fm_with([_mk_window_floor(10, 102, 300), _mk_window_floor(5, 103, 500)])
@@ -114,11 +121,13 @@ check(d_live['platform_height'] == 5,
 
 stale = _mk_window_floor(15, 999999, 0)
 d_stale, _ = fm.get_drop_destination(pos, stale)
-check(d_stale['platform_height'] == 5,
-      '[B2] 修复：current_floor=已消失的 h=15 → 落点仍为 h=5，不得被抬到 h=10'
-      '（实测 h=%s）' % d_stale['platform_height'])
-check(d_stale['platform_height'] <= d_live['platform_height'],
-      '[B3] 落点单调性：退化路径的落点不得**高于**正常路径的落点')
+check(d_stale['platform_height'] == 10,
+      '[B2] 修复：current_floor=已消失的 h=15 → 落点是**紧邻其下的最高活楼层** h=10'
+      '（跳过 h=10 直接落到 h=5 正是 P0 缺陷：关窗会跳过紧邻下一层）（实测 h=%s）'
+      % d_stale['platform_height'])
+check(0 < d_stale['platform_height'] < stale['platform_height'],
+      '[B3] 落点约束：退化路径的落点必须**严格低于起点高度**（不被"上吸"到起点或更高）'
+      '（起点 h=15，实测落点 h=%s）' % d_stale['platform_height'])
 
 # ======================================================================
 # [C] 下游行为：adjacent_lower_floor 不许把"有下层"报成 None

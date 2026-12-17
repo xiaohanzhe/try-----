@@ -11136,6 +11136,18 @@ class RalseiPet(QMainWindow):
                 else:
                     _log.debug("脚下的窗口楼板已消失（用户行为）→ 生气动画 ≥5s")
                     self.start_falling(reason='floor_removed')
+                # ★★★ P0 修复（关窗/走出边缘会**跳过紧邻下一层**）：
+                #   坠落起点必须是 `old_floor`（宠物上一拍真正站着的那块楼板），
+                #   而 `new_floor` 只是"当前屏幕坐标命中的楼层"，也就是**落点候选**。
+                #   改前这里是无条件往下走到 `self.current_floor = new_floor`，
+                #   于是 `handle_gravity_fall` 以 new_floor 为起点调
+                #   `get_drop_destination`（从下标 +1 开始扫）⇒ 紧邻的下一层被跳过，
+                #   宠物直接落到更下层或桌面（用户实证：B 叠在 A 上、关掉 B 应落到 A，
+                #   实际掉到桌面）。
+                #   现在起跳/坠落期间**保持 old_floor**，落地时由
+                #   `handle_gravity_fall` 的结算分支统一改写 current_floor /
+                #   current_platform_z / spatial_pos 并同步 current_window 缓存。
+                return
             elif new_h > old_h:
                 # 更高：按"当前楼层原则"宠物现在直接站在新楼板上，不算楼板被搬走，
                 # 不摔 —— 这是建楼要求 ⑪"新窗口盖住旧窗口"要的行为。
@@ -16325,16 +16337,23 @@ class RalseiPet(QMainWindow):
             
             # 确保新动画存在，如果不存在则使用默认动画
             if new_animation not in self.sprite_loader.sprites:
-                # 尝试获取基础动画（如去掉后缀）
-                base_anim = 'idle'
-                if len(new_animation.split('_')) >= 2:
-                    base_anim = new_animation.split('_')[0] + '_' + new_animation.split('_')[1]
-                    if base_anim not in self.sprite_loader.sprites:
-                        base_anim = 'idle'
-                # H5 S1：此处回退策略与 change_animation 的"从长到短"并不一致
-                # （这里只取前两段：walk_up_blush_x → walk_up）。记一笔，便于日后统一。
-                self.sprite_loader.note_animation_miss(new_animation, base_anim, 'update_animation')
-                new_animation = base_anim
+                # ★ 第119轮：回退策略与 `change_animation` **统一**为"从长到短取前缀"。
+                #   改前这里只取前两段（`walk_up_blush_x` → `walk_up`），而
+                #   `change_animation` 是从最长前缀逐段回退 —— 两处对同一个名字可能给出
+                #   不同落点（如 `walk_up_butler_unhappy` 在那边 → `walk_up_butler`，
+                #   在这边 → `walk_up`），退化结果不可控。现在两边同一口径：
+                #   从"全长"开始逐段去掉最后一段，取第一个已登记的前缀；都没有才用 idle。
+                _parts = new_animation.split('_')
+                _base = None
+                for _i in range(len(_parts), 1, -1):
+                    _cand = '_'.join(_parts[:_i])
+                    if _cand in self.sprite_loader.sprites:
+                        _base = _cand
+                        break
+                if _base is None:
+                    _base = 'idle'
+                self.sprite_loader.note_animation_miss(new_animation, _base, 'update_animation')
+                new_animation = _base
             
             # 检查是否是同一类动画（如walk_*到walk_*），这类切换不需要冷却
             is_same_category = False
@@ -16414,7 +16433,14 @@ class RalseiPet(QMainWindow):
                                                 'pose', 'smile', 'surprised', 'item',
                                                 'roll', 'victory', 'tea', 'hug', 'nuzzle',
                                                 'act', 'defend', 'attack', 'cry', 'fall',
-                                                'happy', 'sad', 'neutral', 'look_up'))
+                                                'happy', 'sad', 'neutral', 'look_up',
+                                                # ★ 第119轮修复：`sleep` 必须在列 ——
+                                                #   animations.json 给 sleep 登记了 2 帧
+                                                #   （闭眼 + 头顶 zzz），但白名单漏了它
+                                                #   ⇒ is_moving/is_falling 全为假时走"静止
+                                                #   分支"，current_frame 永远停在 0，
+                                                #   睡着只剩一张卡住的静帧。
+                                                'sleep'))
         if _need_advance:
             # 移动或特殊状态时更新动画帧
             # 优化：只在有帧可播放时执行后续逻辑

@@ -549,13 +549,35 @@ class FloorManager:
 
         可见区域判定（第十三轮）：被前面窗口盖住的部分接不住宠物 ——
         楼板只在"看得见的地板"上才是实的（对应"不透明原则"）。
+
+        ★★★ P0 修复（关窗会**跳过紧邻下一层**，用户实证）：
+            改前用 `_index_of_floor(all_floors, current_floor)` 当下标，再从
+            `current_index + 1` 开始扫。可 `current_floor` 常常是**已经关掉的那块
+            楼板**（hwnd 已不在 `self.floors` 里）⇒ 身份匹配失败，退化分支按
+            "`platform_height <= cur_h` 的首项 ⇒ 0" 定位，于是从下标 1 开始扫，
+            **紧邻它下面的那一层被直接跳过**：
+              · 浏览器 A(ph=5) 在下、记事本 B(ph=10) 叠在上面；宠物站 B 上时关掉 B
+                ⇒ 起点被当成"最高活楼层之上" ⇒ 从 A 之后开始扫 ⇒ 落到桌面。
+            修法：落点的语义本来就与"身份"无关 —— 只需要**严格低于起点层高**的
+            第一块可见楼板。这里直接以 `current_floor['platform_height']` 为锚做降序
+            扫描，与 `current_floor` 是否还活着无关，同一份判据覆盖三种情形：
+              · 起点层已消失（关窗）      → 相邻的活楼层/桌面
+              · 起点层还在（自己走出边缘）→ 相邻的下一层
+              · 起点层比所有活楼层都高    → 最高的活楼层（不再被跳过）
+            仍保留"按可见区域接住"的口径；全都不满足时返回桌面（与改前一致）。
         """
         all_floors = sorted(self.floors + [self.desktop_floor], key=lambda x: x['platform_height'], reverse=True)
 
-        current_index = self._index_of_floor(all_floors, current_floor)
+        try:
+            cur_h = int((current_floor or {}).get('platform_height', 0) or 0)
+        except (AttributeError, TypeError, ValueError):
+            cur_h = 0
 
-        for i in range(current_index + 1, len(all_floors)):
-            floor = all_floors[i]
+        for floor in all_floors:
+            # 只认**严格低于起点**的楼层：起点自己（以及高度不低于它的楼层）
+            # 都不是"往下掉"的落点。
+            if floor.get('platform_height', 0) >= cur_h:
+                continue
             if self.floor_visible_contains(floor, pos):
                 return floor, pos
 

@@ -60,6 +60,7 @@ def _pet_logger_name(_name):
     return 'ralsei_pet.' + _name
 
 import json
+import os
 import random
 import re
 import threading
@@ -76,54 +77,106 @@ except ImportError:  # 模块外独立导入时的降级
 # ============================================================
 # 动画知识库 —— AI 决策时能看到每个动作的真实样貌
 # 格式: action -> (帧数, 约播放秒数, 类别, 适合情绪列表, 中文描述)
-# 播放秒数按 30fps（每帧~33ms）估算，仅供 AI 感知"这个动作有多长"。
+#
+# ★★★ 第119轮修复：秒数必须按**实际播放帧率**算，不能按 30fps。
+#   桌宠逐帧播放走 `1000 / animation.fps`（main.py 的帧推进闸门与定时器同源），
+#   `config.json` 默认 `animation.fps = 6`。原实现按 30fps（每帧 33ms）估算，
+#   22 个动作的时长被**低估约 5 倍**（如 victory 写"0.7秒"，实际 ≈ 3.5 秒），
+#   AI 会误判"这个动作已经播完"，于是频繁打断正在播的表演。
+#   现在秒数**只由帧数 ÷ 配置 fps 派生**，提示词里的动作清单也在同一处生成，
+#   避免"元数据一份数字、提示词一份数字"各自漂移。
 # ============================================================
-ANIMATION_METADATA = {
-    "dance":   (8,  0.27, "表演", ["happy", "excited", "playful"],
-                "开心地跳舞，8帧约0.3秒，轻快有活力"),
-    "sing":    (1,  0.03, "表演", ["happy", "peaceful"],
-                "唱歌，单帧，会很快结束"),
-    "wave":    (1,  0.03, "互动", ["happy", "caring"],
-                "挥手打招呼，单帧，适合打招呼时用"),
-    "bow":     (1,  0.03, "表演", ["shy", "respectful"],
-                "鞠躬行礼，单帧，害羞或礼貌时用"),
-    "laugh":   (2,  0.07, "表情", ["happy", "playful"],
-                "笑，2帧，开心时自然流露"),
-    "look_up": (4,  0.13, "表情", ["curious", "peaceful"],
-                "抬头看上方，4帧约0.1秒，好奇或发呆时用"),
-    "pose":    (1,  0.03, "表演", ["shy", "playful"],
-                "摆个小姿势，单帧，害羞或卖萌时用"),
-    "curtsy":  (3,  0.10, "表演", ["shy", "respectful"],
-                "屈膝礼，3帧约0.1秒，礼貌或害羞时用"),
-    "spin":    (1,  0.03, "表演", ["excited", "playful"],
-                "转一圈，单帧，兴奋或调皮时用"),
-    "hug":     (4,  0.13, "互动", ["caring", "touched"],
-                "拥抱，4帧约0.1秒，表达关心或感动时用"),
-    "tea":     (3,  0.10, "互动", ["peaceful", "content"],
-                "喝茶，3帧约0.1秒，安静悠闲时用"),
-    "victory": (21, 0.70, "表演", ["excited", "happy"],
-                "庆祝胜利，21帧约0.7秒，较长的庆祝动作，很兴奋时才用"),
-    "slide":   (3,  0.10, "表演", ["playful", "excited"],
-                "滑一下，3帧约0.1秒，调皮时用"),
-    "roll":    (11, 0.37, "表演", ["playful", "excited"],
-                "打滚，11帧约0.4秒，较长的调皮动作"),
-    "nuzzle":  (6,  0.20, "互动", ["caring", "affectionate"],
-                "蹭蹭主人，6帧约0.2秒，亲近或撒娇时用"),
-    "item":    (7,  0.23, "表演", ["curious", "playful"],
-                "拿起东西看看，7帧约0.2秒，好奇或玩东西时用"),
-    "act":     (13, 0.43, "表演", ["playful", "excited"],
-                "一段表演动作，13帧约0.4秒，较长，想表现自己时用"),
+def _configured_animation_fps(default=6.0):
+    """读 `ralsei_pet/config.json` 的 `animation.fps`（与 main.py 同一份配置）。
+
+    读不到 / 非法（bool、非数字、<=0、>120）→ 回落到 6，与 main.py 使用点的钳位
+    口径一致。这里刻意不引入 config_manager / data_store：AI 决策模块不该被配置
+    与存储层拖住，而且读失败只影响"给模型看的时长描述"，不影响任何行为。
+    """
+    try:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            '..', 'config.json')
+        with open(path, 'r', encoding='utf-8') as f:
+            fps = (json.load(f).get('animation') or {}).get('fps', default)
+        if isinstance(fps, bool) or not isinstance(fps, (int, float)):
+            return float(default)
+        if fps <= 0 or fps > 120:
+            return float(default)
+        return float(fps)
+    except Exception:
+        return float(default)
+
+
+ANIMATION_FPS = _configured_animation_fps()
+
+
+def animation_seconds(frames, fps=None):
+    """帧数 → 实际播放秒数（main.py 每帧 `1/fps` 秒，不是 30fps）。"""
+    try:
+        n = max(0, int(frames))
+    except (TypeError, ValueError):
+        n = 0
+    try:
+        f = float(fps) if fps else ANIMATION_FPS
+    except (TypeError, ValueError):
+        f = ANIMATION_FPS
+    if f <= 0:
+        f = 6.0
+    return round(n / f, 2)
+
+
+# action -> (帧数, 类别, 适合情绪列表, 中文描述)；秒数由 `animation_seconds` 派生
+_ANIMATION_TABLE = {
+    "dance":   (8,  "表演", ["happy", "excited", "playful"],
+                "开心地跳舞，轻快有活力"),
+    "sing":    (1,  "表演", ["happy", "peaceful"],
+                "唱歌，会很快结束"),
+    "wave":    (1,  "互动", ["happy", "caring"],
+                "挥手打招呼，适合打招呼时用"),
+    "bow":     (1,  "表演", ["shy", "respectful"],
+                "鞠躬行礼，害羞或礼貌时用"),
+    "laugh":   (2,  "表情", ["happy", "playful"],
+                "笑，开心时自然流露"),
+    "look_up": (4,  "表情", ["curious", "peaceful"],
+                "抬头看上方，好奇或发呆时用"),
+    "pose":    (1,  "表演", ["shy", "playful"],
+                "摆个小姿势，害羞或卖萌时用"),
+    "curtsy":  (3,  "表演", ["shy", "respectful"],
+                "屈膝礼，礼貌或害羞时用"),
+    "spin":    (1,  "表演", ["excited", "playful"],
+                "转一圈，兴奋或调皮时用"),
+    "hug":     (4,  "互动", ["caring", "touched"],
+                "拥抱，表达关心或感动时用"),
+    "tea":     (3,  "互动", ["peaceful", "content"],
+                "喝茶，安静悠闲时用"),
+    "victory": (21, "表演", ["excited", "happy"],
+                "庆祝胜利，较长的庆祝动作，很兴奋时才用"),
+    "slide":   (3,  "表演", ["playful", "excited"],
+                "滑一下，调皮时用"),
+    "roll":    (11, "表演", ["playful", "excited"],
+                "打滚，较长的调皮动作"),
+    "nuzzle":  (6,  "互动", ["caring", "affectionate"],
+                "蹭蹭主人，亲近或撒娇时用"),
+    "item":    (7,  "表演", ["curious", "playful"],
+                "拿起东西看看，好奇或玩东西时用"),
+    "act":     (13, "表演", ["playful", "excited"],
+                "一段表演动作，较长，想表现自己时用"),
     # ===== 情绪表达类动作（由AI根据对话场景判断是否播放，不随机触发）=====
-    "surprised": (1, 0.03, "表情", ["surprised", "shocked"],
-                "惊讶，单帧，对话中听到意外消息或被吓到的时候用"),
-    "cower":   (1,  0.03, "表情", ["fear", "scared"],
-                "害怕地缩起来，单帧，感到恐惧或不安的时候用，不要频繁用"),
-    "cry":     (2,  0.07, "表情", ["sad", "heartbroken"],
-                "哭，2帧，非常难过或感动到哭的时候用，不要频繁用"),
-    "kneel_cry": (2, 0.07, "表情", ["sad", "devastated"],
-                "跪下哭，2帧，极度悲伤时才用，非常强烈的情绪表达，极少使用"),
-    "kneel_serious": (1, 0.03, "表情", ["serious", "respectful"],
-                "严肃地跪下，单帧，郑重道歉或认真表态的时候用"),
+    "surprised": (1, "表情", ["surprised", "shocked"],
+                  "惊讶，对话中听到意外消息或被吓到的时候用"),
+    "cower":   (1,  "表情", ["fear", "scared"],
+                "害怕地缩起来，感到恐惧或不安的时候用，不要频繁用"),
+    "cry":     (2,  "表情", ["sad", "heartbroken"],
+                "哭，非常难过或感动到哭的时候用，不要频繁用"),
+    "kneel_cry": (2, "表情", ["sad", "devastated"],
+                  "跪下哭，极度悲伤时才用，非常强烈的情绪表达，极少使用"),
+    "kneel_serious": (1, "表情", ["serious", "respectful"],
+                      "严肃地跪下，郑重道歉或认真表态的时候用"),
+}
+
+ANIMATION_METADATA = {
+    _name: (_frames, animation_seconds(_frames), _cat, _moods, _desc)
+    for _name, (_frames, _cat, _moods, _desc) in _ANIMATION_TABLE.items()
 }
 
 # 模型可挑选的动作动画 —— 必须真实存在于 sprite_loader 动画组里
@@ -158,52 +211,47 @@ RETRY_SHORT = 10.0          # 与关键流程冲突时，稍后（10 秒）再�
 DIALOGUE_COOLDOWN = 8.0     # 模型正在回复用户时，等它回完再试
 SAY_COOLDOWN = 90.0         # AI 自主"开口说话"的最小间隔（防吵）
 
-_ACTION_SYSTEM_PROMPT = (
-    "你是桌面宠物 Ralsei 的行为决策器。根据玩家给你的状态，只输出一个 JSON "
-    "对象，不要输出任何别的文字、解释或 markdown 代码块。\n\n"
-    "===== 重要：表演动画只能由你触发 =====\n"
-    "规则系统不再自动触发任何表演动画（dance/sing/laugh/pose/tea/wave/curtsy/hug/"
-    "nuzzle/look_up/victory/slide/roll/item/act/spin/bow 等）。宠物默认只做 idle/walk/run"
-    "等基础行为。所有表演动作的触发权完全在你手里：\n"
-    "- 你觉得该表演的时候（心情好、想和主人互动、时段合适），立刻选对应的表演动作，"
-    "通过 play_animation_once 一次性播放。\n"
-    "- 你觉得不该表演的时候，选 idle/rest/wander，让宠物安静待着或走走。\n"
-    "- 不要因为'频率要低'就一直选 idle——那样宠物会像个木头。适当的时候要有小动作"
-    "（look_up/pose/wave/laugh 等单帧或短动画作为点缀），让它看起来有生气。\n"
-    "- 长动画（victory/roll/act >=10帧）只在特别兴奋或想表现自己的时候用，用了之后"
-    "下一次选 idle/rest 让它播完。\n\n"
-    "输出格式（严格）：\n"
-    '{"action":"动作名","say":"可选的一句想对主人说的话(简体中文,没有就空字符串)",'
-    '"emotion":"可选的当前心情(如 happy/curious/peaceful/sleepy/shy)"}\n\n'
-    "===== 动画知识库（选动作前必读） =====\n"
-    "每个表演动作都是【一次性播放】：播完所有帧后自动回到 idle（安静待着）。"
-    "所以不要连续选两个表演动作——上一个还没播完你就选下一个，会打断它，"
-    "看起来很突兀。选了一个表演动作后，下一次决策应该选 idle/rest 或 wander，"
-    "让动画自然播完再做别的。\n\n"
-    "可用表演动作（帧数/约时长/适合情绪/描述）：\n"
-    "- dance：8帧/0.3秒，开心兴奋时跳舞\n"
-    "- sing：1帧/瞬间，唱歌，很快结束\n"
-    "- wave：1帧/瞬间，挥手打招呼，适合打招呼\n"
-    "- bow：1帧/瞬间，鞠躬，害羞或礼貌\n"
-    "- laugh：2帧/0.07秒，笑\n"
-    "- look_up：4帧/0.13秒，抬头看，好奇或发呆\n"
-    "- pose：1帧/瞬间，摆姿势，害羞卖萌\n"
-    "- curtsy：3帧/0.1秒，屈膝礼，礼貌害羞\n"
-    "- spin：1帧/瞬间，转圈，兴奋调皮\n"
-    "- hug：4帧/0.13秒，拥抱，关心或感动\n"
-    "- tea：3帧/0.1秒，喝茶，安静悠闲\n"
-    "- victory：21帧/0.7秒，庆祝胜利，很长，很兴奋时才用，用了之后要等更久\n"
-    "- slide：3帧/0.1秒，滑一下，调皮\n"
-    "- roll：11帧/0.4秒，打滚，较长，调皮\n"
-    "- nuzzle：6帧/0.2秒，蹭蹭主人，亲近撒娇\n"
-    "- item：7帧/0.23秒，拿东西看，好奇\n"
-    "- act：13帧/0.4秒，一段表演，较长，想表现自己\n"
-    "- surprised：1帧/瞬间，惊讶，听到意外消息或被吓到时用\n"
-    "- cower：1帧/瞬间，害怕缩起来，感到恐惧不安时用，不要频繁用\n"
-    "- cry：2帧/0.07秒，哭，非常难过或感动时用，不要频繁用\n"
-    "- kneel_cry：2帧/0.07秒，跪下哭，极度悲伤时才用，极少使用\n"
-    "- kneel_serious：1帧/瞬间，严肃跪下，郑重道歉或认真表态时用\n\n"
-    "其他动作：\n"
+def _action_catalog(fps=None):
+    """给模型看的"可用表演动作"清单（帧数 / **实际**时长 / 描述）。
+
+    与 `ANIMATION_METADATA` 同一份真源：时长 = 帧数 ÷ 实际播放 fps，不再手写，
+    也就不会出现"元数据说 3.5 秒、提示词说 0.7 秒"这种两份数字打架的情形。
+    """
+    lines = []
+    for _name, (_frames, _secs, _cat, _moods, _desc) in ANIMATION_METADATA.items():
+        _secs = animation_seconds(_frames, fps)
+        _dur = "瞬间" if _frames <= 1 else "约%.1f秒" % _secs
+        lines.append("- %s：%d帧/%s，%s" % (_name, _frames, _dur, _desc))
+    return "\n".join(lines)
+
+
+def build_action_system_prompt(fps=None):
+    """行为决策的系统提示词。动作清单按 `fps`（缺省 = 配置值）现算。"""
+    return (
+        "你是桌面宠物 Ralsei 的行为决策器。根据玩家给你的状态，只输出一个 JSON "
+        "对象，不要输出任何别的文字、解释或 markdown 代码块。\n\n"
+        "===== 重要：表演动画只能由你触发 =====\n"
+        "规则系统不再自动触发任何表演动画（dance/sing/laugh/pose/tea/wave/curtsy/hug/"
+        "nuzzle/look_up/victory/slide/roll/item/act/spin/bow 等）。宠物默认只做 idle/walk/run"
+        "等基础行为。所有表演动作的触发权完全在你手里：\n"
+        "- 你觉得该表演的时候（心情好、想和主人互动、时段合适），立刻选对应的表演动作，"
+        "通过 play_animation_once 一次性播放。\n"
+        "- 你觉得不该表演的时候，选 idle/rest/wander，让宠物安静待着或走走。\n"
+        "- 不要因为'频率要低'就一直选 idle——那样宠物会像个木头。适当的时候要有小动作"
+        "（look_up/pose/wave/laugh 等单帧或短动画作为点缀），让它看起来有生气。\n"
+        "- 长动画（victory/roll/act >=10帧）只在特别兴奋或想表现自己的时候用，用了之后"
+        "下一次选 idle/rest 让它播完。\n\n"
+        "输出格式（严格）：\n"
+        '{"action":"动作名","say":"可选的一句想对主人说的话(简体中文,没有就空字符串)",'
+        '"emotion":"可选的当前心情(如 happy/curious/peaceful/sleepy/shy)"}\n\n'
+        "===== 动画知识库（选动作前必读） =====\n"
+        "每个表演动作都是【一次性播放】：播完所有帧后自动回到 idle（安静待着）。"
+        "所以不要连续选两个表演动作——上一个还没播完你就选下一个，会打断它，"
+        "看起来很突兀。选了一个表演动作后，下一次决策应该选 idle/rest 或 wander，"
+        "让动画自然播完再做别的。\n\n"
+        "可用表演动作（帧数/约时长/适合情绪/描述）：\n"
+        + _action_catalog(fps) + "\n\n"
+        "其他动作：\n"
     "- idle 或 rest：安静待着休息（让上一个动画自然播完）\n"
     "- wander：在桌面上随意走走、看看周围（会触发移动，不是表演动画）\n"
     "- sleep：累了才选睡觉（精力<25或深夜时）\n"
@@ -234,8 +282,8 @@ _ACTION_SYSTEM_PROMPT = (
     "刚刚发生在宠物身边的事（例如它凑近了桌面上某个文件、它正在陪主人看视频）。"
     "规则系统自己**不会**据此表演——要不要因为这些事件做点什么（say 一句话 / "
     "选一个小动作）完全由你决定。事件已经过去就过去了，不回应也完全没问题，"
-    "不要为了回应而强行选动作。"
-)
+        "不要为了回应而强行选动作。"
+    )
 
 
 def extract_json(text):
@@ -308,6 +356,18 @@ class AiActionDriver:
         # 规则系统上报的"环境观察"（等着给模型看；看一次就消费掉）
         self._pending_events = deque(maxlen=6)
 
+    def _animation_fps(self):
+        """当前**实际**播放帧率：优先取 main.py 的 `animation_fps`（配置同源）。
+
+        取不到时回落到模块级 `ANIMATION_FPS`（= 读 config.json 的结果）。
+        只在"给模型描述动作有多长"时用 —— 不再有写死的 30fps / 33ms。
+        """
+        try:
+            v = float(getattr(self._owner, "animation_fps", ANIMATION_FPS) or ANIMATION_FPS)
+        except (TypeError, ValueError):
+            return ANIMATION_FPS
+        return v if 0 < v <= 120 else ANIMATION_FPS
+
     # ------------------------------------------------------------ 环境事件（只上报，不表演）
     def note_event(self, text: str, emotion_hint: str = ""):
         """规则系统上报一条环境观察，供下一次决策参考。
@@ -372,7 +432,8 @@ class AiActionDriver:
 
         def _worker():
             try:
-                text = cli.chat(prompt, system_prompt=_ACTION_SYSTEM_PROMPT,
+                text = cli.chat(prompt,
+                                system_prompt=build_action_system_prompt(self._animation_fps()),
                                 temperature=0.7)
             except Exception:
                 text = None
@@ -646,9 +707,11 @@ class AiActionDriver:
         except Exception:
             total_fc = 0
         if play_once_active and total_fc > 0:
+            # ★ 第119轮：剩余时长按**实际 fps** 折算（原来写死 0.033s/帧 = 30fps，
+            #   实际 6fps 下会把"还剩 3 秒"说成"还剩 0.6 秒"）。
             anim_status = (f"正在播一次性动画【{cur_anim}】"
                            f"（{play_once_fc}/{total_fc}帧，"
-                           f"约{total_fc * 0.033:.1f}秒）——"
+                           f"约{total_fc / self._animation_fps():.1f}秒）——"
                            f"这次必须选 idle/rest/wander，不能再选表演动作！")
         elif is_moving:
             anim_status = (f"正在移动中（当前动画{cur_anim}）——"
