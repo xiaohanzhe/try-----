@@ -401,9 +401,9 @@ ok('D3 dance(8帧) 约 1.33 秒（改前 0.27）',
    abs(AID.ANIMATION_METADATA['dance'][1] - 1.33) < 0.01,
    AID.ANIMATION_METADATA['dance'][1])
 _prompt6 = AID.build_action_system_prompt(6)
-ok('D4 提示词里的 victory 时长 = 约3.5秒，且不再出现 0.7秒',
-   '约3.5秒' in _prompt6 and '0.7秒' not in _prompt6,
-   [ln for ln in _prompt6.splitlines() if 'victory' in ln])
+_vic6 = [ln for ln in _prompt6.splitlines() if ln.startswith('- victory：')]
+ok('D4 提示词里的 victory 时长 = 约3.5秒（改前写死 0.7秒）',
+   len(_vic6) == 1 and '约3.5秒' in _vic6[0] and '0.7秒' not in _vic6[0], _vic6)
 _prompt12 = AID.build_action_system_prompt(12)
 ok('D5 fps 变了（12）→ 时长跟着变（21/12 ≈ 1.8 秒），不是写死',
    '约1.8秒' in _prompt12 and '约3.5秒' not in _prompt12,
