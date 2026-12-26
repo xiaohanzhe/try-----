@@ -6205,6 +6205,32 @@ SUITES = [
                 '★ 进 `SUITES` 但**不进 `HERMETIC_IDS`**：不构造 `RalseiPet()`、不碰 '
                 '`data_store`，只 import `main` 取方法 + `SimpleNamespace` 桩；零网络、零外部盘。',
     },
+    # ---------------------------------------------------------------- check118
+    # 第118轮：**桌面四门「看得见 = 走得到」** + 交互锁不许僵尸化 + 彩蛋选择框改原作风。
+    # ★ 第219轮：从 `75802512` / `origin/main`（118 分支）**移植回当前主线**并登记进 G2
+    #   （此前这条判据不在 SUITES / baseline 里 —— 修复与判据一起丢在了未合并分支上）。
+    {
+        'id': 'check118',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第118轮-桌面门可达性', '_tools', 'check118.py'),
+        # ★ G8~G12 真建离屏 Qt 选择框按键（不需要上屏，但要有 QApplication）。
+        'offscreen': True,
+        'desc': '第一百一十八轮（第219轮移植）：**桌面四门「看得见 = 走得到」＋ 交互锁不许'
+                '僵尸化 ＋「Niko 的家」选择框改原作风** —— '
+                'A **门按屏幕几何选**（`_desktop_door_pick`：宠物窗口矩形 ↔ 门屏幕矩形，'
+                '`rect_gap` 量距；判据 A1 函数存在 / A2 **不**调房间坐标实体 / '
+                'A3 真用 `_pet_screen_rect`+`rect_gap`+`_desktop_screen_doors` / '
+                'A4 只桌面生效 / A5 接线排在射线之前）· '
+                'B **每帧驱动 `update()`**（`_tick_item_props` 挂在 30ms 钩子上，'
+                'B1~B4）· '
+                'C **重建道具先 release 旧持有者**（C1 语句序 / C2 带持有者身份）· '
+                'D **桌面上发起交互的是 `pet` 不是 `soul`** · '
+                'E **行为级**（产品真模块：`on_interact` 返 True ⇒ 锁被占；`update()` '
+                '一跑就解锁；不 update ⇒ 一直锁着（负控制）；`release(别人)` 无效）· '
+                'G **选择框 = 三角符文风格**（`modules/dr_choice.py`：原作框体 '
+                '`paint_dark_box_scaled` + 红心光标；`_niko_home_ask` 不再用 QMessageBox；'
+                '文案逐字；G8/G9 真按键；G11/G12 对话气泡在显示时让到它上方）。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

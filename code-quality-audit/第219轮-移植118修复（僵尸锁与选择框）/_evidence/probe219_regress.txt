@@ -1,0 +1,37 @@
+第219轮 · 回归复核记录（原始输出 D:/_tmp/regress219_before.txt / regress219_after.txt / regress219_after2.txt，全量套件行未入库）
+
+改动前（第219轮 施工前基线）
+  C:\Python311\python.exe code-quality-audit\regress\run_all.py
+  rc=0
+  合计：PASS=8621 FAIL=0  套件=197      （197 套件全部 IDENTICAL）
+
+改动后 · 第一遍全量（改码 + 登记 check118）
+  rc=1
+  合计：PASS=8653 FAIL=0  套件=198
+  7 条 DIFF（逐条核对 diff：全部是回显数字，非行为退化；FAIL 全为 0）
+    round5_smoke   PASS 78→79     待导入模块数 78→79（新增 dr_choice.py；多一行 [ OK ] dr_choice）
+    check182       PASS 32→32     main.py 行号回显 travel_to_scene 8318/8323/8331/8401 → 8462/8467/8475/8545
+    check185       PASS 41→41     main.py 行号回显 掷骰@7815/switch@7819/收尾@7822 → 7833/7837/7840
+    check186       PASS 33→33     main.py 行号回显 _rebuild_item_props 调 build_props 7687 → 7705
+    check190       PASS 57→57     main.py 行号回显 18947 → 19130
+    check191       PASS 69→69     main.py 行号回显 11232/11224 → 11415/11407
+    check195       PASS 23→23     「赋值的属性数」469→470（新增 self._desktop_door_rects 一处）
+
+基线重建（--only 上述 7 条 + 新登记 check118，仅 8 个键变化；其余 190 套件基线未动）
+  check118      NEW    pass 31  fail 0
+  check182      32→32  (fail 0)
+  check185      41→41  (fail 0)
+  check186      33→33  (fail 0)
+  check190      57→57  (fail 0)
+  check191      69→69  (fail 0)
+  check195      23→23  (fail 0)
+  round5_smoke  78→79  (fail 0)
+
+改动后 · 第二遍全量（收尾，全 IDENTICAL）
+  rc=0
+  198 套件全部 IDENTICAL（0 DIFF）
+  合计：PASS=8653 FAIL=0  套件=198
+
+check118 单跑（未登记前）
+  结论：31 PASS / 0 FAIL
+  （A 屏幕几何 5 · B 帧钩子 4 · C 重建释放 2 · D 主体 1 · E 行为级 4 · G 选择框 11 · F 自检 3）

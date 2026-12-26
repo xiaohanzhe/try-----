@@ -7632,6 +7632,24 @@ class RalseiPet(QMainWindow):
         `item_interact.PROP_CLASSES` 把这些类标注成 `in_data=False + gap`，
         `build_props()` 遇到它们会**跳过而不是造假可交互物**。数据补齐后不用改代码。
         """
+        # ★★★ 第118轮（第219轮移植）：**丢弃旧道具之前，先把它们占着的全局交互锁放掉**。
+        #   真因（真机探针实证）：`Interactable.interact()` 在 `on_interact`
+        #   返回 True 时会把状态置成"对话中"并**保持** `interact_bus` 的锁；
+        #   而推门（`DoorProp`）正是返回 True。换场景时旧道具被整个丢掉，
+        #   锁的持有者成了**没人再 update 的僵尸对象** ⇒ 之后所有可交互物
+        #   `try_acquire` 全部失败（表现："推过一次门之后，回到桌面按 E 全没反应"）。
+        #   ⇒ 重建时按"持有者身份"释放（`release(obj)` 只在 obj 就是持有者时生效，
+        #     不会误放别人的锁）。
+        try:
+            _bus = getattr(self, 'interact_bus', None)
+            if _bus is not None:
+                for _old in (getattr(self, 'item_props', None) or []):
+                    try:
+                        _bus.release(_old)
+                    except Exception:                            # noqa: BLE001
+                        pass
+        except Exception as e:                                   # noqa: BLE001
+            _log.debug('释放旧可交互物锁失败（忽略）: %s', e)
         self.item_props = []
         if self.inventory is None:
             return
@@ -7913,27 +7931,34 @@ class RalseiPet(QMainWindow):
         return True
 
     def _niko_home_ask(self, round_index):
-        """弹一个两选项确认框（**原作 OneShot 的两选项结构**）。
+        """弹一块**三角符文风格**的选择框（不是系统弹窗）。
+
+        ★★★ 第118轮改（第219轮移植；用户逐字）：「你要按照**三角符文的那选择**来啊，
+          **不是干巴巴的弹窗**」⇒ 原来这里用 `QMessageBox`（标题栏 + 问号 +
+          系统按钮），与"把原作搬到桌面上"的整体调性冲突。
+          现改为 `modules/dr_choice.choose()`：**同一份原作框体**
+          （`dr_textbox.paint_dark_box_scaled`，角上宝石 30fps 逐帧）
+          + **红色灵魂**停在选中行左边 + 方向键上下 / Enter 落定。
 
         ★ 最后一次（`round_index == 2`）的"确定"选项文案是「我确定！！！」，
           前两次是「我确定」。这是用户口径里的逐字差别。
-        :returns: True = 选了"确定"；False = 选了"再考虑"（或对话框不可用）。
+        ★ 默认停在「我再考虑考虑」（`default_index=1`）—— 与原来的
+          `setDefaultButton(b_no)` 同义：手滑按回车不会误触"确定"。
+        :returns: True = 选了"确定"；False = 选了"再考虑"（或选择框不可用）。
         """
         try:
-            from PyQt5 import QtWidgets
-            parent = self if isinstance(self, QtWidgets.QWidget) else None
+            from modules import dr_choice
             yes_label = '我确定！！！' if round_index >= 2 else '我确定'
-            box = QtWidgets.QMessageBox(parent)
-            box.setWindowTitle('Niko 的家')
-            box.setText('（门纹丝不动。）')
-            box.setIcon(QtWidgets.QMessageBox.Question)
-            b_yes = box.addButton(yes_label, QtWidgets.QMessageBox.AcceptRole)
-            b_no = box.addButton('我再考虑考虑', QtWidgets.QMessageBox.RejectRole)
-            box.setDefaultButton(b_no)
-            box.exec_()
-            return box.clickedButton() is b_yes
+            try:
+                _sc = float(self.ui_scale())
+            except Exception:
+                _sc = 1.0
+            idx = dr_choice.choose(self, [yes_label, '我再考虑考虑'],
+                                   scale=_sc, default_index=1, cancel_index=1,
+                                   prompt='（门纹丝不动。）')
+            return idx == 0
         except Exception:
-            _log.exception('Niko 的家彩蛋：确认框不可用 ⇒ 如实按"再考虑"处理')
+            _log.exception('Niko 的家彩蛋：选择框不可用 ⇒ 如实按"再考虑"处理')
             return False
 
     def _niko_home_explode(self, prop):
@@ -8069,13 +8094,26 @@ class RalseiPet(QMainWindow):
             return False
         prop = None
         why = ''
+        # ★★★ 第118轮（第219轮移植）：**桌面场景先按"看得见的那扇门"选**（屏幕距离），
+        #   不再走房间坐标。真因（第118轮真机探针）：桌面上的灵魂恒停 (2487,1500)
+        #   （右下角）⇒ 射线永远从右下角出发、永远打不到门 ⇒ 降级成"离灵魂最近" = 门 D。
+        #   桌面上用户能看到的实体是 Ralsei 本人，门也画在屏幕坐标里 ⇒ 就在屏幕坐标里
+        #   量距离：**宠物窗口矩形 ↔ 门矩形**（`door_reveal.rect_gap`，与渐显同一把尺）。
         try:
-            pick = self._npc_interact_pick_prop(props)
+            dpick = self._desktop_door_pick(props)
         except Exception as e:
-            _log.debug('物件射线探测异常（退回最近距离）: %s', e)
-            pick = None
-        if pick is not None:
-            prop, why = pick
+            _log.debug('桌面门选取异常（退回房间坐标路径）: %s', e)
+            dpick = None
+        if dpick is not None:
+            prop, why = dpick
+        if prop is None:
+            try:
+                pick = self._npc_interact_pick_prop(props)
+            except Exception as e:
+                _log.debug('物件射线探测异常（退回最近距离）: %s', e)
+                pick = None
+            if pick is not None:
+                prop, why = pick
         if prop is None:
             # ---- ③ 逐级降级：旧的"按灵魂位置选最近"→"登记顺序第一个" ----
             prop, why = self._soul_pick_prop(props)
@@ -8093,7 +8131,17 @@ class RalseiPet(QMainWindow):
         #     （None 在 `can_enter` 里 = 放行 ⇒ 保守侧仍是"不挡人"）。
         _actor = None
         try:
-            _actor = 'soul' if self._soul_visible() else 'pet'
+            # ★★★ 第118轮改（第219轮移植）：**桌面上发起交互的是"桌宠本人"，不是灵魂**。
+            #   桌面场景里 `_soul_visible()` 为真（灵魂覆盖层窗口是显示的），但那个灵魂
+            #   屏幕上根本看不见（其屏幕坐标恒停右下角）⇒ 于是「Niko 的家」永远被判成
+            #   "用户（灵魂）发起" ⇒ 永久拒绝，三连确认彩蛋一次都触发不了。
+            #   用户口径是「除了用户（灵魂）不可以进去，其他人都能进去」；桌面上
+            #   用户看到/操作的是 Ralsei 本人 ⇒ 主体 = `'pet'` 才是实话。
+            #   非桌面场景不动（那里灵魂真的是可操作实体）。
+            if self._scene_is_desktop_scene():
+                _actor = 'pet'
+            else:
+                _actor = 'soul' if self._soul_visible() else 'pet'
         except Exception as e:
             _log.debug('交互主体名判定失败（按 None 处理）: %s', e)
             _actor = None
@@ -8104,6 +8152,102 @@ class RalseiPet(QMainWindow):
         return ok
 
     # ---------------------------------------------------------------- 射线交互（第88轮）
+    def _pet_screen_rect(self):
+        """★ 第219轮（自第118轮移植并适配）：宠物窗口在**屏幕像素**里的矩形 `(l, t, r, b)`。
+
+        ★ 为什么是"窗口矩形"而不是 `_camera_target_rect()`：那个是**视角锚点**
+          （优先灵魂，桌面上的灵魂恒停右下角 ⇒ 拿它当"实体"就是个冻结值）。
+          用户在桌面上看到/操作的是 Ralsei 本人 ⇒ 近不近由**宠物本人**量。
+          窗口中心 = 绘制中心，窗口矩形 = 此刻真正占的像素。
+        ★ 拿不到 / 尺寸为 0 ⇒ `None`（不伪装成 0 矩形）。
+        """
+        try:
+            x = float(self.x())
+            y = float(self.y())
+            w = float(self.width())
+            h = float(self.height())
+            if w <= 0.0 or h <= 0.0:
+                return None
+            return (x, y, x + w, y + h)
+        except Exception as e:
+            _log.debug('取宠物屏幕矩形失败（桌面门选取退回房间坐标路径）: %s', e)
+            return None
+
+    def _desktop_screen_doors(self):
+        """★ 第219轮（自第118轮移植并适配）：**屏幕上**四扇门的矩形表 `{oid: (x, y, w, h)}`。
+
+        数据源 = `_rewrite_desktop_door_rects()` 本帧刚写进 plan 的 rect
+        （第201轮起门贴屏幕四边，`rect` 就是实际画出来的屏幕坐标 —— 单一真源）。
+        还没画过 / 不在桌面 ⇒ 空表（调用方退回原路径）。
+        """
+        try:
+            rects = self.__dict__.get('_desktop_door_rects') or {}
+            return dict(rects) if isinstance(rects, dict) else {}
+        except Exception as e:
+            _log.debug('取桌面门屏幕矩形表失败（已忽略）: %s', e)
+            return {}
+
+    def _desktop_door_pick(self, props):
+        """★ 第118轮（第219轮移植）：桌面场景里，按**画在屏幕上的那道门**离宠物多近来选一件。
+
+        返回 `(prop, 说明)`；不适用（非桌面 / 没有门 prop / 取不到几何）⇒ `None`
+        （调用方按原路径继续，**行为零变化**）。
+
+        ★ 为什么桌面必须另起一条（第118轮真机探针实证，不是猜）
+        --------------------------------------------------------
+        ① 交互的"实体"取灵魂，而桌面上的灵魂**恒停 (2487,1500)**（右下角）；
+        ② 射线永远从右下角出发 ⇒ 打不到房间四角的门 ⇒ 降级"离灵魂最近" = 门 D
+           （`desktop.json` 的 `pos`(140,42) 恰是离右下角最近的那个）⇒ 站到
+           **任何一扇门**上按 E 都进三角符文；
+        ③ 而门自第112轮续四起就**画在屏幕坐标**里（第201轮起贴屏幕四边）——
+           与 `desktop.json` 里的 `pos` 早已不是一回事。
+        ⇒ 只能按**屏幕几何**量：宠物窗口矩形 ↔ 门矩形（`door_reveal.rect_gap`，
+          与门渐显同一把尺）。门矩形取 `_desktop_screen_doors()` 里**本帧刚改写**
+          的那份（= 实际画出来的位置，单一真源）。
+        ★ 只对**桌面**生效：别的场景里灵魂是真正在动的实体，原路径是对的。
+        """
+        try:
+            if not self._scene_is_desktop_scene():
+                return None
+            state = self.__dict__.get('_scene_state')
+            objs = getattr(state, 'objects', None)
+            if not isinstance(objs, (list, tuple)) or not objs:
+                return None
+            if not props:
+                return None
+            doors = self._desktop_screen_doors()
+            if not doors:
+                return None
+            pet = self._pet_screen_rect()
+            if pet is None:
+                return None
+            best = None
+            for p in props:
+                i = self._soul_prop_index(getattr(p, 'key', None))
+                if i is None or i >= len(objs):
+                    continue
+                o = objs[i]
+                if not isinstance(o, dict):
+                    continue
+                r = doors.get(o.get('id'))
+                if not isinstance(r, (list, tuple)) or len(r) != 4:
+                    continue
+                try:
+                    x, y, w, h = (float(r[0]), float(r[1]), float(r[2]), float(r[3]))
+                except (TypeError, ValueError, IndexError):
+                    continue
+                letter = door_reveal_mod.door_letter_of_local(o.get('src')) or '?'
+                gap = door_reveal_mod.rect_gap(pet, (x, y, x + w, y + h))
+                if best is None or gap < best[0]:
+                    best = (gap, letter, p)
+            if best is None:
+                return None
+            return (best[2],
+                    '桌面门 %s（宠物↔门 屏幕间距 %.0f px）' % (best[1], best[0]))
+        except Exception as e:                                   # noqa: BLE001
+            _log.debug('桌面门选取异常: %s', e)
+            return None
+
     def _npc_interact_actor_room_xy(self):
         """**发起交互的那个实体**的房间坐标 `(x, y)`；拿不到 ⇒ `None`（不猜）。
 
@@ -10285,6 +10429,35 @@ class RalseiPet(QMainWindow):
                   scene_id, self.SCENE_FADE_OUT_MS, self.SCENE_FADE_IN_MS)
         return True
 
+    def _tick_item_props(self):
+        """★ 第118轮（第219轮移植）：每帧驱动 `Interactable.update(dt)` —— 真正会**释放全局交互锁**。
+
+        ★★★ 为什么必须有（第118轮真机探针抓到）
+        ------------------------------------------
+        `companion.Interactable.interact()` 的语义：`on_interact()` 返回 True
+        ⇒ 状态置 `MYINTERACT_DIALOG` 并**保持全局锁**（`interact_bus`），
+        只有 `update()` 里那条"`dialog_done()` ⇒ 解锁 + 冷却"才会放开。
+        而**全仓从来没有人调过 `update()`** ——⇒ 第一次推门进世界
+        （`DoorProp` 返回 True）之后，那扇门**永久占着锁**，回到桌面再按 E
+        全返回 False（探针实测）。这是"一次交互 = 交互系统永久瘫痪"级的事故。
+
+        ★ 为什么挂在这个 30ms 定时器：`Interactable.update(dt)` 的 `dt` 是**秒**，
+          而这里正是全项目统一的 30fps 帧钩子（`update_movement`）；
+          挂在 100ms 的动画定时器上会让冷却/解锁慢 3 倍。
+        ★ 一次异常**不许**打断整轮：`try/except` 在循环体内（某一件坏掉，
+          其余的照样解锁）—— 与 `interact()` 里"一次异常 = 全部失灵"的教训同源。
+        """
+        props = getattr(self, 'item_props', None)
+        if not props:
+            return
+        dt = 0.03                      # = 本定时器的周期（30fps）
+        for p in props:
+            try:
+                p.update(dt)
+            except Exception as e:                               # noqa: BLE001
+                _log.debug('道具 update 异常（key=%r，已忽略）: %s',
+                           getattr(p, 'key', None), e)
+
     def _advance_scene_transition(self, now_ms):
         """每帧推进过渡状态机（挂在 `update_movement` 的 30ms 节拍上）。
 
@@ -10422,6 +10595,7 @@ class RalseiPet(QMainWindow):
           w/h 保持 `sprite_size × scale` 不变（不缩放门）。
         ★ 永不抛。
         """
+        self._desktop_door_rects = {}          # 第219轮：每帧先清空（未画成 ⇒ 空表）
         try:
             edges = self.__dict__.get('_desktop_door_edges') or self._DESKTOP_DOOR_EDGE
             objs = getattr(state, 'objects', None) or []
@@ -10433,6 +10607,7 @@ class RalseiPet(QMainWindow):
                 _log.debug('桌面门改写跳过：doors=%d plan_obj=%d',
                            len(doors), len(plan_objs))
                 return
+            rects = {}
             for (_o, edge), it in zip(doors, plan_objs):
                 rect = it.get('rect')
                 if not (isinstance(rect, (list, tuple)) and len(rect) == 4):
@@ -10449,6 +10624,12 @@ class RalseiPet(QMainWindow):
                     x, y = sw - w, (sh - h) / 2.0
                 it['rect'] = (int(round(x)), int(round(y)),
                               int(round(w)), int(round(h)))
+                oid = _o.get('id')
+                if isinstance(oid, str) and oid:
+                    rects[oid] = it['rect']
+            # ★ 第219轮（自118移植）：本帧门屏幕矩形表 —— 供 `_desktop_door_pick`
+            #   量「宠物 ↔ 门」的屏幕间距（取本帧刚改写过的 rect，单一真源）。
+            self._desktop_door_rects = rects
         except Exception as e:
             _log.debug("桌面门改写失败（已忽略）: %s", e)
 
@@ -11214,6 +11395,8 @@ class RalseiPet(QMainWindow):
         # ★ 不在过渡中时本调用**立即返回**（`_scene_trans_state is None`）⇒
         #   零行为变化，既有判据不受影响。
         self._advance_scene_transition(current_time * 1000.0)
+        # ★★★ 第118轮（第219轮移植）：**每帧驱动可交互物的 `update()`**（释放全局交互锁）。
+        self._tick_item_props()
 
         # ---- 场景渲染层（第44轮 P1）：相机跟随 + 绘制指令消费 ----
         # 挂在这里而不是 update_animation(100ms)：原作相机是 **30fps 硬跟随**

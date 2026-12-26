@@ -1,0 +1,33 @@
+第219轮离线隔离验证（D:/_tmp/iso219b，offscreen 真 RalseiPet，800x600 离屏屏）
+原始输出 D:/_tmp/exp219_off.out（启动日志略）
+
+scene='desktop' props=4 bus=locked=False holder=None myinteract=None dialog=None blocked=0
+
+-- 1) 触发一次场景层更新，看 `_desktop_door_rects` --
+2026-12-27 02:50:12 [INFO] ralsei_pet.main — 场景层自省（第1帧）：{'enabled': True, 'canvas_cls': 'SceneCanvas', 'scene_ctrl': 'SceneController', 'cam_scale': 0.834, 'state_cls': 'SceneState', 'scene_id': 'desktop', 'objects': 4, 'canvas_visible': False, 'canvas_geom': [0, 0, 640, 480], 'cur_scene_state': False}
+2026-12-27 02:50:12 [INFO] ralsei_pet.main — 桌面门登记边：{'desk_door_oneshot': 'top', 'desk_door_niko_home': 'bottom', 'desk_door_ut': 'left', 'desk_door_deltarune': 'right'}
+2026-12-27 02:50:13 [INFO] ralsei_pet.main — 场景层指令（第1帧）：view=(800, 600) behind=4 kinds=['obj'] obj数=4 前3个rect=[(382, 0, 37, 47), (382, 553, 37, 47), (0, 258, 37, 83)]
+   _desktop_door_rects = {'desk_door_oneshot': (382, 0, 37, 47), 'desk_door_niko_home': (382, 553, 37, 47), 'desk_door_ut': (0, 258, 37, 83), 'desk_door_deltarune': (770, 278, 30, 43)}
+
+-- 2) `_desktop_door_pick` 四边就近选门（用实际 `_desktop_door_rects` 落点） --
+   desk_door_oneshot    -> letter=A want=A OK | 桌面门 A（宠物↔门 屏幕间距 0 px）
+   desk_door_niko_home  -> letter=B want=B OK | 桌面门 B（宠物↔门 屏幕间距 0 px）
+   desk_door_ut         -> letter=C want=C OK | 桌面门 C（宠物↔门 屏幕间距 0 px）
+   desk_door_deltarune  -> letter=D want=D OK | 桌面门 D（宠物↔门 屏幕间距 0 px）
+
+-- 3) 桌面推 D 门（完整 interact_scene_prop） --
+2026-12-27 02:50:13 [INFO] ralsei_pet.main — 灵魂第一次到场景 ch1.hometown.town_mid ⇒ 按"宠物 + 原作偏移"出生
+2026-12-27 02:50:13 [INFO] ralsei_pet.main — 走动完成 ⇒ ch1.hometown.town_mid（家乡、家乡·town_mid）
+2026-12-27 02:50:13 [INFO] ralsei_pet.main — 交互 ⇒ 门(obj_doorD)（本场景共 4 件可交互物；桌面门 D（宠物↔门 屏幕间距 0 px））：发生了
+   interact_scene_prop -> True scene='ch1.hometown.town_mid' | locked=False holder=None myinteract=None dialog=None blocked=0
+   log| I main: 走动完成 ⇒ ch1.hometown.town_mid（家乡、家乡·town_mid）
+   log| I main: 交互 ⇒ 门(obj_doorD)（本场景共 4 件可交互物；桌面门 D（宠物↔门 屏幕间距 0 px））：发生了
+
+-- 4) town_mid 按 Z（读可读物）→ 锁与 dialog 语义（R2） --
+2026-12-27 02:50:13 [INFO] ralsei_pet.main — 交互 ⇒ 可读物(obj_readable_room1)（本场景共 11 件可交互物；按灵魂位置选最近那件（距离 141 逻辑单位））：发生了
+   interact_scene_prop -> True scene='ch1.hometown.town_mid' | locked=True holder=('ch1.hometown.town_mid#14', 'readable') myinteract=3 dialog='str' blocked=0
+   log| I main: 交互 ⇒ 可读物(obj_readable_room1)（本场景共 11 件可交互物；按灵魂位置选最近那件（距离 141 逻辑单位））：发生了
+   holder.dialog 值类型=str 真值=True dialog_done=False
+   模拟 30ms 帧钩子 `_tick_item_props()` ×5 次：
+   5 次后 | locked=True holder=('ch1.hometown.town_mid#14', 'readable') myinteract=3 dialog='str' blocked=0
+   （若仍 locked=True ⇒ 可读物把 dialog 置成了非空字符串 ⇒ R2 复发）
