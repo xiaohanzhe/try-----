@@ -1138,6 +1138,77 @@ class _ErrandDoc(object):
         return d
 
 
+class _ItemBubbleHandle(object):
+    u"""`_item_prop_present` 返回的**对话句柄**（原作 `mydialoguer` 的等价物）。
+
+    ★★★ 第220轮（X2 / 修第218轮诊断 R2）：此前 `_item_prop_present` 返回的是台词原文
+    （非空 str），而 `Interactable.dialog_done()` 判的是 `not self.dialog` ——
+    str 恒真 ⇒ `dialog_done()` 恒 False ⇒ `update(dt)` 永远走不到"解锁"那一步
+    （`item_interact` 的存档点 / 可读物 / 调查物 / 拾取提示全中招：
+    读一次可读物，全局交互锁就再也不放）。
+
+    本类把"对话句柄"语义补齐：**只有这句话还在展示时才为真**，任一发生即为假：
+      ① 被新的一条提示顶掉（宿主 `_item_bubble_seq` 这个世代盒的号变了）；
+      ② 展示完了（打字机停了、流式结束了、轮到它的那一页也翻到了，
+         且前台 `typing_text` 已经不是这句 —— 被别人说话/用户回显挤掉同样算完）；
+      ③ 气泡被收起（`hide_dialogue()` 会 `stop_typing()` + 停翻页计时）。
+    ⇒ `dialog_done()` 在展示完后变真，`_tick_item_props()` 的 `update(0.03)`
+      随即释放全局锁（并进入 5 帧冷却）。
+
+    ★ 刻意**不**拿 `dialogue_ui.isVisible()` 当唯一判据：离屏/未显示的宿主里
+      `isVisible()` 恒 False，那会让"交互发生了"都判成 False（如实说成没发生）。
+    ★ 只持有世代盒（宿主的一个单元素 list），**不持有宿主本身** —— 免得
+      pet → item_props → prop → dialog → pet 绕出一个循环引用。
+    """
+
+    __slots__ = ('_ui', '_seq', '_text', '_box')
+
+    def __init__(self, ui, seq, text, seq_box=None):
+        self._ui = ui
+        self._seq = seq
+        self._text = text if isinstance(text, str) else str(text or '')
+        self._box = seq_box
+
+    def __bool__(self):
+        try:
+            if self._box is not None and int(self._box[0]) != self._seq:
+                return False
+            ui = self._ui
+            if ui is None:
+                return False
+            if getattr(ui, 'typing_text', None) != self._text:
+                return False
+            if bool(getattr(ui, 'is_typing', False)):
+                return True
+            if bool(getattr(ui, '_streaming', False)):
+                return True
+            try:
+                _tp = int(getattr(ui, '_typing_page', -1))
+                _pi = int(getattr(ui, '_page_idx', 0))
+            except (TypeError, ValueError):
+                return False
+            if _tp > _pi:
+                # 这句话排在旁白页后面、还没轮到它开打 —— 翻页计时在走才算"还在展示"
+                _t = getattr(ui, '_page_timer', None)
+                try:
+                    return bool(_t is not None and _t.isActive())
+                except Exception:
+                    return False
+            return False
+        except Exception:
+            return False
+
+    def __str__(self):
+        return self._text
+
+    def __repr__(self):
+        try:
+            return '<_ItemBubbleHandle seq=%s alive=%s text=%r>' % (
+                self._seq, bool(self), self._text[:24])
+        except Exception:
+            return '<_ItemBubbleHandle>'
+
+
 class RalseiPet(QMainWindow):
     # 跨线程 API 结果信号：(response, callback) —— 工作线程 emit，主线程槽处理，
     # 避免线程内 QTimer.singleShot 因无 Qt 事件循环导致回调永不触发
@@ -7781,7 +7852,19 @@ class RalseiPet(QMainWindow):
             return False
 
     def _item_menu_message(self, text):
-        """菜单要弹一句话 —— 借对话气泡（与全项目其它"说话"同一出口）。"""
+        """菜单要弹一句话 —— 借对话气泡（与全项目其它"说话"同一出口）。
+
+        ★ 第220轮：每次弹提示先把「气泡世代盒」+1 —— `_item_prop_present` 返回的
+          旧句柄据此立刻失效（被新提示顶掉的老对话算"已结束"），不会继续占锁。
+        """
+        try:
+            _box = getattr(self, '_item_bubble_seq', None)
+            if not isinstance(_box, list):
+                _box = [0]
+                self._item_bubble_seq = _box
+            _box[0] = int(_box[0]) + 1
+        except Exception as e:                                   # noqa: BLE001
+            _log.debug('气泡世代盒推进失败（忽略）: %s', e)
         try:
             self.dialogue_ui.add_dialogue('ralsei', text, 'normal')
             self.dialogue_ui.show_dialogue()
@@ -7794,9 +7877,21 @@ class RalseiPet(QMainWindow):
 
     # ---------------------------------------------------------------- 可交互物回调
     def _item_prop_present(self, text, actor=None):
-        """可交互物要说话（存档点/告示/拾取提示）——同样走对话气泡。"""
+        u"""可交互物要说话（存档点/告示/拾取提示）——同样走对话气泡。
+
+        ★★★ 第220轮（X2 / 修第218轮诊断 R2）：返回**对话句柄**，不是台词原文。
+        `item_interact` 各 Prop 把这里的返回值存进 `self.dialog`，而
+        `Interactable.dialog_done()` 判的是 `not self.dialog`：
+          · 以前返回 str（恒真）⇒ 气泡早收起 `dialog_done()` 仍恒 False
+            ⇒ `update(dt)` 永不释放全局锁（读一次可读物，之后所有交互全灭）；
+          · 现在返回 `_ItemBubbleHandle`：这句话展示完/被顶掉/被收起即判假
+            ⇒ `_tick_item_props()` 里的 `update(0.03)` 随即解锁。
+        """
         self._item_menu_message(text)
-        return text
+        _box = getattr(self, '_item_bubble_seq', None)
+        _seq = int(_box[0]) if isinstance(_box, list) and _box else 0
+        return _ItemBubbleHandle(getattr(self, 'dialogue_ui', None), _seq, text,
+                                 seq_box=_box if isinstance(_box, list) else None)
 
     def _item_heal_all(self):
         """★ 存档点"全队回满 HP"。

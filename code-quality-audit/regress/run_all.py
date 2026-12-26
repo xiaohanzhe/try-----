@@ -6231,6 +6231,30 @@ SUITES = [
                 '`paint_dark_box_scaled` + 红心光标；`_niko_home_ask` 不再用 QMessageBox；'
                 '文案逐字；G8/G9 真按键；G11/G12 对话气泡在显示时让到它上方）。',
     },
+    # ---------------------------------------------------------------- check220
+    # 第220轮：**`_item_prop_present` 返回对话句柄**（修第218轮诊断 R2 / 第219轮真机遗留）。
+    # `present` 返回 str（恒真）⇒ `dialog_done()` 恒 False ⇒ 读一次可读物/存档点锁永不释放。
+    {
+        'id': 'check220',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第220轮-修R2对话句柄', '_tools', 'check220.py'),
+        # ★ 行为级段 import main / companion / item_interact（不构造 RalseiPet、不建窗口）。
+        'offscreen': True,
+        'desc': '第二百二十轮：**`_item_prop_present` 返回对话句柄**（修 218 轮 R2：'
+                'str 恒真 ⇒ `dialog_done()` 恒 False ⇒ 交互锁只拿不放）—— '
+                'A **接线 AST**：`_ItemBubbleHandle` 类（带 `__bool__`）存在；'
+                '`_item_prop_present` 不再 `return text` 而返回该句柄、先调 '
+                '`_item_menu_message`；后者推进气泡世代盒 `_item_bubble_seq` · '
+                'B **句柄语义**（真类+假 UI）：打字中/流式中/翻页计时在走 ⇒ 真；'
+                '打完/计时停（收起）/被别的说话挤掉/被新提示顶掉 ⇒ 假；`str()` 仍是原文；'
+                'ui=None 如实假 · '
+                'C **端到端**（真 ReadableProp + 真 Interactable + 真句柄）：交互 ⇒ 持锁；'
+                '打字中 update×3 不解锁（负控制）；展示完 `dialog_done()` 真 ⇒ '
+                '`update(0.03)` 解锁；冷却后下一次交互仍成立；**对照**返回 str 老行为永锁 · '
+                'D **方法体接线**（真 `RalseiPet._item_menu_message`/`_item_prop_present` + '
+                '假宿主）：返回句柄真值、顶掉失效、气泡弹不出时如实判假 · '
+                'E **守卫**：句柄读的 dialogue_ui 字段真在盘（防改名漂移）· F 自检。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

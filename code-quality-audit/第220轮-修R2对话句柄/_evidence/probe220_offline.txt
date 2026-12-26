@@ -1,0 +1,131 @@
+2026-12-27 03:28:43 [INFO] ralsei_pet.modules.sprite_loader — [anim-config] 已从 animations.json 加载 115 组动画（legacy 28 组，schema=1）
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — 保温看门狗已启动：keep_alive=30m（只在模型"新载入"时设一次）
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — 读回宠物缩放设定：1.00
+2026-12-27 03:28:45 [INFO] ralsei_pet.modules.scene_controller — 场景全屏化：画面 267x200（占屏 33%×33%，比例 0.33，偏移 266,200），scale=0.834
+2026-12-27 03:28:45 [INFO] ralsei_pet.modules.item_menu — 菜单页面未启用：状态（nodata）—— 本产品尚无队伍数值（LV/HP/AT/DF/金币），未接线
+2026-12-27 03:28:45 [INFO] ralsei_pet.modules.item_menu — 菜单页面未启用：手机（nodata）—— 本产品尚无手机数据
+2026-12-27 03:28:45 [INFO] ralsei_pet.modules.item_interact — 可读物正文已载入：164 个场景 / 335 条（同组合候选另有 613 条未采用；无 base 守卫的组合 34 个）
+2026-12-27 03:28:45 [WARNING] ralsei_pet.modules.global_hotkey — RegisterHotKey 失败 key=ctrl+alt+S vk=0x53 err=0（可能已被别的程序占用）
+2026-12-27 03:28:45 [WARNING] ralsei_pet.modules.global_hotkey — RegisterHotKey 失败 key=ctrl+alt+E vk=0x45 err=0（可能已被别的程序占用）
+2026-12-27 03:28:45 [WARNING] ralsei_pet.modules.global_hotkey — RegisterHotKey 失败 key=ctrl+alt+H vk=0x48 err=0（可能已被别的程序占用）
+2026-12-27 03:28:45 [WARNING] ralsei_pet.main — 全局热键未装上：['ctrl+alt+S', 'ctrl+alt+E', 'ctrl+alt+H'] ⇒ 仍可用"宠物窗口有焦点时按 S / E"
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — 道具系统就绪：域=desktop/light 暗袋 0/12 光袋 0/8 垃圾团 0 件；可交互物 4 个；热键=()
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — 灵魂就绪：灵魂 (715, 560) 24x24 速度上限 180px/s；灵魂场景位置 0 个：
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC 自主移动：**开**（驻留层已启用；他们会有自己的位置）
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC 差事看板：开（可派任意角色去别世界办事；没派过就恒空）
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC 差事：读回 0 条在办 / 0 条已办
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC 生活档案：D:/_tmp/iso220d\npc_life.json（规划 34 人 / 驻留 34 人）
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC 系统就绪：登记 96 个（主线 78 / 纯 NPC 18）；人设 76 份；点名别名 196 条；记忆落盘=D:\_tmp\iso220d\npc_memory
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC 站位：PlacementBook 84 人（站位 34：{'original': 17, 'derived': 8, 'authored': 9}｜家 50：{'authored': 23, 'original': 16, 'derived': 11}）；未安置 62；编队 1；结对 9；桌面白名单 ralsei/kris/susie/lancer
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — 幽灵：接触时长已读回 接触=738s 决心=0.068 档位=dim
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — 幽灵定点在 模式=follow x=796.0 y=494.0 alpha=0.000 档=dim 走=N | 接触=738s 决心=0.068 档位=dim
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — 幽灵就绪：模式=follow x=796.0 y=494.0 alpha=0.000 档=dim 走=N | 接触=738s 决心=0.068 档位=dim
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — 附身就绪：可附身目标 3 个（kris、os_niko、ut_frisk）；附身[free] 目标=无 
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — 带路就绪：可请求带路目标 3 个（kris、os_niko、ut_frisk）；同意表复用 R5
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — 剧情标记就绪：已记录 0 条（无）
+scene='desktop' props=4 bus=locked=False holder=None myinteract=None dialog=None bool=None blocked=0
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC susie 的驻留 ch5.kris_room.kris_s_room 不在其门图可达集（原原因 no_favorite_reachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC king 的驻留 oneshot.barrens.Blue 不在其门图可达集（原原因 visit_friend_away）⇒ 清除，回落静态归属
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC tenna 的驻留 ch5.kris_room.kris_s_room 不在其门图可达集（原原因 no_favorite_reachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC mike 的驻留 ch2.kris_room.kris_s_room 不在其门图可达集（原原因 wander）⇒ 清除，回落静态归属
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC flowery 的驻留 ch4.kris_room.kris_s_room 不在其门图可达集（原原因 home_unreachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC conbini 的驻留 ch3.dark_world.dark_world 不在其门图可达集（原原因 no_favorite_reachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC dumpster 的驻留 ch4.kris_room.kris_s_room 不在其门图可达集（原原因 visit_friend_away）⇒ 清除，回落静态归属
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC addison_tea 的驻留 oneshot.barrens.Blue 不在其门图可达集（原原因 home_unreachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC zapper 的驻留 ut.rooms.room_start 不在其门图可达集（原原因 wander）⇒ 清除，回落静态归属
+2026-12-27 03:28:45 [INFO] ralsei_pet.main — NPC asgore 的驻留 ch1.kris_room.kris_s_room 不在其门图可达集（原原因 visit_friend_away）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC noelle 的驻留 oneshot.barrens.Blue 不在其门图可达集（原原因 wander）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC puzzlemaster1 的驻留 ch1.kris_room.kris_s_room 不在其门图可达集（原原因 home_unreachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC sign 的驻留 ch3.dark_world.dark_world 不在其门图可达集（原原因 unknown_place）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC npc_room 的驻留 ch5.kris_room.kris_s_room 不在其门图可达集（原原因 wander）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC spamton 的驻留 oneshot.barrens.Blue 不在其门图可达集（原原因 visit_friend_away）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC castle_cafe 的驻留 oneshot.barrens.Blue 不在其门图可达集（原原因 no_favorite_reachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC rabbits 的驻留 outertale.wastelands.w_start 不在其门图可达集（原原因 visit_friend_away）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC susiedark 的驻留 ch4.kris_room.kris_s_room 不在其门图可达集（原原因 visit_friend_away）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC mansion_room 的驻留 ch2.kris_room.kris_s_room 不在其门图可达集（原原因 visit_friend_away）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC rudy 的驻留 ch5.kris_room.kris_s_room 不在其门图可达集（原原因 visit_friend_away）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC rouxls 的驻留 outertale.wastelands.w_start 不在其门图可达集（原原因 no_favorite_reachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC toriel 的驻留 ch2.kris_room.kris_s_room 不在其门图可达集（原原因 home_unreachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC queen 的驻留 ch4.kris_room.kris_s_room 不在其门图可达集（原原因 home_unreachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC gerson 的驻留 outertale.wastelands.w_start 不在其门图可达集（原原因 wander）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC puzzlemaster2 的驻留 ch1.kris_room.kris_s_room 不在其门图可达集（原原因 no_favorite_reachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC doubter 的驻留 ch2.kris_room.kris_s_room 不在其门图可达集（原原因 no_favorite_reachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:46 [INFO] ralsei_pet.main — NPC ralsei 的驻留 ch4.kris_room.kris_s_room 不在其门图可达集（原原因 wander）⇒ 清除，回落静态归属
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC kris 的驻留 ch1.kris_room.kris_s_room 不在其门图可达集（原原因 no_favorite_reachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC wrapper 的驻留 ch3.dark_world.dark_world 不在其门图可达集（原原因 no_favorite_reachable）⇒ 清除，回落静态归属
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC catti 的驻留 ch3.dark_world.dark_world 不在其门图可达集（原原因 wander）⇒ 清除，回落静态归属
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC lancer 的驻留 oneshot.barrens.Blue 不在其门图可达集（原原因 wander）⇒ 清除，回落静态归属
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC hammerguy 的驻留 ut.rooms.room_start 不在其门图可达集（原原因 wander）⇒ 清除，回落静态归属
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC police 的驻留 outertale.wastelands.w_start 不在其门图可达集（原原因 visit_friend_away）⇒ 清除，回落静态归属
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC kris 自己挪到了 ch2.card_castle.cc_lancer
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC toriel 自己挪到了 ch1.hometown.flowershop_1f
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC asgore 自己挪到了 ch5.light_world.lw_icee_pizza
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC king 自己挪到了 ch2.ralsei_room.dw_ralsei_castle_1f
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC lancer 自己挪到了 ch4.mike_zone.dw_castle_tv_zone_3
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC queen 自己挪到了 ch4.card_castle.cc_lancer
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC berdly 自己挪到了 ch2.hometown.library
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC noelle 自己挪到了 ch2.hometown.alphysalley
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC tenna 自己挪到了 ch4.card_castle.cc_lancer
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC rouxls 自己挪到了 ch3.ralsei_room.dw_ralsei_castle_front
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC gerson 自己挪到了 ch4.my_castle_town.dw_castle_rooms_tenna
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC mike 自己挪到了 ch5.my_castle_town.dw_castle_restaurant
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC flowery 自己挪到了 ch5.flower_castle.dw_fcastle_pinkroom
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC hammerguy 自己挪到了 ch1.hometown.library
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC puzzlemaster1 自己挪到了 ch1.field.field_puzzletutorial
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC puzzlemaster2 自己挪到了 ch1.field.field_puzzle1
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC sign 自己挪到了 ch1.hometown.hospital_hallway
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC npc_room 自己挪到了 ch1.eye_puzzle.eye_puzzle
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC mansion_room 自己挪到了 ch2.queens_mansion.dw_mansion_acid_tunnel_puzzle_entrance
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC conbini 自己挪到了 ch2.hometown.townhall
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC police 自己挪到了 ch2.kris_room.kris_s_room
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC catti 自己挪到了 ch2.hometown.hospital_rudy
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC rudy 自己挪到了 ch2.hometown.diner
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC dumpster 自己挪到了 ch2.hometown.town_apartments
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC addison_tea 自己挪到了 ch2.ralsei_room.dw_ralsei_castle_1f
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC castle_cafe 自己挪到了 ch5.my_castle_town.dw_castle_cafe
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC rabbits 自己挪到了 ch5.my_castle_town.dw_castle_dungeon
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC wrapper 自己挪到了 ch5.my_castle_town.dw_castle_tv_mike
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC doubter 自己挪到了 ch5.my_castle_town.dw_castle_dojo
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC zapper 自己挪到了 ch4.my_castle_town.dw_castle_restaurant
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — NPC susiedark 自己挪到了 ch1.castle_town.castle_tutorial
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — 场景层自省（第1帧）：{'enabled': True, 'canvas_cls': 'SceneCanvas', 'scene_ctrl': 'SceneController', 'cam_scale': 0.834, 'state_cls': 'SceneState', 'scene_id': 'desktop', 'objects': 4, 'canvas_visible': False, 'canvas_geom': [0, 0, 640, 480], 'cur_scene_state': False}
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — 桌面门登记边：{'desk_door_oneshot': 'top', 'desk_door_niko_home': 'bottom', 'desk_door_ut': 'left', 'desk_door_deltarune': 'right'}
+2026-12-27 03:28:47 [INFO] ralsei_pet.main — 场景层指令（第1帧）：view=(800, 600) behind=4 kinds=['obj'] obj数=4 前3个rect=[(382, 0, 37, 47), (382, 553, 37, 47), (0, 258, 37, 83)]
+warmup: is_typing=False typing_text='工作了一段时间，该休息一下啦！' pages=1 idx=0 tp=0
+
+-- 1) 桌面 → 推 D 门进 town_mid --
+2026-12-27 03:28:51 [INFO] ralsei_pet.main — 灵魂第一次到场景 ch1.hometown.town_mid ⇒ 按"宠物 + 原作偏移"出生
+2026-12-27 03:28:51 [INFO] ralsei_pet.main — 走动完成 ⇒ ch1.hometown.town_mid（家乡、家乡·town_mid）
+2026-12-27 03:28:51 [INFO] ralsei_pet.main — 交互 ⇒ 门(obj_doorD)（本场景共 4 件可交互物；桌面门 D（宠物↔门 屏幕间距 0 px））：发生了
+   interact_scene_prop -> True scene='ch1.hometown.town_mid' | locked=False holder=None myinteract=None dialog=None bool=None blocked=0
+
+-- 2) town_mid 读可读物（第1次 Z） --
+2026-12-27 03:28:52 [INFO] ralsei_pet.main — 交互 ⇒ 可读物(obj_readable_room1)（本场景共 11 件可交互物；按灵魂位置选最近那件（距离 141 逻辑单位））：发生了
+   interact_scene_prop -> True | locked=True holder=('ch1.hometown.town_mid#14', 'readable') myinteract=3 dialog=_ItemBubbleHandle bool=True blocked=0
+   isinstance(handle)=True repr="<_ItemBubbleHandle seq=1 alive=True text='* 上面写着些什么，但字迹已经模糊了。'>"
+   dialog_done=False is_typing=True typing_text='* 上面写着些什么，但字迹已经模糊了。'
+
+-- 3) 正在打字：tick ×5 不许解锁（负控制） --
+   5 次后 | locked=True holder=('ch1.hometown.town_mid#14', 'readable') myinteract=3 dialog=_ItemBubbleHandle bool=True blocked=0
+
+-- 4) X 跳过打字（stop_typing）⇒ 句柄判假、dialog_done 真 ⇒ tick 解锁 --
+   stop_typing 后：is_typing=False 旧句柄 bool=False dialog_done=True
+   tick 后 | locked=False holder=None myinteract=None dialog=None bool=None blocked=0
+
+-- 5) 冷却走完 + 隔 1.7s ⇒ 第2次 Z 仍「发生了」 --
+2026-12-27 03:28:54 [INFO] ralsei_pet.main — 交互 ⇒ 可读物(obj_readable_room1)（本场景共 11 件可交互物；按灵魂位置选最近那件（距离 141 逻辑单位））：发生了
+   interact_scene_prop -> True | locked=True holder=('ch1.hometown.town_mid#14', 'readable') myinteract=3 dialog=_ItemBubbleHandle bool=True blocked=0
+   新句柄 repr=<_ItemBubbleHandle seq=2 alive=True text='* 上面写着些什么，但字迹已经模糊了。'>
+
+-- 6) 不跳过、自然打完（pump 1.5s）⇒ 句柄判假 ⇒ tick 解锁 --
+   pump 后：is_typing=False typing_text='* 上面写着些什么，但字迹已经模糊了。' 旧句柄 bool=False dialog_done=True
+   tick 后 | locked=False holder=None myinteract=None dialog=None bool=None blocked=0
+
+-- 7) 第3次 Z「发生了」后被新提示顶掉 ⇒ 旧句柄立刻判假 ⇒ tick 解锁 --
+2026-12-27 03:28:57 [INFO] ralsei_pet.main — 交互 ⇒ 可读物(obj_readable_room1)（本场景共 11 件可交互物；按灵魂位置选最近那件（距离 141 逻辑单位））：发生了
+   第3次 Z -> True | locked=True holder=('ch1.hometown.town_mid#14', 'readable') myinteract=3 dialog=_ItemBubbleHandle bool=True blocked=0
+   新提示后：旧句柄 bool=False dialog_done=True
+   tick 后 | locked=False holder=None myinteract=None dialog=None bool=None blocked=0
+2026-12-27 03:28:57 [INFO] ralsei_pet.modules.sprite_loader — [anim-miss] 本轮运行未出现未命中的动画名（已加载 497 组）
+DONE
+2026-12-27 03:28:58 [INFO] ralsei_pet.modules.sprite_loader — [anim-miss] 本轮运行未出现未命中的动画名（已加载 497 组）
