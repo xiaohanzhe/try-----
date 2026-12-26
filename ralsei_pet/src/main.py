@@ -11698,9 +11698,8 @@ class RalseiPet(QMainWindow):
         self.drag_target_pos = target_pos
         self.drag_start_time = time.time()
 
-        # 显示对话
-        self.dialogue_ui.add_dialogue("ralsei", "我来帮你把灵魂推过去吧！", "playful")
-        self.dialogue_ui.show_dialogue()
+        # ★ 第213轮：纯情绪台词 → 事件唯一出口（pool=None）
+        self.speak_event("soul_push_start", None, "playful")
 
         # 播放动画
         self.play_animation_once("act")
@@ -11781,9 +11780,8 @@ class RalseiPet(QMainWindow):
         # ★ 推完把位置记进场景位置簿（否则换一圈场景回来它会忘了自己在哪）
         self._soul_bookmark_save()
 
-        # 显示对话
-        self.dialogue_ui.add_dialogue("ralsei", "推到位啦！", "happy")
-        self.dialogue_ui.show_dialogue()
+        # ★ 第213轮：纯情绪台词 → 事件唯一出口（pool=None）
+        self.speak_event("soul_push_done", None, "happy")
 
         # 播放动画
         self.play_animation_once("wave")

@@ -242,8 +242,8 @@ class HideAndSeekController(object):
 
         # 1) 走到屏幕正中央（自然走路：is_moving + target_pos 主系统）
         self._hide_stage = 'moving_to_center'
-        self.dialogue_ui.add_dialogue("ralsei", "好~ 我先准备 5 个藏身的地方，然后藏起来，你来找我好不好？", "excited")
-        self.dialogue_ui.show_dialogue()
+        # ★ 第213轮：纯情绪台词 → 事件唯一出口（pool=None，AI 不可用就安静）
+        self.speak_event("hide_start", None, "excited")
         self._hide_move_to_point(cx, cy, self._hide_on_arrive_center, 'moving_to_center')
         return True
 
@@ -282,8 +282,7 @@ class HideAndSeekController(object):
         except Exception as e:  # 修复：原先静默吞噬
             self._log_().debug("main 防御性异常（已忽略）: %s", e)
         if real_interrupt and reason not in ('end_hide_and_seek', 'cast_spell_then_replaced'):
-            self.dialogue_ui.add_dialogue("ralsei", "呜…游戏被打断啦！下次再玩吧~", "sad")
-            self.dialogue_ui.show_dialogue()
+            self.speak_event("hide_interrupt", None, "sad")
 
     def _hide_move_to_point(self, x, y, cb, stage_name):
         """封装：把宠物窗口中心移到 (x, y)，到达时调用 cb()。
@@ -312,8 +311,7 @@ class HideAndSeekController(object):
         if getattr(self, '_hide_stage', None) != 'moving_to_center':
             return
         self._hide_stage = 'creating'
-        self.dialogue_ui.add_dialogue("ralsei", "魔法~ 变出 5 个小盒子！✨", "excited")
-        self.dialogue_ui.show_dialogue()
+        self.speak_event("hide_cast", None, "excited")
         # [spell right] → 完成后回调 _hide_create_obstacles_after_spell
         self._cast_spell_then(self._hide_create_obstacles_after_spell, direction='right')
 
@@ -357,8 +355,7 @@ class HideAndSeekController(object):
         self._hide_obstacles = created
         if len(created) < 3:
             # 极端失败：结束游戏
-            self.dialogue_ui.add_dialogue("ralsei", "呜…怎么变不出来呢…下次再玩吧。", "sad")
-            self.dialogue_ui.show_dialogue()
+            self.speak_event("hide_cast_fail", None, "sad")
             self._abort_hide_and_seek(reason='end_hide_and_seek')
             return
 
@@ -368,8 +365,7 @@ class HideAndSeekController(object):
 
         # —— 躲藏仪式：[spell left] ——
         self._hide_stage = 'hiding_spell'
-        self.dialogue_ui.add_dialogue("ralsei", "我要开始藏啦~ 不许偷看哦！", "happy")
-        self.dialogue_ui.show_dialogue()
+        self.speak_event("hide_hiding", None, "happy")
         self._cast_spell_then(self._hide_after_hiding_spell, direction='left')
 
     def _hide_after_hiding_spell(self, path=None, kind=None):
@@ -413,8 +409,7 @@ class HideAndSeekController(object):
             return
         # 20 秒总超时 = Ralsei 赢
         if time.time() - getattr(self, '_hide_search_started_at', 0) > 20:
-            self.dialogue_ui.add_dialogue("ralsei", "啦啦啦~ 时间到！你找不到我！我赢啦~ 嘻嘻！", "happy")
-            self.dialogue_ui.show_dialogue()
+            self.speak_event("hide_timeout", None, "happy")
             self._hide_end_game(user_won=False)
             return
         # ===== 修复：检测玩家是否点开了某个障碍物文件夹（"玩家点击获胜"接线）=====
@@ -445,8 +440,7 @@ class HideAndSeekController(object):
                     self.desktop_interaction.open_folder(pick)
                 except Exception as e:  # 修复：原先静默吞噬
                     self._log_().debug("main 防御性异常（已忽略）: %s", e)
-            self.dialogue_ui.add_dialogue("ralsei", "你点的这个…我不在这儿呀~", "happy")
-            self.dialogue_ui.show_dialogue()
+            self.speak_event("hide_wrong", None, "happy")
 
     def _hide_end_game(self, user_won):
         hs = getattr(self, '_hide_stage', None)
@@ -465,8 +459,7 @@ class HideAndSeekController(object):
         # 先把藏身处显示对话（文件夹还没删），让用户知道结果
         if user_won:
             self.change_animation('surprised', force=True)
-            self.dialogue_ui.add_dialogue("ralsei", "哎？！被你发现了…真厉害呀~  你赢啦！", "surprised")
-            self.dialogue_ui.show_dialogue()
+            self.speak_event("hide_caught", None, "surprised")
         else:
             self.change_animation('laugh', force=True)
             self.show()  # Ralsei 输了也要重新出现
@@ -541,8 +534,7 @@ class HideAndSeekController(object):
                 self._log_().debug("main 防御性异常（已忽略）: %s", e)
             # 3. 说"你找到我了"
             self.change_animation('surprised', force=True)
-            self.dialogue_ui.add_dialogue("ralsei", "你找到我啦！真厉害！", "surprised")
-            self.dialogue_ui.show_dialogue()
+            self.speak_event("hide_found", None, "surprised")
             # 4. 延迟1秒后从窗口跳回桌面，然后结束游戏（销毁文件夹）
             from PyQt5.QtCore import QTimer
             QTimer.singleShot(1200, lambda: self._hide_jump_back_to_desktop())
@@ -555,8 +547,7 @@ class HideAndSeekController(object):
                     os.startfile(folder_path)
                 except Exception as e:  # 修复：原先静默吞噬
                     self._log_().debug("main 防御性异常（已忽略）: %s", e)
-            self.dialogue_ui.add_dialogue("ralsei", "这里没有我~ 再找找！", "happy")
-            self.dialogue_ui.show_dialogue()
+            self.speak_event("hide_wrong", None, "happy")
 
     def _hide_jump_back_to_desktop(self):
         """躲猫猫找到后：从文件夹窗口跳回桌面，然后触发结束（销毁障碍物）。"""

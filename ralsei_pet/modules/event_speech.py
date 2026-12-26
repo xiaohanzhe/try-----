@@ -125,6 +125,26 @@ EVENT_TIERS = {
     "observe_desktop": TIER_AI,   # 观察桌面的文件夹/文件/图标
     "want_play": TIER_AI,         # 自己想找点乐子
     "join_activity": TIER_AI,     # 响应对方的游戏/活动邀请
+    # —— 第213轮（第3批）：视频/躲猫猫/游戏开场/灵魂推动的纯情绪台词 ——
+    # 与前面同性质：情绪表达、每次同一句 ⇒ 交给模型；★ 一律 pool=None。
+    # （躲猫猫的规则提示「点桌面文件夹/20秒」、游戏选项/数字提示不迁，属功能反馈。）
+    "video_watch": TIER_AI,       # 开始陪主人看视频
+    "video_stop": TIER_AI,        # 看完视频、离开
+    "video_suggest": TIER_AI,     # 提议一起看视频
+    "hide_start": TIER_AI,        # 躲猫猫开局邀请
+    "hide_interrupt": TIER_AI,    # 躲猫猫被打断
+    "hide_cast": TIER_AI,         # 变出藏身的小盒子
+    "hide_cast_fail": TIER_AI,    # 魔法变不出来、游戏开不成
+    "hide_hiding": TIER_AI,       # 开始躲起来
+    "hide_timeout": TIER_AI,      # 时间到、主人没找到
+    "hide_wrong": TIER_AI,        # 主人找错了地方
+    "hide_caught": TIER_AI,       # 被主人发现
+    "hide_found": TIER_AI,        # 主人打开文件夹找到
+    "hide_quit": TIER_AI,         # 主人不玩了
+    "rps_start": TIER_AI,         # 石头剪刀布开场
+    "guess_number_start": TIER_AI,  # 猜数字开场
+    "soul_push_start": TIER_AI,   # 开始帮主人推灵魂
+    "soul_push_done": TIER_AI,    # 灵魂推到位
     # —— 第二批（S7 batch 2）：菜单按钮触发的"开始休息 / 开始进食" ——
     # 与 batch 1 同性质：用户**显式点了按钮**（不是环境自动触发）、台词是纯情绪、
     # 每次点都同一句。它们**不在** main.py 里，而在 modules/energy_hunger.py。
@@ -211,6 +231,24 @@ EVENT_DIRECTIVES = {
     "observe_desktop": "（你注意到桌面上的一个东西，好奇地说了一句。）",
     "want_play": "（你突然想找点乐子，想和他一起玩。）",
     "join_activity": "（他邀请你一起做件事或玩个游戏。）",
+    # —— 第213轮：视频/躲猫猫/游戏开场/灵魂推动的旁白 ——
+    "video_watch": "（你发现主人在看视频，就凑过去陪他一起看，看得很开心。）",
+    "video_stop": "（视频看完了，你准备离开去做点别的事。）",
+    "video_suggest": "（你觉得有点无聊，想邀请主人一起看会儿视频。）",
+    "hide_start": "（你想和主人玩躲猫猫：你先找几个地方藏起来，让他来找你。）",
+    "hide_interrupt": "（躲猫猫玩到一半被打断了，你有点遗憾。）",
+    "hide_cast": "（你挥动魔法，变出几个小盒子当藏身的地方，很得意。）",
+    "hide_cast_fail": "（魔法没变出来，躲猫猫玩不成了，你有点沮丧。）",
+    "hide_hiding": "（你准备开始躲起来了，提醒他不要偷看。）",
+    "hide_timeout": "（时间到了他还没找到你，你赢了，忍不住得意地笑起来。）",
+    "hide_wrong": "（他找错了地方，里面没有你，你在偷偷笑。）",
+    "hide_caught": "（他发现了你藏身的文件夹，你被找到了。）",
+    "hide_found": "（他打开文件夹找到了你，你从窗口里冒出来。）",
+    "hide_quit": "（主人说不玩了，躲猫猫就到这里，你有点舍不得。）",
+    "rps_start": "（你邀请主人一起玩石头剪刀布，让他出石头、剪刀或布。）",
+    "guess_number_start": "（你邀请主人一起玩猜数字的游戏。）",
+    "soul_push_start": "（你想帮主人把那团红色的灵魂推到他指定的位置。）",
+    "soul_push_done": "（你把灵魂推到位了，想跟主人说一声。）",
     # —— 第二批：菜单按钮触发的开始休息 / 开始进食 ——
     "rest_start": "（他让你去休息，你乖乖躺下了。）",
     "eat_start": "（他喂了你东西，你开心地吃了起来。）",

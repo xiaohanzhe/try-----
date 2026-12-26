@@ -175,7 +175,8 @@ class GamesController(object):
             "started_at": time.time()
         })
         
-        self.dialogue_ui.add_dialogue("ralsei", "我们来玩石头剪刀布吧！", "excited")
+        # ★ 第213轮：开场邀请（纯情绪）→ 事件唯一出口；选项提示属操作规则，保留
+        self.speak_event("rps_start", None, "excited")
         self.dialogue_ui.add_dialogue("ralsei", "你要出什么呢？石头、剪刀还是布？", "happy")
         self.dialogue_ui.show_dialogue()
         
@@ -338,7 +339,8 @@ class GamesController(object):
             "started_at": time.time()
         })
         
-        self.dialogue_ui.add_dialogue("ralsei", "我们来玩猜数字游戏吧！", "excited")
+        # ★ 第213轮：开场邀请（纯情绪）→ 事件唯一出口；范围/次数与输入提示属功能规则，保留
+        self.speak_event("guess_number_start", None, "excited")
         self.dialogue_ui.add_dialogue("ralsei", f"我已经想好了一个{self.guess_number_game['min_number']}到{self.guess_number_game['max_number']}之间的数字，你有{self.guess_number_game['max_attempts']}次机会来猜！", "happy")
         self.dialogue_ui.add_dialogue("ralsei", "请输入你猜的数字：", "happy")
         self.dialogue_ui.show_dialogue()
@@ -479,8 +481,7 @@ class GamesController(object):
                 # 修复：躲猫猫进行中用户说"退出游戏/不玩了"时结束游戏并清理障碍物
                 #（原实现不处理，玩家被困在局里只能等超时或杀进程）。
                 self._abort_hide_and_seek(reason='user_quit')
-                self.dialogue_ui.add_dialogue("ralsei", "好吧，那这次就不躲啦~ 下次再一起玩！", "sad")
-                self.dialogue_ui.show_dialogue()
+                self.speak_event("hide_quit", None, "sad")
             return True
         
         if self.game_state["game_type"] == "rock_paper_scissors":

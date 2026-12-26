@@ -508,8 +508,11 @@ _calls = re.findall(r'speak_event\(\s*"([a-z_]+)"', code_no_comment(MAIN_TEXT))
 #   `stop_follow_mouse` / `dance_start` / `sing_start` / `random_anim`），
 #   另 2 处（`feed` / `pet_menu`）把位置参数 pool 改成 None（调用点不变）。
 #   ⇒ 调用点 18→23、字面量 16→21。C2 随 5 个新事件登记而自洽（未登记=报红）。
-_S7_MAIN_SPEAK_CALLS = 23         # main.py 的 self.speak_event( 调用点
-_S7_MAIN_LITERAL_KINDS = 21       # 其中字面量 kind（含 9 处 "fall"）
+# ★★ 第213轮：灵魂推动 2 处情绪台词（「我来帮你把灵魂推过去吧！」/「推到位啦！」）
+#   迁到事件出口（`soul_push_start` / `soul_push_done`），
+#   ⇒ main.py 调用点 23→25、字面量 21→23。
+_S7_MAIN_SPEAK_CALLS = 25         # main.py 的 self.speak_event( 调用点
+_S7_MAIN_LITERAL_KINDS = 23       # 其中字面量 kind（含 9 处 "fall"）
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 _SPEC_TEXT = io.open(os.path.join(_REPO_ROOT, 'ralsei_pet', 'modules',

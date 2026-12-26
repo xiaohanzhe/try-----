@@ -298,16 +298,8 @@ class VideoController(object):
         if len(self.video_watch_history) > 20:
             self.video_watch_history.pop(0)
         
-        # 显示观看视频的消息
-        watch_messages = [
-            f"哇！我正在观看{self.video_platform}上的{self.video_title}，看起来很有趣呢！",
-            f"这个{video_type}视频太吸引人了！我要仔细看看。",
-            f"{self.video_platform}上的视频真好看，我沉浸进去了！",
-            f"这个{video_type}内容真不错，我要继续观看。"
-        ]
-        message = random.choice(watch_messages)
-        self.dialogue_ui.add_dialogue("ralsei", message, "happy")
-        self.dialogue_ui.show_dialogue()
+        # ★ 第213轮：纯情绪台词 → 事件唯一出口（pool=None，AI 不可用就安静）
+        self.speak_event("video_watch", None, "happy")
         
         # 确保Ralsei在视频窗口上，正面对着视频
         video_rect = QRect(video_app['x'], video_app['y'], video_app['width'], video_app['height'])
@@ -443,17 +435,8 @@ class VideoController(object):
             if self.video_watch_history and self.video_watch_history[-1]['title'] == self.video_title:
                 self.video_watch_history[-1]['duration'] = duration
             
-            # 显示停止观看的消息
-            stop_messages = [
-                "这个视频看完了，我要继续活动活动！",
-                "视频结束了，我该做些其他事情了。",
-                "哇，那个视频真好看！不过我该继续移动了。",
-                "视频很有趣，但我需要休息一下眼睛了。"
-            ]
-            import random
-            message = random.choice(stop_messages)
-            self.dialogue_ui.add_dialogue("ralsei", message, "content")
-            self.dialogue_ui.show_dialogue()
+            # ★ 第213轮：纯情绪台词 → 事件唯一出口（pool=None，AI 不可用就安静）
+            self.speak_event("video_stop", None, "content")
             
             # 恢复正常移动
             self.randomize_movement_pattern()
@@ -480,16 +463,8 @@ class VideoController(object):
         # 固定使用B站
         platform = "哔哩哔哩"
         
-        # 显示建议消息
-        suggestion_messages = [
-            f"我想看点{video_type}视频，要不要一起看？",
-            f"最近听说{platform}上有很好看的{video_type}视频，我想去看看！",
-            f"无聊了，要不要打开{platform}看些{video_type}内容？",
-            f"我想放松一下，看个{video_type}视频怎么样？"
-        ]
-        message = random.choice(suggestion_messages)
-        self.dialogue_ui.add_dialogue("ralsei", message, "excited")
-        self.dialogue_ui.show_dialogue()
+        # ★ 第213轮：纯情绪台词 → 事件唯一出口（pool=None，AI 不可用就安静）
+        self.speak_event("video_suggest", None, "excited")
 
         # ★★★ 第89轮（用户口径：「对了，别让他打开bilbil了」）——
         #   **只提议、不代开**：`suggest_watching_video` 的语义就是"我提议，
