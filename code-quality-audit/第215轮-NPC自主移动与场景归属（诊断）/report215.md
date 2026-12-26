@@ -154,3 +154,53 @@ ch5.kris_room.kris_s_room      x12
 ## 6. 证据文件清单（`_evidence/`）
 
 - `probe215_evidence.txt` —— A 窗口枚举 / B 34 人 home↔stay 对照 / C 172 条挪窝日志节拍与 9 目的地统计 / D 代码定位 / E 回归基线。
+- `scene_system_survey.txt` —— 场景系统勘察（§7）：章节/场景计数、路由图统计、world 判定分布、34 人候选池对比、50 家条目、访客落点、可复用接口。
+
+---
+
+## 7. 场景系统勘察（只读；给 P1 选型与「完善场景系统」划边界）
+
+数据源：`ralsei_pet/assets/scenes/_index.json`、`_routes.json`、`_worlds.json`、`_room_geometry.json`、`assets/npc/_placement.json`、`_registry.json`；代码 `modules/scene_system.py / scene_controller.py / scene_routing.py / scene_pathfind.py / scene_walk.py`、`modules/npc_placement.py`、`main.py`。
+
+### 7.1 数据模型（现状）
+
+- **10 章 / 2168 场景**：`desktop`(1) + Deltarune `ch1~ch5`(130/236/187/261/201) + 迁入作品 `ut`(358) / `uty`(287) / `oneshot`(263) / `outertale`(244)。`load_index()` 已把 2168 条展平到 `scenes[scene_id]`，每条带 `chapter_id/area_id/area_name`——**按章节筛场景不需要新建数据**。
+- **路由 `_routes.json` 2843 条**（`when_scene → to`，另有 `when_door/when_src/priority/reason/_original`）：
+  - 章内 distinct 有向边 2824，其中**有反向边 2252 / 单行边 572**；
+  - **跨章边只有 4 条，且全是 `desktop` 的传送门**（→ oneshot×2 / ut×1 / ch1×1；**没有** uty / outertale 的物理门，它们只是 `reachable_destinations()` 菜单列出的入口）；
+  - **671/2168 场景没有任何出边路由**；**`uty` 路由 = 0 条**（该章门图全孤立）；`ch2.hometown.town_apartments`（dumpster 家）零门边。
+- **明暗世界 `_worlds.json`**：`light 203 / dark 810 / None 1155`。**迁入四作品（ut 358 + uty 287 + oneshot 263 + outertale 244 = 1152）全部是 unknown**（加之 ch3 有 1、ch4 有 2 个 None）。`main._current_world()` 把 None 兜底成 `'dark'`；`_npc_errand_world()` 也把 unknown 归 dark。34 个有站位 NPC 的**家都有明确 light/dark**（表见 `scene_system_survey.txt` §4）。
+- **门图（从各自家门出发的 BFS）**：有向可达 **1~60 个场景**（无向分量 1~112）；只有 `dumpster` 是 1（家 `town_apartments` 无门边）。典型：`ralsei/kris/susie/king/addison_tea`（ch2 暗·城堡镇）有向 8~9、无向 21；ch2 光世界（`berdly/noelle/catti/rudy/conbini/police`）有向 32；`toriel/hammerguy/sign` 有向 28、无向 111；`puzzlemaster1` 42；`spamton` 60、`mansion_room` 58；`flowery` 60。**门图是可用的、但很局域**。
+- **章节池（章节 ∈ `npc.chapters` 且过 `world_gate`）**：每 NPC **130~1015** 个场景（均值 395）。它比门图大一个量级，且天然含「家」。
+- **50 个跨作品「家条目」**（`os_*` 21 / `ut_*` 14 / `hy_*` 15）：`home` 50/50 都在 index 里，**43/50 有立绘帧**，但 `scene=None`（被记为未安置：非 Deltarune 房间、无 `obj_npc_*` 站位脚本，不编坐标）⇒ `_npc_scene_roster()` 的 `book.scene_of()` 恒 None ⇒ **永远不会在任何场景生成身体**。另有 `knight`（刻意不出现）+ `ot_*` 11 人无 home 条目（`unplaced` 共 62 = 50 + knight + ot_* 11）。
+- **访客落点（真缺陷）**：`_npc_seed_bodies(scene_id)` 对房间走 `book.initial_bodies(roster)` → `body_of(nid)` 用**该 NPC 站位条目里「家」的 pos 与房间盒**（`box_of → room_wh` 读的是家场景几何），**不按当前 `scene_id` 重定位**。例：`ralsei` 的 pos=[500,620]、家房 1000×1000；若按 stay 出现在 `ch2.kris_room.kris_s_room`（320×240）身体仍是 (500,620)/1000 盒 → 出界。**即使 X1 修好「能去哪」，访客站哪也是错的**。
+- **玩家侧「走过去」有真实现**：`scene_controller.travel_to / walk_steps / walk_route_home`（沿途逐跳走门）；**NPC 侧没有**（roam 只改表 + 重建 = 瞬移）。
+
+### 7.2 这解释了「场景系统哪里不完整」
+
+| # | 缺口 | 证据 |
+|---|---|---|
+| G1 | roam 的目的地语义用成了「玩家菜单可达」而非「NPC 自己的世界」 | §3 R1 + §7.1（desktop 下只剩 9 入口） |
+| G2 | NPC 没有「自己的世界」场景池：章节 ∈ `npc.chapters` ∩ `world_gate` 的过滤没接进 roam | 34 人 chapter 池 130~1015，家 100% 在内；门图 1~60 |
+| G3 | 访客没有落点（在家坐标硬套别场景） | `body_of → box_of → room_wh` 读家几何；例 ralsei (500,620) vs kris_room 320×240 |
+| G4 | 跨作品 50 人永远不生成（无「家条目」→ 场景站位） | home 50/50 在 index、43/50 有立绘，但 scene=None 永不入 roster |
+| G5 | 门图不完整（数据面）：671 场景无出边、`uty` 零路由、`town_apartments` 孤立 | §7.1 统计；所以「门可达」不能单独当唯一可达定义 |
+| G6 | 迁入四作品明暗 world 全 unknown → `world_gate` 对它们只能兜底 dark | `_worlds.json`：ut/uty/oneshot/outertale 全 None |
+| G7 |「场景内自主走」只覆盖 placement 里 7 个 patrol/pace；且 `_npc_seed_bodies` 会清 `_npc_bodies_moved` | §3 R2 |
+
+### 7.3 P1 选型：两种可达集（都要批）
+
+| 方案 | 定义 | 每人池大小 | 优点 | 缺点 |
+|---|---|---|---|---|
+| **A（推荐先做）章节池** | 场景 `chapter_id ∈ npc.chapters` 且 `world_gate(npc, world_of_scene)` 通过，排除 desktop | 130~1015 | 数据现有即可算；家 100% 在内；简单、可测、不会有人卡死；同作品内不会去别的作品 | 一夜之间能在整章乱跳（可加「浅跳」限制） |
+| **B 门池** | 从家（或当前驻留）出发按 `_routes.json` 同章门图 BFS 可达 | 1~60（dumpster=1） | 更「生活圈」，不跨区 | uty 无路由、671 场景无出边、dumpster 卡死、ch2 光/暗被切两半；需先补数据 |
+
+**建议**：P1 按 **A** 落地（章节 ∈ `npc.chapters` + `world_gate` + 非 desktop），并把「门图」留作**二期**（若要更真实，先补 G5 数据）。P1 本身不改 `scene_controller.reachable_destinations`（菜单仍用 9 入口）。
+
+### 7.4 「完善场景系统」的可选追加项（每项都要单独批，不默认做）
+
+- **V1（建议并入 P1）访客落点**：给 `_npc_seed_bodies` 里「不在自己 placement 场景」的在场者一个**按目标场景**的落点：可用 `(leader pos)`（`_npc_anchor_pos` 对房间 = 主控位置）或场景中心/首个门锚点；盒用**目标场景**的 geometry。不做则访客站错位/出界。
+- **V2（需拍板）给 50 个跨作品 NPC 补场景站位**：`home` 场景在 index 且 43/50 有帧 ⇒ 可以按各自作品原作场景数据补 `scene`/`pos`（工作量：50 人的原作物件坐标取证；此前因「不编坐标」挂未安置）。不做则他们永远只在 `unplaced`。
+- **V3（需拍板）门图数据补全**（uty 287 场景零路由、671 场景无出边、town_apartments 孤立）—— 这是数据工程，属于「场景系统」更深的洞，但和本轮 NPC bug 可分开。
+- **V4（需拍板）迁入作品 world 判定**（ut/uty/oneshot/outertale 明暗表未建）—— 只影响 `world_gate`/道具域，不阻塞 P1（`npc.chapters` 已把 Deltarune NPC 关在 ch1~ch5）。
+- **V5** `scene_controller.destinations()`（= `scene_routing.destinations`，**全路由表所有 `to` 场景**，跨全部章节/作品）也被当「我能去哪」给 AI 注入（`destinations_text`）——是否收窄到当前作品，另议（不在本轮 roam 主因内）。

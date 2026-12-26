@@ -1,0 +1,91 @@
+第215轮 · 场景系统勘察（只读；接在 report215 §7）
+==============================================================================
+【1】_index.json：章节 10 / 场景 2168（展平在 load_index()["scenes"]，每条带 chapter_id/area_id）
+  desktop    order=0    areas=1   scenes=1    name=桌面
+  ch1        order=1    areas=10  scenes=130  name=第一章 · 黑暗世界
+  ch2        order=2    areas=12  scenes=236  name=第二章 · 赛博世界
+  ch3        order=3    areas=17  scenes=187  name=第三章 · 深夜电视
+  ch4        order=4    areas=15  scenes=261  name=第四章 · 预言
+  ch5        order=5    areas=15  scenes=201  name=第五章 · 希望与梦想之园
+  ut         order=100  areas=1   scenes=358  name=Undertale · 原版
+  uty        order=101  areas=1   scenes=287  name=黄魂 · Undertale Yellow
+  oneshot    order=102  areas=6   scenes=263  name=OneShot · 世界机器版
+  outertale  order=103  areas=7   scenes=244  name=Outertale · 太空版
+
+【2】_routes.json：route 2843 条（键: when_scene / when_door / when_src / to / priority / reason / _original）
+  按源章节: {'ch1': 239, 'ch2': 412, 'ch3': 258, 'ch4': 414, 'ch5': 362, 'oneshot': 420, 'desktop': 4, 'ut': 525, 'outertale': 209}
+  章内 distinct 有向边: 2824；有反向边 2252；单行边 572
+  跨章边: {('desktop', 'oneshot'): 2, ('desktop', 'ut'): 1, ('desktop', 'ch1'): 1}（全是 desktop 传送门）
+  无任何出边路由的场景: 671 / 2168
+  uty 路由条数: 0（该章 287 个场景门图全孤立）
+  town_apartments 相关路由: 0（dumpster 家无任何门边）
+
+【3】_worlds.json：world_of_scene 结果分布 {'light': 203, 'dark': 810, None: 1155}
+  ★ ut/uty/oneshot/outertale 全部房间为 unknown → world_of_scene=None（迁入章明暗表未建）；
+    main._current_world() 把 None 兜底成 "dark"；_npc_errand_world() 也把 unknown 归 dark。
+
+【4】34 个有站位 NPC：自家世界 vs 两种候选可达集
+  id            homeCh world  chapOK  doorDir doorUnd
+  ralsei        ch2   dark   810     8       21     
+  kris          ch2   dark   1015    8       21     
+  susie         ch2   dark   1015    8       21     
+  toriel        ch1   light  1015    28      111    
+  asgore        ch5   light  201     31      37     
+  king          ch2   dark   553     8       21     
+  lancer        ch4   dark   814     20      27     
+  queen         ch4   dark   497     20      27     
+  spamton       ch2   dark   236     60      112    
+  berdly        ch2   light  437     32      32     
+  noelle        ch2   light  698     32      32     
+  tenna         ch4   dark   448     20      27     
+  rouxls        ch3   dark   187     9       15     
+  gerson        ch4   dark   261     20      27     
+  mike          ch5   dark   462     20      25     
+  flowery       ch5   dark   201     60      69     
+  hammerguy     ch1   light  366     28      111    
+  puzzlemaster1 ch1   dark   130     42      111    
+  puzzlemaster2 ch1   dark   130     10      111    
+  sign          ch1   light  553     28      111    
+  npc_room      ch1   dark   130     15      15     
+  mansion_room  ch2   dark   236     58      112    
+  conbini       ch2   light  236     32      32     
+  police        ch2   light  236     32      32     
+  catti         ch2   light  236     32      32     
+  rudy          ch2   light  236     32      32     
+  dumpster      ch2   light  236     1       1      
+  addison_tea   ch2   dark   236     9       21     
+  castle_cafe   ch5   dark   201     20      25     
+  rabbits       ch5   dark   201     20      25     
+  wrapper       ch5   dark   201     20      25     
+  doubter       ch5   dark   201     20      25     
+  zapper        ch4   dark   261     21      27     
+  susiedark     ch1   dark   553     15      15     
+  ---- 章节池(章节∈npc.chapters + world_gate) min=130 max=1015 avg=395；home 是否都通过: 见上轮(全 True)
+  ---- 门图(自家出发,有向) min=1 max=60；门图(无向分量) min=1 max=112
+  ---- 门图有向 =1 的人: dumpster
+
+【5】跨作品 50 个「家条目」NPC（_placement.json scene=None，未安置）
+  条数=50；home 场景在 index 中=50/50；按作品={'oneshot': 21, 'ut': 14, 'uty': 15}
+  有立绘帧=43/50
+  ★ 这些人的 scene=None ⇒ _npc_scene_roster 永不收他们 ⇒ 任何场景都不会生成他们的身体；
+    未安置原因标注为「不属于 Deltarune 的任何房间 / 没有 obj_npc_* 站位脚本 / 没有原作坐标可抄」。
+
+【6】访客落点：身体坐标来自 _placement 的「家」坐标，没有按目标场景重定位
+  book.initial_bodies(roster) → body_of(nid) → Body.from_placement(p, box=box_of(nid))
+  box_of → room_wh(nid) = 该 NPC 站位条目自己的房间几何（家），不是当前目标场景的几何。
+  例：ralsei 站位 pos=[500,620]（家 dw_ralsei_castle_front 1000x1000）；
+      若他按 stay 出现在 ch2.kris_room.kris_s_room（320x240 房间），身体仍按 (500,620)/1000x1000 盒摆 → 出界。
+  ch2.ralsei_room.dw_ralsei_castle_front       chapter=ch2      room=63 geom=(1000, 1000)
+  ch2.kris_room.kris_s_room                    chapter=ch2      room=18 geom=(320, 240)
+  oneshot.barrens.Blue                         chapter=oneshot  room=7 geom=(1776, 1776)
+  ut.rooms.room_start                          chapter=ut       room=0 geom=(640, 480)
+  uty.rooms.rm_intro                           chapter=uty      room=0 geom=(320, 240)
+  outertale.wastelands.w_start                 chapter=outertale room=18 geom=None
+
+【7】其他相关接口（可复用 / 不可复用）
+  scene_controller.destinations() / destinations_text(): scene_routing.destinations(路由表可达全集) —— 给 AI 的"我能去哪"
+  scene_controller.reachable_destinations(): 菜单用（同章 + 9 个跨章入口）；roam 误用 → 215 主因
+  scene_routing.gate_for / gate_overrides / gate_marks_on_arrival / pick_hidden: 门控/隐藏房（按玩家账本）
+  scene_controller.switch(scene_id): 只改宿主状态 + 清空 scene_objects + 触发 _fire_switch_hooks
+  main._on_scene_switched_npc(scene_id, scene): 切场钩子 → 清跟随 → _npc_seed_bodies(scene_id) → 问跟随
+  scene_controller.travel_to / walk_steps / walk_route_home: 玩家侧"真的走过去"（AI 菜单命令入口），非 NPC 侧
