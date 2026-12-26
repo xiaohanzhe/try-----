@@ -1,0 +1,71 @@
+== 1. D:/RalseiMemory/memory.json 现状（2026-12-27 01:05 盘上，只读）==
+schema=2 saved_at=2026-12-27 01:05:58 fragments=17 keys=0 digests=9 assoc=208 next_id=234
+fragments who: ralsei=17, user=0; kind: dialogue=17
+long_term_memory.user_preferences = {interest_游戏: 1.0}
+long_term_memory.interaction_history = [{timestamp: 1789211036.845, type: dialogue, content: 测试记忆}]
+recall_stats: queries=4 items=6 used=0 success_queries=0 llm_calls=0 by_tier_total={weak:5, direct:1}
+digests days: 2026-11-07, 11-19, 11-20, 11-28, 12-01, 12-03, 12-06, 12-10, 12-13
+
+== 2. 隔离复现（copy memory.json -> D:/_tmp/iso217，MemorySystem.recall/recall_text，reinforce=False）==
+memory_dir=D:/_tmp/iso217
+loaded: fragments=17 keys=0 digests=9 assoc=208
+who: Counter({'ralsei': 17})
+kind: Counter({'dialogue': 17})
+report before: {"queries": 4, "items": 6, "used": 0, "noise_rate": 1.0, "useful_rate": 0.0, "success_rate": 0.0, "by_tier": {"weak": {"total": 5, "used": 0, "useful_rate": 0.0}, "direct": {"total": 1, "used": 0, "useful_rate": 0.0}}, "by_hop_total": {"1": 5}, "weak_penalty": 0.0}
+
+--- cue='你还记得我们之前聊过什么吗？' kw=['记得', '之前'] items=0
+   text: (空)
+
+--- cue='我上次跟你说我想做什么？' kw=['上次', '上次跟', '次跟'] items=0
+   text: (空)
+
+--- cue='你记得我喜欢什么吗？' kw=['记得', '喜欢', '喜欢什', '欢什'] items=0
+   text: (空)
+
+--- cue='我之前说过什么工作的事？' kw=['之前', '工作'] items=3
+   item: dialogue ralsei 0.809 工作了一段时间，该休息一下啦！
+   item: dialogue ralsei 0.5338 现在是休闲时间！要不要一起玩个小游戏？
+   item: dialogue ralsei 0.1589 我来给你推荐一部好看的电影吧！
+   text: 【零星的回忆（可以自然提一句，别生硬复述）】 | · 今天的晚上，我说过「工作了一段时间，该休息一下啦！」 | · 今天的晚上，我说过「现在是休闲时间！要不要一起玩个小游戏？」 | · 今天的晚上，我说过「我来给你推荐一部好看的电影吧！」（由休息联想到的）
+
+--- cue='面包' kw=['面包'] items=1
+   item: digest self 0.3 晚上：聊过我来、看看、视频、不见、moved、哔哩；印象最深的是「我下午三点去买
+   text: 【零星的回忆（可以自然提一句，别生硬复述）】 | · 2026-11-19 的印象：晚上：聊过我来、看看、视频、不见、moved、哔哩；印象最深的是「我下午三点去买了个面包」
+
+--- cue='视频' kw=['视频'] items=3
+   item: dialogue ralsei 0.5637 要不要我给你讲个关于Deltarune的故事？
+   item: dialogue ralsei 0.5397 我来给你推荐一部好看的电影吧！
+   item: dialogue ralsei 0.185 工作了一段时间，该休息一下啦！
+   text: 【零星的回忆（可以自然提一句，别生硬复述）】 | · 今天的晚上，我说过「要不要我给你讲个关于Deltarune的故事？」 | · 今天的晚上，我说过「我来给你推荐一部好看的电影吧！」 | · 今天的晚上，我说过「工作了一段时间，该休息一下啦！」（由看点联想到的）
+
+--- cue='唱首歌' kw=['唱首', '唱首歌', '首歌'] items=3
+   item: dialogue ralsei 1.1177 想不想听我唱首歌？虽然我唱歌可能不太好听...
+   item: dialogue ralsei 0.4848 想不想一起玩猜谜语游戏？我准备了很多有趣的谜语！
+   item: dialogue ralsei 0.0193 工作了一段时间，该休息一下啦！
+   text: 【零星的回忆（可以自然提一句，别生硬复述）】 | · 今天的晚上，我说过「想不想听我唱首歌？虽然我唱歌可能不太好听...」 | · 今天的深夜，我说过「想不想一起玩猜谜语游戏？我准备了很多有趣的谜语！」 | · 今天的深夜，我说过「工作了一段时间，该休息一下啦！」（由不想、有趣联想到的）
+
+--- cue='还记得我吗' kw=['记得'] items=0
+   text: (空)
+
+report after: {"queries": 20, "items": 26, "used": 0, "noise_rate": 1.0, "useful_rate": 0.0, "success_rate": 0.0, "by_tier": {"weak": {"total": 5, "used": 0, "useful_rate": 0.0}, "direct": {"total": 7, "used": 0, "useful_rate": 0.0}, "strong": {"total": 12, "used": 0, "useful_rate": 0.0}, "mid": {"total": 2, "use
+probe217 DONE
+
+== 3. 八种回溯型问法的关键词与命中（conversation_focus.extract_keywords）==
+cue=你还记得我们之前聊过什么吗？   kw=['记得', '之前'] -> items=0 []
+cue=我们之前聊过什么         kw=['之前'] -> items=0 []
+cue=我之前说过什么          kw=['之前'] -> items=0 []
+cue=还记得我吗            kw=['记得'] -> items=0 []
+cue=你记得我叫什么吗？        kw=['记得', '叫什'] -> items=0 []
+cue=我喜欢什么？           kw=['喜欢', '喜欢什', '欢什'] -> items=0 []
+cue=我叫什么名字           kw=['叫什', '名字'] -> items=0 []
+cue=上次我们聊了什么         kw=['上次'] -> items=0 []
+digest sample: ('2026-12-13', '晚上：聊过工作、一段时间、休息、看点、科普、视频；印象最深的是「我来给你推荐一部好看的电影吧！」')
+
+== 4. 产品代码调用点（grep ralsei_pet/ 排除 memory_system.py）==
+  remember_key: 0 处
+  recall_feedback: 0 处
+  add_memory: 0 处
+  short_term_memory: 0 处
+  set_verifier: 0 处（设计=可选默认关）
+== 5. 记忆回归子集（只读跑）==
+round9_memory 51/0; check95 43/0; check195 23/0; check198 25/0; 合计 PASS=142 FAIL=0 套件=4 全 IDENTICAL
