@@ -1,0 +1,157 @@
+[source] D:/_tmp/exp218_off.out（过滤 NPC 挪动/精灵加载噪声；共保留 %d 行）2026-12-27 01:47:07 [INFO] ralsei_pet.main — 保温看门狗已启动：keep_alive=30m（只在模型"新载入"时设一次）
+2026-12-27 01:47:07 [INFO] ralsei_pet.main — 读回宠物缩放设定：1.00
+2026-12-27 01:47:07 [INFO] ralsei_pet.modules.scene_controller — 场景全屏化：画面 267x200（占屏 33%×33%，比例 0.33，偏移 266,200），scale=0.834
+2026-12-27 01:47:07 [INFO] ralsei_pet.modules.item_menu — 菜单页面未启用：状态（nodata）—— 本产品尚无队伍数值（LV/HP/AT/DF/金币），未接线
+2026-12-27 01:47:07 [INFO] ralsei_pet.modules.item_menu — 菜单页面未启用：手机（nodata）—— 本产品尚无手机数据
+2026-12-27 01:47:08 [INFO] ralsei_pet.modules.item_interact — 可读物正文已载入：164 个场景 / 335 条（同组合候选另有 613 条未采用；无 base 守卫的组合 34 个）
+2026-12-27 01:47:08 [WARNING] ralsei_pet.main — 全局热键未装上：['ctrl+alt+S', 'ctrl+alt+E', 'ctrl+alt+H'] ⇒ 仍可用"宠物窗口有焦点时按 S / E"
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 道具系统就绪：域=desktop/light 暗袋 0/12 光袋 0/8 垃圾团 0 件；可交互物 4 个；热键=()
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 灵魂就绪：灵魂 (715, 560) 24x24 速度上限 180px/s；灵魂场景位置 0 个：
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — NPC 自主移动：**开**（驻留层已启用；他们会有自己的位置）
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — NPC 差事看板：开（可派任意角色去别世界办事；没派过就恒空）
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — NPC 差事：读回 0 条在办 / 0 条已办
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — NPC 生活档案：D:/_tmp/iso218\npc_life.json（规划 34 人 / 驻留 34 人）
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — NPC 系统就绪：登记 96 个（主线 78 / 纯 NPC 18）；人设 76 份；点名别名 196 条；记忆落盘=D:\_tmp\iso218\npc_memory
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — NPC 站位：PlacementBook 84 人（站位 34：{'original': 17, 'derived': 8, 'authored': 9}｜家 50：{'authored': 23, 'original': 16, 'derived': 11}）；未安置 62；编队 1；结对 9；桌面白名单 ralsei/kris/susie/lancer
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 幽灵：接触时长已读回 接触=738s 决心=0.068 档位=dim
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 幽灵定点在 模式=follow x=796.0 y=494.0 alpha=0.000 档=dim 走=N | 接触=738s 决心=0.068 档位=dim
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 幽灵就绪：模式=follow x=796.0 y=494.0 alpha=0.000 档=dim 走=N | 接触=738s 决心=0.068 档位=dim
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 附身就绪：可附身目标 3 个（kris、os_niko、ut_frisk）；附身[free] 目标=无 
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 带路就绪：可请求带路目标 3 个（kris、os_niko、ut_frisk）；同意表复用 R5
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 剧情标记就绪：已记录 0 条（无）
+== 启动状态 ==
+current_scene='desktop' chapter='desktop' prev=None
+TRANSITION_ENABLED=True canvas='SceneCanvas'
+hooks=3
+props=[('门(obj_doorA)', 'A', 'oneshot.mainline.INIT'), ('门(obj_doorB)', 'B', None), ('门(obj_doorC)', 'C', 'ut.rooms.room_area1'), ('门(obj_doorD)', 'D', 'ch1.hometown.town_mid')]
+npc_bodies=[]
+inventory: chapter=desktop world=light
+
+== 1) 桌面四门逐个进 ==
+
+>>> desk-A：按门 A -> prop='门(obj_doorA)' target='oneshot.mainline.INIT'
+2026-12-27 01:47:08 [WARNING] ralsei_pet.main — 场景 oneshot.mainline.INIT 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 灵魂第一次到场景 oneshot.mainline.INIT ⇒ 按"宠物 + 原作偏移"出生
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 走动完成 ⇒ oneshot.mainline.INIT（主线 · 家/塔/终局、INIT）
+    interact -> True | current='oneshot.mainline.INIT'
+    log| W main: 场景 oneshot.mainline.INIT 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+    log| I main: 走动完成 ⇒ oneshot.mainline.INIT（主线 · 家/塔/终局、INIT）
+
+[after desk-A] scene='oneshot.mainline.INIT' chapter='oneshot' prev='desktop' inv=(oneshot,light) props=0 bodies=0
+   props=[]
+   dests(24)=['桌面 · 桌面', '第一章 · 黑暗世界 · 克里斯的房间', '第二章 · 赛博世界 · 克里斯的房间', '第三章 · 深夜电视 · 黑暗世界', '第四章 · 预言 · 克里斯的房间', '第五章 · 希望与梦想之园 · 克里斯的房间', 'Undertale · 原版 · room_start', '黄魂 · Undertale Yellow · rm_intro', 'Outertale · 太空版 · w_start', '110 - mechanical drawing', '112 - infirmary', '113 - ocean'] desktop_in_list=True
+   bodies=[]
+  inside oneshot.mainline.INIT door props=0: []
+  !! 世界内没有任何门能切（或门全没建成）
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 灵魂回到场景 desktop 的原位置 (715, 560)
+  (reset→desktop ok=True current='desktop')
+
+>>> desk-C：按门 C -> prop='门(obj_doorC)' target='ut.rooms.room_area1'
+    interact -> False | current='desktop'
+
+[after desk-C] scene='desktop' chapter='desktop' prev='oneshot.mainline.INIT' inv=(desktop,light) props=4 bodies=0
+   props=[('door', 'A', 'oneshot.mainline.INIT', 'obj_doorA'), ('door', 'B', None, 'obj_doorB'), ('door', 'C', 'ut.rooms.room_area1', 'obj_doorC'), ('door', 'D', 'ch1.hometown.town_mid', 'obj_doorD')]
+   dests(9)=['第一章 · 黑暗世界 · 克里斯的房间', '第二章 · 赛博世界 · 克里斯的房间', '第三章 · 深夜电视 · 黑暗世界', '第四章 · 预言 · 克里斯的房间', '第五章 · 希望与梦想之园 · 克里斯的房间', 'Undertale · 原版 · room_start', '黄魂 · Undertale Yellow · rm_intro', 'OneShot · 世界机器版 · Blue', 'Outertale · 太空版 · w_start'] desktop_in_list=False
+   bodies=[]
+
+>>> desk-D：按门 D -> prop='门(obj_doorD)' target='ch1.hometown.town_mid'
+    interact -> False | current='desktop'
+
+[after desk-D] scene='desktop' chapter='desktop' prev='oneshot.mainline.INIT' inv=(desktop,light) props=4 bodies=0
+   props=[('door', 'A', 'oneshot.mainline.INIT', 'obj_doorA'), ('door', 'B', None, 'obj_doorB'), ('door', 'C', 'ut.rooms.room_area1', 'obj_doorC'), ('door', 'D', 'ch1.hometown.town_mid', 'obj_doorD')]
+   dests(9)=['第一章 · 黑暗世界 · 克里斯的房间', '第二章 · 赛博世界 · 克里斯的房间', '第三章 · 深夜电视 · 黑暗世界', '第四章 · 预言 · 克里斯的房间', '第五章 · 希望与梦想之园 · 克里斯的房间', 'Undertale · 原版 · room_start', '黄魂 · Undertale Yellow · rm_intro', 'OneShot · 世界机器版 · Blue', 'Outertale · 太空版 · w_start'] desktop_in_list=False
+   bodies=[]
+
+== 2) 桌面 B 门（Niko 的家彩蛋） ==
+
+>>> desk-B：按门 B -> prop='门(obj_doorB)' target=None
+    interact -> False | current='desktop'
+    after B: current='desktop'
+
+[after desk-B] scene='desktop' chapter='desktop' prev='oneshot.mainline.INIT' inv=(desktop,light) props=4 bodies=0
+   props=[('door', 'A', 'oneshot.mainline.INIT', 'obj_doorA'), ('door', 'B', None, 'obj_doorB'), ('door', 'C', 'ut.rooms.room_area1', 'obj_doorC'), ('door', 'D', 'ch1.hometown.town_mid', 'obj_doorD')]
+   dests(9)=['第一章 · 黑暗世界 · 克里斯的房间', '第二章 · 赛博世界 · 克里斯的房间', '第三章 · 深夜电视 · 黑暗世界', '第四章 · 预言 · 克里斯的房间', '第五章 · 希望与梦想之园 · 克里斯的房间', 'Undertale · 原版 · room_start', '黄魂 · Undertale Yellow · rm_intro', 'OneShot · 世界机器版 · Blue', 'Outertale · 太空版 · w_start'] desktop_in_list=False
+   bodies=[]
+
+== 3) 从各世界入口看路由出口 & 实际能建出哪些门 ==
+2026-12-27 01:47:08 [WARNING] ralsei_pet.main — 场景 oneshot.mainline.INIT 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 灵魂回到场景 oneshot.mainline.INIT 的原位置 (715, 560)
+
+--- switch(oneshot.mainline.INIT) -> True current='oneshot.mainline.INIT'
+    log| W main: 场景 oneshot.mainline.INIT 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+
+[at oneshot.mainline.INIT] scene='oneshot.mainline.INIT' chapter='oneshot' prev='desktop' inv=(oneshot,light) props=0 bodies=0
+   props=[]
+   dests(24)=['桌面 · 桌面', '第一章 · 黑暗世界 · 克里斯的房间', '第二章 · 赛博世界 · 克里斯的房间', '第三章 · 深夜电视 · 黑暗世界', '第四章 · 预言 · 克里斯的房间', '第五章 · 希望与梦想之园 · 克里斯的房间', 'Undertale · 原版 · room_start', '黄魂 · Undertale Yellow · rm_intro', 'Outertale · 太空版 · w_start', '110 - mechanical drawing', '112 - infirmary', '113 - ocean'] desktop_in_list=True
+   bodies=[]
+2026-12-27 01:47:08 [WARNING] ralsei_pet.main — 场景 oneshot.mainline.Start 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 灵魂第一次到场景 oneshot.mainline.Start ⇒ 按"宠物 + 原作偏移"出生
+
+--- switch(oneshot.mainline.Start) -> True current='oneshot.mainline.Start'
+    log| W main: 场景 oneshot.mainline.Start 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+
+[at oneshot.mainline.Start] scene='oneshot.mainline.Start' chapter='oneshot' prev='oneshot.mainline.INIT' inv=(oneshot,light) props=0 bodies=0
+   props=[]
+   dests(24)=['桌面 · 桌面', '第一章 · 黑暗世界 · 克里斯的房间', '第二章 · 赛博世界 · 克里斯的房间', '第三章 · 深夜电视 · 黑暗世界', '第四章 · 预言 · 克里斯的房间', '第五章 · 希望与梦想之园 · 克里斯的房间', 'Undertale · 原版 · room_start', '黄魂 · Undertale Yellow · rm_intro', 'Outertale · 太空版 · w_start', '110 - mechanical drawing', '112 - infirmary', '113 - ocean'] desktop_in_list=True
+   bodies=[]
+2026-12-27 01:47:08 [WARNING] ralsei_pet.main — 场景 ut.rooms.room_area1 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 灵魂第一次到场景 ut.rooms.room_area1 ⇒ 按"宠物 + 原作偏移"出生
+
+--- switch(ut.rooms.room_area1) -> True current='ut.rooms.room_area1'
+    log| W main: 场景 ut.rooms.room_area1 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+
+[at ut.rooms.room_area1] scene='ut.rooms.room_area1' chapter='ut' prev='oneshot.mainline.Start' inv=(ut,light) props=2 bodies=0
+   props=[('readable', None, None, 'obj_readable_flowers1'), ('door', 'A', 'ut.rooms.room_area1_2', 'obj_doorA')]
+   dests(24)=['桌面 · 桌面', '第一章 · 黑暗世界 · 克里斯的房间', '第二章 · 赛博世界 · 克里斯的房间', '第三章 · 深夜电视 · 黑暗世界', '第四章 · 预言 · 克里斯的房间', '第五章 · 希望与梦想之园 · 克里斯的房间', '黄魂 · Undertale Yellow · rm_intro', 'OneShot · 世界机器版 · Blue', 'Outertale · 太空版 · w_start', 'TESTROOM', 'bullettest', 'coming_soon'] desktop_in_list=True
+   bodies=[]
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 灵魂第一次到场景 ch1.hometown.town_mid ⇒ 按"宠物 + 原作偏移"出生
+
+--- switch(ch1.hometown.town_mid) -> True current='ch1.hometown.town_mid'
+
+[at ch1.hometown.town_mid] scene='ch1.hometown.town_mid' chapter='ch1' prev='ut.rooms.room_area1' inv=(ch1,light) props=11 bodies=0
+   props=[('readable', None, None, 'obj_readable_room1'), ('readable', None, None, 'obj_readable_room1'), ('readable', None, None, 'obj_readable_room1'), ('door', 'C', 'ch1.hometown.town_south', 'obj_doorC'), ('door', 'D', 'ch1.hometown.town_north', 'obj_doorD'), ('door', 'X', 'ch1.hometown.diner', 'obj_doorX'), ('door', 'W', 'ch1.hometown.alphysalley', 'obj_doorW'), ('readable', None, None, 'obj_readable_room1'), ('readable', None, None, 'obj_readable_room1'), ('readable', None, None, 'obj_readable_room1')]
+   dests(24)=['桌面 · 桌面', '第二章 · 赛博世界 · 克里斯的房间', '第三章 · 深夜电视 · 黑暗世界', '第四章 · 预言 · 克里斯的房间', '第五章 · 希望与梦想之园 · 克里斯的房间', 'Undertale · 原版 · room_start', '黄魂 · Undertale Yellow · rm_intro', 'OneShot · 世界机器版 · Blue', 'Outertale · 太空版 · w_start', '克里斯的家·krishallway', '克里斯的家·torbathroom', '克里斯的家·torhouse'] desktop_in_list=True
+   bodies=[]
+
+== 4) travel_to_scene 定位名（世界内回桌面） ==
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 灵魂回到场景 desktop 的原位置 (715, 560)
+  (reset→desktop ok=True current='desktop')
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 灵魂回到场景 ch1.hometown.town_mid 的原位置 (715, 560)
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 场景过渡开始 ⇒ desktop（淡出 267ms / 淡入 417ms）
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 走动请求已转为**带过渡**执行 ⇒ desktop
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 灵魂回到场景 desktop 的原位置 (715, 560)
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 场景过渡换房 ⇒ desktop（成功）
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 走动完成 ⇒ desktop（桌面）
+travel_to_scene('桌面') -> True current='desktop'
+    log| I main: 场景过渡开始 ⇒ desktop（淡出 267ms / 淡入 417ms）
+    log| I main: 走动请求已转为**带过渡**执行 ⇒ desktop
+    log| I main: 场景过渡换房 ⇒ desktop（成功）
+    log| I main: 走动完成 ⇒ desktop（桌面）
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 灵魂回到场景 ch1.hometown.town_mid 的原位置 (715, 560)
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 灵魂回到场景 desktop 的原位置 (715, 560)
+2026-12-27 01:47:08 [INFO] ralsei_pet.modules.scene_controller — travel_to：多跳寻路不可用（跨章寻路未支持（当前 ch1，目标 desktop））⇒ 直达 desktop
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 走动 ⇒ desktop（route=direct，1 跳，实走 1 间：(单跳)）
+2026-12-27 01:47:08 [INFO] ralsei_pet.main — 走动完成 ⇒ desktop（桌面）
+2026-12-27 01:47:10 [INFO] ralsei_pet.main — 场景层自省（第1帧）：{'enabled': True, 'canvas_cls': 'SceneCanvas', 'scene_ctrl': 'SceneController', 'cam_scale': 0.834, 'state_cls': 'SceneState', 'scene_id': 'desktop', 'objects': 4, 'canvas_visible': False, 'canvas_geom': [0, 0, 640, 480], 'cur_scene_state': False}
+2026-12-27 01:47:10 [INFO] ralsei_pet.main — 桌面门登记边：{'desk_door_oneshot': 'top', 'desk_door_niko_home': 'bottom', 'desk_door_ut': 'left', 'desk_door_deltarune': 'right'}
+2026-12-27 01:47:10 [INFO] ralsei_pet.main — 场景层指令（第1帧）：view=(800, 600) behind=4 kinds=['obj'] obj数=4 前3个rect=[(382, 0, 37, 47), (382, 553, 37, 47), (0, 258, 37, 83)]
+2026-12-27 01:47:11 [INFO] ralsei_pet.main — 场景过渡结束（画面已恢复）
+travel_to_scene('desktop') -> True current='desktop'
+    log| I main: 走动 ⇒ desktop（route=direct，1 跳，实走 1 间：(单跳)）
+    log| I main: 走动完成 ⇒ desktop（桌面）
+    log| I main: 桌面门登记边：{'desk_door_oneshot': 'top', 'desk_door_niko_home': 'bottom', 'desk_door_ut': 'left', 'desk_door_deltarune': 'right'}
+    log| I main: 场景过渡结束（画面已恢复）
+2026-12-27 01:47:11 [INFO] ralsei_pet.main — 灵魂回到场景 ch1.hometown.town_mid 的原位置 (715, 560)
+2026-12-27 01:47:11 [INFO] ralsei_pet.main — 走动失败：电脑桌面 ⇒ 没有场景匹配 '电脑桌面'
+travel_to_scene('电脑桌面') -> False current='ch1.hometown.town_mid'
+    log| I main: 走动失败：电脑桌面 ⇒ 没有场景匹配 '电脑桌面'
+2026-12-27 01:47:11 [INFO] ralsei_pet.main — 灵魂回到场景 ch1.hometown.town_mid 的原位置 (715, 560)
+
+== 5) 服务端日志里的 WARNING/ERROR ==
+  W main: 全局热键未装上：['ctrl+alt+S', 'ctrl+alt+E', 'ctrl+alt+H'] ⇒ 仍可用"宠物窗口有焦点时按 S / E"
+  W main: 场景 oneshot.mainline.INIT 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+  W main: 场景 oneshot.mainline.INIT 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+  W main: 场景 oneshot.mainline.Start 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+  W main: 场景 ut.rooms.room_area1 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+
+== DONE ==

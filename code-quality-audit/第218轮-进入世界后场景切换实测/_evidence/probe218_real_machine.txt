@@ -1,0 +1,21 @@
+[source] D:/_tmp/exp218_gui2.out (真机，隔离库 D:/_tmp/iso218gui，pid 65372)
+launched pid 65372
+ready True
+ boot| 2026-12-27 01:51:07 [INFO] ralsei_pet.__main__ — 灵魂就绪：灵魂 (2475, 1488) 24x24 速度上限 180px/s；灵魂场景位置 0 个：
+pet= (10421964, (2260, 1360, 2302, 1448), '0x80088')
+WindowFromPoint(2281,1404)=0x9f06cc
+fg before= (65844, 'Program Manager')
+force_fg: (True, True, False) fg after= (10421964, 'Ralsei Pet')
+fg after 0.5s= (10421964, 'Ralsei Pet')
+=== Z#1 新增交互/场景日志 ===
+   2026-12-27 01:51:12 [INFO] ralsei_pet.__main__ — 灵魂第一次到场景 ch1.hometown.town_mid ⇒ 按"宠物 + 原作偏移"出生
+   2026-12-27 01:51:12 [INFO] ralsei_pet.__main__ — 走动完成 ⇒ ch1.hometown.town_mid（家乡、家乡·town_mid）
+   2026-12-27 01:51:12 [INFO] ralsei_pet.__main__ — 交互 ⇒ 门(obj_doorD)（本场景共 4 件可交互物；按灵魂位置选最近那件（距离 144 逻辑单位））：发生了
+=== Z#2 新增 ===
+   2026-12-27 01:51:15 [INFO] ralsei_pet.__main__ — 交互 ⇒ 可读物(obj_readable_room1)（本场景共 11 件可交互物；按灵魂位置选最近那件（距离 177 逻辑单位））：什么也没发生
+=== Z#3 新增 ===
+   2026-12-27 01:51:18 [INFO] ralsei_pet.__main__ — 交互 ⇒ 可读物(obj_readable_room1)（本场景共 11 件可交互物；按灵魂位置选最近那件（距离 177 逻辑单位））：什么也没发生
+   2026-12-27 01:51:20 [INFO] ralsei_pet.LocalAI — 本地 AI 流式请求失败（忽略）: HTTPConnectionPool(host='localhost', port=11434): Max retries exceeded with url: /v1/chat/completions (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002DD3684D2
+final fg= (10421964, 'Ralsei Pet')
+exit 1
+DONE

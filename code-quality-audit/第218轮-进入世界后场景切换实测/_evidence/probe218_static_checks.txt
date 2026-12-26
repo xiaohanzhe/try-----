@@ -1,0 +1,65 @@
+== A) 产品代码（ralsei_pet/**/*.py，排除 __pycache__）调用点检索 ==
+--- interact_bus：3 条
+    ralsei_pet\src\main.py:7534:         self.interact_bus = None
+    ralsei_pet\src\main.py:7554:             self.interact_bus = companion_mod.default_bus()
+    ralsei_pet\src\main.py:7695:                 bus=self.interact_bus,
+--- default_bus：5 条
+    ralsei_pet\modules\companion.py:353: def default_bus():
+    ralsei_pet\modules\companion.py:354:     """进程级默认锁（惰性创建）。测试里请用 `reset_default_bus()` 隔离。"""
+    ralsei_pet\modules\companion.py:361: def reset_default_bus():
+    ralsei_pet\modules\companion.py:390:         self.bus = bus if bus is not None else default_bus()
+    ralsei_pet\src\main.py:7554:             self.interact_bus = companion_mod.default_bus()
+--- prop.update / Interactable.update 调用：0 条
+--- dialog_done：2 条
+    ralsei_pet\modules\companion.py:449:     def dialog_done(self):
+    ralsei_pet\modules\companion.py:457:         if self.myinteract == self.MYINTERACT_DIALOG and self.dialog_done():
+--- bus.release：5 条
+    ralsei_pet\modules\companion.py:428:             self.bus.release(self)
+    ralsei_pet\modules\companion.py:441:             self.bus.release(self)
+    ralsei_pet\modules\companion.py:460:             self.bus.release(self)
+    ralsei_pet\modules\soul_overlay.py:326:                 self.state.release(d)
+    ralsei_pet\modules\soul_overlay.py:359:             return bool(self.state.release(d))
+
+== B) main.py 中 item_props 的全部出现位置 ==
+    ralsei_pet\modules\item_interact.py:473:         （`main._rebuild_item_props`）先用 `scene_routing.gate_for/gate_target`
+    ralsei_pet\modules\item_interact.py:941:     （纯函数），由 `main._rebuild_item_props` 调完把结果当**纯数据**传下来。
+    ralsei_pet\src\main.py:7533:         self.item_props = []            # 当前场景的可交互物
+    ralsei_pet\src\main.py:7570:             self._rebuild_item_props()
+    ralsei_pet\src\main.py:7597:                   self.inventory.describe(), len(self.item_props),
+    ralsei_pet\src\main.py:7623:         self._rebuild_item_props()
+    ralsei_pet\src\main.py:7626:     def _rebuild_item_props(self):
+    ralsei_pet\src\main.py:7635:         self.item_props = []
+    ralsei_pet\src\main.py:7687:             self.item_props = item_interact_mod.build_props(
+    ralsei_pet\src\main.py:8040:           ② 没有 NPC 命中 ⇒ 退回**场景物件**（`item_props`）——
+    ralsei_pet\src\main.py:8065:         props = getattr(self, 'item_props', None) or []
+
+== C) 场景对象 / 门 / 背景核对（SS.load_scene + _routes.json + _worlds.json）==
+    desktop                    objects= 4 doors=4 [('desk_door_oneshot', 'obj_doorA'), ('desk_door_niko_home', 'obj_doorB'), ('desk_door_ut', 'obj_doorC'), ('desk_door_deltarune', 'obj_doorD')]
+    oneshot.mainline.INIT      objects= 0 doors=0 [] | bg='bg/oneshot_map1.png'
+    oneshot.mainline.Start     objects= 4 doors=0 [] | bg='bg/oneshot_map2.png'
+    ut.rooms.room_area1        objects= 2 doors=1 [(None, 'obj_doorA')] | bg='bg/ut_room_area1.png'
+    ut.rooms.room_area1_2      objects= 6 doors=6 [(None, 'obj_doorAmusicfade'), (None, 'obj_doorAmusicfade'), (None, 'obj_doorB'), (None, 'obj_doorB'), (None, 'obj_doorB'), (None, 'obj_doorB')] | bg='bg/ut_room_area1_2.png'
+    ch1.hometown.town_mid      objects=15 doors=4 [(None, 'obj_doorC'), (None, 'obj_doorD'), (None, 'obj_doorX'), (None, 'obj_doorW')] | bg=None
+
+== D) 桌面四门路由 + 各世界入口出边 ==
+    desktop --A--> oneshot.mainline.INIT (prio=200)
+    desktop --B--> oneshot.mainline.Start (prio=200)
+    desktop --C--> ut.rooms.room_area1 (prio=200)
+    desktop --D--> ch1.hometown.town_mid (prio=200)
+    oneshot.mainline.INIT 出边 5 条: [('init', 'oneshot.mainline.Start'), ('init__2', 'oneshot.mainline.DEBUG'), ('init__3', 'oneshot.mainline.Last_room'), ('init__4', 'oneshot.mainline.Memory'), ('init__5', 'oneshot.mainline.language_debug')]
+    oneshot.mainline.Start 出边 2 条: [('south_door', 'oneshot.mainline.Livingroom'), ('west_door', 'oneshot.mainline.Bathroom')]
+    ut.rooms.room_area1 出边 1 条: [('A', 'ut.rooms.room_area1_2')]
+    ch1.hometown.town_mid 出边 4 条: [('C', 'ch1.hometown.town_south'), ('D', 'ch1.hometown.town_north'), ('X', 'ch1.hometown.diner'), ('W', 'ch1.hometown.alphysalley')]
+
+== E) _worlds.json 跨作品章归属现状 ==
+    rooms[oneshot  ] n=263 取值分布={'unknown': 263}
+    rooms[ut       ] n=358 取值分布={'unknown': 358}
+    rooms[uty      ] n=287 取值分布={'unknown': 287}
+    rooms[outertale] n=244 取值分布={'unknown': 244}
+    overrides={'desktop': 'light'}
+
+== F) 真库未被本次实验改动的核对（mtime）==
+    D:/RalseiMemory/logs/ralsei_pet.log mtime=2026-12-27 01:06:00 size=79166
+    D:/RalseiMemory/memory.json mtime=2026-12-27 01:05:58 size=175416
+    D:/RalseiMemory/npc_life.json mtime=2026-12-27 01:06:00 size=31386
+    D:/RalseiMemory/ghost_state.json mtime=2026-12-27 01:06:00 size=47

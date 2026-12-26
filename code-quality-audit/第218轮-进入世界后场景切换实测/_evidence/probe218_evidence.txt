@@ -1,0 +1,108 @@
+第218轮 · 进入对应世界后能否正常切换场景 实验证据汇总
+================================================================
+日期：2026-12-27（01:49 ~ 02:02）
+基线：HEAD 1089f84b（local-217，工作区干净；本轮产品代码 0 改动）
+隔离库：真机 D:/_tmp/iso218gui（D:/RalseiMemory 复制后清空其 logs）
+        离线 D:/_tmp/iso218 / D:/_tmp/iso218b
+真库保护：D:/RalseiMemory 的 logs/ralsei_pet.log、memory.json、npc_life.json、
+          ghost_state.json mtime 均停在 01:05~01:06（早于本次 01:49），未被写。
+
+一、真机实验（probe218_real_machine.txt；pid 65372；2560×1600@150%DPI）
+  1. 启动就绪 01:51:07：灵魂 (2475,1488) 24×24；桌面场景层第 1 帧
+     view=(2560,1600) obj数=4，门 rect 顶/底/左 (1231,0,98,124)/(1231,1476,98,124)/
+     (0,690,98,220) + 右门（截图 real218_01_boot_doors.png 可见 4 扇门）。
+  2. 宠物窗口 hwnd=10421964 rect=(2260,1360,2302,1448) 42×88 ex=0x80088。
+     前 台 = Program Manager(65844)；AttachThreadInput + SetForegroundWindow 后
+     fg = 'Ralsei Pet'(10421964)（窗口已获前台焦点）。
+  3. Z#1（01:51:12）：
+     交互 ⇒ 门(obj_doorD)（本场景共 4 件可交互物；按灵魂位置选最近那件（距离 144 逻辑单位））：发生了
+     灵魂第一次到场景 ch1.hometown.town_mid ⇒ 按"宠物 + 原作偏移"出生
+     走动完成 ⇒ ch1.hometown.town_mid（家乡、家乡·town_mid）
+     ⇒ 进「Deltarune（光世界小镇）」成功：desktop → ch1.hometown.town_mid。
+  4. Z#2（01:51:15）：
+     交互 ⇒ 可读物(obj_readable_room1)（本场景共 11 件可交互物；按灵魂位置选最近那件（距离 177 逻辑单位））：什么也没发生
+  5. Z#3（01:51:18）：与 Z#2 逐字相同（什么也没发生）；场景未再变化。
+  6. 截图 02_after_z1 与 03_after_z23 逐像素比较：差异仅在聊天气泡字幕
+     （1838,1091)-(2435,1304)："工作了一段时间，该休息一下啦！" 消失 → 空白；
+     场景/画面没变（仍停在 ch1.hometown.town_mid 状态）。
+  7. 收尾 "exit 1" = 探针用 p.terminate() 结束子进程的返回码，不是崩溃
+     （进程无 traceback / crash.log）。
+
+二、离线隔离：四门入口 + 场内可交互物（probe218_offline_doors_filtered.txt）
+  桌面 4 门（build_props 实建）：
+    A → oneshot.mainline.INIT
+    B → None（Niko 家彩蛋门；灵魂=用户被拒 "Niko 的家门：发起者是用户（灵魂）⇒ 拒绝进入"）
+    C → ut.rooms.room_area1
+    D → ch1.hometown.town_mid
+  进入后各入口的场内可交互物：
+    | 入口 A | scene=oneshot.mainline.INIT | props=0 | 门 prop=0 | objects=0 | bg=bg/oneshot_map1.png
+    | 入口 C | scene=ut.rooms.room_area1   | props=2 | 门 prop=1：A→ut.rooms.room_area1_2 | objects=2 | bg=bg/ut_room_area1.png
+    | 入口 D | scene=ch1.hometown.town_mid | props=11 | 门 prop=4：C→town_south / D→town_north / X→diner / W→alphysalley | objects=15 | bg=None
+  首次离线 run（iso218）里：按 A 成功后，同会话再按桌面 C/D 门 → interact=False
+  （当时现象；下一节因果定位）。
+  travel_to_scene（菜单"回桌面"同函数 L16875）：
+    from ch1.hometown.town_mid：travel_to_scene('desktop') → True；
+    日志：场景过渡开始 ⇒ desktop（淡出 267ms / 淡入 417ms）
+          场景过渡换房 ⇒ desktop（成功）
+          走动完成 ⇒ desktop（桌面）
+    travel_to_scene('电脑桌面') → False：走动失败：电脑桌面 ⇒ 没有场景匹配 '电脑桌面'
+    （仅中文别名无匹配；菜单走的是 'desktop'）
+  各世界入口 reachable_destinations 都含 '桌面 · 桌面'（desktop_in_list=True；跨章入口在头部）。
+
+三、离线因果验证（probe218_offline_lock_causal_filtered.txt；iso218b）
+  1) 桌面按 D 门：interact=True → scene='ch1.hometown.town_mid'
+     bus 状态：locked=True holder=('desktop#3','door',3) blocked=0
+     （interact_bus id=1901511997840）
+  2) 再按一次 Z（interact_scene_prop 完整路径）：
+     交互 ⇒ 可读物(obj_readable_room1)（…）：什么也没发生
+     → False；bus blocked=1，holder 仍是 desktop#3。
+  3) 模拟"每帧 update"：holder.update(0.1) → released=True（locked=False）
+     （因为对话对象为 None，DIALOG 态立即完成；见 companion.py L453-469）
+  4) 释放后，世界内门全部恢复：
+     town_mid C → ch1.hometown.town_south (True)
+       二跳 X → ch1.hometown.library (True)
+     town_mid D → ch1.hometown.town_north (True)
+       二跳 C → ch1.hometown.town_mid (True)
+     town_mid X → ch1.hometown.diner (True)
+       二跳 X → ch1.hometown.town_mid (True)
+     town_mid W → ch1.hometown.alphysalley (True)
+       二跳 W → ch1.hometown.town_mid (True)
+     ut.rooms.room_area1 A → ut.rooms.room_area1_2 (True)
+  5) 每次切换均伴随警告（跨作品世界归属数据 unknown）：
+     场景 ut.rooms.room_area1 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+     场景 ut.rooms.room_area1_2 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+
+四、静态核对（probe218_static_checks.txt）
+  - 产品代码（ralsei_pet/**/*.py，排除 __pycache__）：
+    interact_bus：3 条，全在 main.py（7534 初始化、7554 default_bus()、7695 传 build_props）
+    prop.update / Interactable.update 调用：0 条
+    dialog_done：2 条（companion.py 449 定义 / 457 在 update() 内）
+    .release( ：5 条（companion.py 428/441/460；soul_overlay.py 326/359 非同一对象）
+  - item_props 全部出现位置 10 条（main.py 7533/7570/7597/7623/7626/7635/7687/8040/8065 等），
+    无任何遍历调用 prop.update(dt) 的位置。
+  - 场景数据：desktop objects=4 doors=4；oneshot.mainline.INIT objects=0；
+    oneshot.mainline.Start objects=4（pc/remote/EV020/EV021，0 门）；
+    ut.rooms.room_area1 objects=2 doors=1（obj_doorA）。
+  - _routes.json：desktop 出 4 条（A/B/C/D，priority 200）；
+    oneshot.mainline.INIT 出边 5 条（when_door = init/init__2/…，非门字母）；
+    oneshot.mainline.Start 出边 2 条（south_door/west_door，非门字母）；
+    ut.rooms.room_area1 出边 1 条（A→room_area1_2）；ch1.town_mid 出边 4 条（C/D/X/W）。
+  - _worlds.json：rooms[oneshot] 263 全 unknown；rooms[ut] 358 全 unknown；
+    rooms[uty] 287 全 unknown；rooms[outertale] 244 全 unknown；overrides={desktop:light}。
+
+五、回归（未改产品代码，全量只读核对）
+  C:\Python311\python.exe code-quality-audit\regress\run_all.py
+  → 合计：PASS=8621 FAIL=0 套件=197（全部 IDENTICAL，0 DIFF）
+  ← 与改前基线（local-217）一致。
+
+六、产物索引
+  report218.md
+  _evidence/probe218_real_machine.txt
+  _evidence/probe218_offline_doors_filtered.txt
+  _evidence/probe218_offline_lock_causal_filtered.txt
+  _evidence/probe218_static_checks.txt
+  _evidence/real218_01_boot_doors.png
+  _evidence/real218_02_after_z1_town_mid.png
+  _evidence/real218_03_after_z23_stuck.png
+  （原始探针：D:/_tmp/exp218_off.py / exp218_off2.py / exp218_gui2.py；原始输出
+    D:/_tmp/exp218_off.out / exp218_off2.out / exp218_gui2.out；未进仓库）
