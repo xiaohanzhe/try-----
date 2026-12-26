@@ -1,0 +1,125 @@
+第214轮（206 主题：灵魂方块不显示 + Z/G 无反应）诊断取证原始记录
+本机：Windows，2560×1600 @150% DPI，任务栏 72px（顶边 y=1528）
+规则：本轮只读探针，未改任何产品代码（git status 干净）
+
+================================================================
+1) 灵魂贴图解码（ralsei_pet/assets/soul/）
+================================================================
+spr_heart_0.png 137 bytes, PNG IHDR 16x16 RGBA, 188 个不透明像素, 颜色 (255,0,0,255)
+spr_heart_1.png 137 bytes, PNG IHDR 16x16 RGBA, 188 个不透明像素, 颜色 (128,0,0,255)
+点阵（# = alpha 255）：
+..###......###..
+.#####....#####.
+#######..#######
+#######..#######
+################
+################
+################
+################
+################
+################
+..############..
+..############..
+....########....
+....########....
+......####......
+......####......
+⇒ 素材完好（不是 137 字节空占位）。
+
+================================================================
+2) 干净启动（无 Win+D）—— 灵魂真的画出来了
+启动命令：C:\Python311\python.exe ralsei_pet/src/main.py
+日志：2026-12-26 22:41:42 [INFO] ralsei_pet.__main__ — 灵魂就绪：灵魂 (2475, 1488) 24x24 速度上限 180px/s；灵魂场景位置 0 个：
+
+窗口枚举（pid 58292，顶层且 visible）：
+  Ralsei Pet hwnd=96863358 rect=(2203,1323,2356,1427) visible=True
+  灵魂       hwnd=4655172  rect=(2475,1488,2499,1512) visible=True   (24x24)
+截屏（probe206_fresh_before.png）：
+  灵魂矩形内红色像素(>180,<70,<70) = 420
+  红框 = [2475, 1488, 2498, 1511]
+  WindowFromPoint(2487,1500) = 4655172（灵魂窗口本尊）
+  前景窗口 Foreground = 592300 (BkShadowWndClass, 非本进程)
+截图裁片：206_before_wind_soul_crop.png（红色心形，位于任务栏时钟正上方 16px）
+全景：    206_before_wind_small.jpg
+
+================================================================
+3) 按 Win+D 之后 —— 灵魂被桌面层盖住（同一进程、同一秒）
+按 Win+D 后（probe206_fresh_wind.png）：
+  窗口仍在：灵魂 hwnd=4655172 rect=(2475,1488,2499,1512) visible=True (IsWindowVisible=True)
+  灵魂矩形内红色像素 = 0
+  WindowFromPoint(2487,1500) = 65850 (SysListView32 FolderView, desktop)
+  Foreground = 65844 (Progman)
+z 序（GetTopWindow 链，数字越小越靠前）：
+  12  96863358  Ralsei Pet (visible, 截图里仍可见)
+  13  65794     Shell_TrayWnd (任务栏)
+  118 65844     Progman (桌面)          ← 盖住灵魂
+  123 4655172   灵魂窗口 (visible=True)  ← 在桌面之下
+Win+D 前后像素对比（step=2 抽样）：
+  topdoor (1231,0,1329,124)  changed 3038/3038 = 100%   ⇒ 顶门也一起消失（桌面场景画布同样被盖）
+  soul    (2475,1488,2499,1512) changed 107/144 = 74.3% ⇒ 红心消失
+  pet     (2203,1323,2356,1427) changed 362/4004 = 9.0% ⇒ 宠物仍在
+截图裁片：206_after_wind_soul_crop.png（同一位置只剩壁纸）
+          206_after_wind_pet_crop.png（宠物仍可见）
+全景：    206_after_wind_small.jpg
+Win+D 后尝试 Ctrl+Alt+H（合成热键）两次：IsWindowVisible 仍 True；z 序 123→120/121，
+仍在 Progman(118) 之下；红像素仍 0（合成热键是否真触发未确证，不作根因依据）。
+
+================================================================
+4) Z / G 焦点实验（第一轮运行 pid 40144，真实 SendInput 键鼠）
+================================================================
+日志就绪行：
+  附身就绪：可附身目标 3 个（kris、os_niko、ut_frisk）；附身[free] 目标=无
+  带路就绪：可请求带路目标 3 个（kris、os_niko、ut_frisk）；同意表复用 R5
+
+A) 不点任何窗口（Foreground=592300 桌面壳），直接合成按 Z、G：
+   日志新增 = 0 行；无任何交互记录。
+
+B) 真实点击灵魂中心 (2487,1500)：
+   Foreground 变为 28908158（灵魂窗口）
+   日志：2026-12-26 22:33:55 [INFO] ralsei_pet.__main__ — 灵魂被点击（原地）⇒ 受击闪烁：灵魂 (2475, 1488) 24x24 速度上限 180px/s
+   再按 Z、G：新增日志仍只有点击这一行（0 条交互/附身/带路）。
+   方向键测试：点灵魂后按右 0.5s，灵魂 rect (110,136,134,160) → (197,136,221,160)（+87px ≈ 174px/s，符合 180px/s 上限）
+
+C) 真实点击宠物窗口（点中后 Foreground == Ralsei Pet hwnd 31003242）：
+   按 Z：
+     2026-12-26 22:34:10 [INFO] ralsei_pet.__main__ — 交互 ⇒ 门(obj_doorD)（本场景共 4 件可交互物；按灵魂位置选最近那件（距离 144 逻辑单位））：发生了
+     2026-12-26 22:34:10 [INFO] ralsei_pet.__main__ — 灵魂第一次到场景 ch1.hometown.town_mid ⇒ 按"宠物 + 原作偏移"出生
+     （场景已切到 ch1.hometown.town_mid）
+   按 G：
+     2026-12-26 22:34:11 [INFO] ralsei_pet.modules.escort — 带路：向 kris 征求意见
+   方向键测试（宠物有焦点）：按右 0.5s，灵魂 rect (197,136) → (288,136)（+91px）；按下 0.5s → y +89px
+   ⇒ 宠物有焦点时 Z / G / 方向键都生效。
+
+D) SetForegroundWindow(PET) 直接设前景失败（fg 仍为 65844，Win 前台锁）；只有真实点击能把焦点给宠物。
+
+================================================================
+5) 代码定位（静态）
+================================================================
+- main.py L1452  self.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
+- main.py L21120-21121  window = RalseiPet(); window.show()  （不 activateWindow/setFocus）
+- main.py L8374-8465  keyPressEvent：方向键 L8397-8416、S L8429、E L8433、Z L8438-8455、G L8456-8462
+- main.py L13643-13691 _apply_pet_z_order()（宠物窗口的周期 z 序重插）
+  · 调用点：L11091（floor_check_interval=2.0s 节拍内，L9011 定义、L11083 起判断）
+    L13379 / L14108 / L16546（其他场景）
+  · 灵魂窗口没有任何同类周期 z 序维护：只在 main.py L2034 / L2105 的 show_soul()，
+    以及 SoulOverlay.show_soul(activate=True) 里做一次 raise_()（soul_overlay.py L369-384）
+- soul_overlay.py L169 flags=FramelessWindowHint|Tool，L170 WA_TranslucentBackground，L172 StrongFocus
+- soul_overlay.py L294-317 keyPressEvent：只认方向键（state.press）与 Esc（clear_keys），其余 event.ignore()
+- soul_overlay.py L333-347 focusOutEvent：clear_keys
+- soul_overlay.py L235-260 mousePressEvent：左键 begin_drag + activateWindow/setFocus；右键 on_hide
+- soul_overlay.py L404-424 paintEvent：素材有 ⇒ drawPixmap；无 ⇒ 品红框 + last_drawn=1
+- main.py L2054-2080 _soul_respawn：出生 = 宠物窗口中心 + (15,60)px（spawn_point: (10,40)×1.5）
+- main.py L1494-1497 宠物初始几何 = 工作区右下角再减 150px：init_x=2410, init_y=1378, 100×100
+  ⇒ 灵魂出生 = (2410+50+15, 1378+50+60) = (2475, 1488)（与日志逐字一致）
+- main.py L2150-2155 _soul_visible()：只判 soul.isVisible()（被桌面盖住时仍 True）
+- main.py L10634-10708 _set_scene_topmost：桌面场景 want=False（不置顶，符合设计）
+
+================================================================
+6) 回归子集（取证后、未改代码）
+================================================================
+run_all.py --only s7_event_speech --only dialog_clean52 --only dialog_lounge52
+            --only check194 --only check55 --only soul_round55 --only check82
+            --only check83 --only check84 --only check89
+结果：合计 PASS=667 FAIL=0 套件=9，全部 IDENTICAL
+（命中并列出：s7_event_speech 139 / dialog_clean52 25 / dialog_lounge52 83 /
+ soul_round55 44 / check82 91 / check83 74 / check84 103 / check89 80 / check194 28）
