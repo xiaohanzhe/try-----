@@ -1,0 +1,121 @@
+第215轮诊断证据（只读取证，未改任何产品代码）
+==============================================================================
+采样时段：2026-12-26 23:39~23:47（pid 52692，当前场景 scene_id=desktop）
+
+【A】桌面场景顶层窗口（probe215_npc.py 多次采样 + 逐窗枚举）
+  顶层窗口 = 7（含隐藏）：Ralsei Pet / 对话UI 620×255(hidden) / 场景层 2560×1600 /
+    灵魂 24×24 / 托盘QTrayIconMessageWindow(hidden) / Default IME / 44×58 小窗 ×1
+  ★ NPC 本体体型窗 = 0（没有 44×58 以外的 NPC 窗口；44×58 那个跟踪桌宠移动）
+  ★ 那个 44×58 的窗口 = **幽灵**，不是 NPC：
+      ghost_overlay.GHOST_NATIVE_W=22.0, GHOST_NATIVE_H=29.0, GHOST_SCALE=2.0
+      → 22×2.0=44, 29×2.0=58（逐值吻合）；日志：幽灵定点 模式=follow alpha=0.000 档=dim
+  ⇒ 「NPC 全部在桌面上生成」在窗口层不成立（桌面场景上 0 个 NPC 体型窗）。
+    桌面 roster 规则：_npc_desktop_roster() = DESKTOP_ALLOWED_IDS ∩ npc_followers.is_following()
+    （启动时 FollowerBoard 为空 → 桌面 roster 为空）。
+
+【B】34 个有站位 NPC：静态归属（家） vs roam 驻留（D://RalseiMemory//npc_life.json，读于 23:47）
+  id             mode    home(_placement.json)                        stay(npc_life.json)                        归属
+  ralsei         patrol  ch2.ralsei_room.dw_ralsei_castle_front       oneshot.barrens.Blue                       CROSS-WORK
+  kris           stand   ch2.my_castle_town.dw_castle_rooms_kris      ut.rooms.room_start                        CROSS-WORK
+  susie          stand   ch2.my_castle_town.dw_castle_rooms_susie     oneshot.barrens.Blue                       CROSS-WORK
+  toriel         stand   ch1.hometown.torielclass                     ch2.kris_room.kris_s_room                  sameWork
+  asgore         pace    ch5.hometown.town_north                      ch4.kris_room.kris_s_room                  sameWork
+  king           pace    ch2.my_castle_town.dw_castle_dungeon         oneshot.barrens.Blue                       CROSS-WORK
+  lancer         stand   ch4.card_castle.cc_lancer                    ut.rooms.room_start                        CROSS-WORK
+  queen          stand   ch4.my_castle_town.dw_castle_rooms_queen     ch3.dark_world.dark_world                  sameWork
+  spamton        stand   ch2.cyber_city.dw_city_spamton_shop_interior ch1.kris_room.kris_s_room                  sameWork
+  berdly         stand   ch2.hometown.town_school                     oneshot.barrens.Blue                       CROSS-WORK
+  noelle         stand   ch2.hometown.town_school                     ch3.dark_world.dark_world                  sameWork
+  tenna          stand   ch4.my_castle_town.dw_castle_rooms_tenna     ch3.dark_world.dark_world                  sameWork
+  rouxls         stand   ch3.my_castle_town.dw_castle_cafe            ch2.kris_room.kris_s_room                  sameWork
+  gerson         stand   ch4.my_castle_town.dw_castle_dojo            outertale.wastelands.w_start               CROSS-WORK
+  mike           stand   ch5.my_castle_town.dw_castle_tv_mike         ch2.kris_room.kris_s_room                  sameWork
+  flowery        patrol  ch5.flower_castle.flower_castle_cafe         ch2.kris_room.kris_s_room                  sameWork
+  hammerguy      pace    ch1.hometown.town_mid                        uty.rooms.rm_intro                         CROSS-WORK
+  puzzlemaster1  stand   ch1.field.field_puzzletutorial               ch1.kris_room.kris_s_room                  sameWork
+  puzzlemaster2  stand   ch1.field.field_puzzle1                      ch3.dark_world.dark_world                  sameWork
+  sign           stand   ch1.hometown.town_krisyard                   oneshot.barrens.Blue                       CROSS-WORK
+  npc_room       stand   ch1.unknown.unknown                          oneshot.barrens.Blue                       CROSS-WORK
+  mansion_room   stand   ch2.queens_mansion.dw_mansion_krisroom       ch2.kris_room.kris_s_room                  sameWork
+  conbini        stand   ch2.light_world.lw_conbini                   oneshot.barrens.Blue                       CROSS-WORK
+  police         stand   ch2.light_world.lw_police                    ut.rooms.room_start                        CROSS-WORK
+  catti          stand   ch2.hometown.diner                           uty.rooms.rm_intro                         CROSS-WORK
+  rudy           stand   ch2.hometown.hospital_rudy                   ch3.dark_world.dark_world                  sameWork
+  dumpster       stand   ch2.hometown.town_apartments                 ch1.kris_room.kris_s_room                  sameWork
+  addison_tea    stand   ch2.my_castle_town.dw_castle_cafe            ch5.kris_room.kris_s_room                  sameWork
+  castle_cafe    stand   ch5.my_castle_town.dw_castle_cafe            outertale.wastelands.w_start               CROSS-WORK
+  rabbits        patrol  ch5.my_castle_town.dw_castle_restaurant      uty.rooms.rm_intro                         CROSS-WORK
+  wrapper        patrol  ch5.my_castle_town.my_castle_town            ut.rooms.room_start                        CROSS-WORK
+  doubter        stand   ch5.my_castle_town.my_castle_town            ch2.kris_room.kris_s_room                  sameWork
+  zapper         stand   ch4.my_castle_town.dw_castle_tv_zone_minigame uty.rooms.rm_intro                         CROSS-WORK
+  susiedark      stand   ch1.dark_world.dark1                         ch4.kris_room.kris_s_room                  sameWork
+  ---- 合计 34 人：在家 0 人 / 不在家 34 人；同作品 17 人 / 跨作品 17 人
+  ---- 当前 stay 分布：[('oneshot.barrens.Blue', 7), ('ch2.kris_room.kris_s_room', 6), ('ch3.dark_world.dark_world', 5), ('ut.rooms.room_start', 4), ('uty.rooms.rm_intro', 4), ('ch1.kris_room.kris_s_room', 3), ('ch4.kris_room.kris_s_room', 2), ('outertale.wastelands.w_start', 2), ('ch5.kris_room.kris_s_room', 1)]
+  ---- 当前 stay 原因：[('visit_friend_away', 17), ('wander', 8), ('no_favorite_reachable', 5), ('home_unreachable', 3), ('unknown_place', 1)]
+  ---- stay 时长 (until-since) 分布：Counter({180: 34})
+  ---- mode 分布（84 条站位）：Counter({'stand': 77, 'patrol': 4, 'pace': 3})
+
+【C】运行日志（D://_tmp//probe215_start.log = 本次启动 stdout 重定向）
+  「自己挪到了」日志共 172 条（含启动第 1 拍 34 条全员重决策）
+  节拍统计（每 30s 一拍）：
+    2026-12-26 23:39:56  32 人 → 目的地集=['ch2.kris_room.kris_s_room', 'ch3.dark_world.dark_world', 'ch4.kris_room.kris_s_room', 'ch5.kris_room.kris_s_room', 'oneshot.barrens.Blue', 'outertale.wastelands.w_start', 'ut.rooms.room_start', 'uty.rooms.rm_intro']
+    2026-12-26 23:40:26   3 人 → 目的地集=['ch5.kris_room.kris_s_room', 'oneshot.barrens.Blue', 'uty.rooms.rm_intro']
+    2026-12-26 23:40:56   3 人 → 目的地集=['ch3.dark_world.dark_world', 'ch4.kris_room.kris_s_room']
+    2026-12-26 23:41:26   5 人 → 目的地集=['ch1.kris_room.kris_s_room', 'ch3.dark_world.dark_world', 'ch4.kris_room.kris_s_room', 'oneshot.barrens.Blue']
+    2026-12-26 23:41:56   8 人 → 目的地集=['ch1.kris_room.kris_s_room', 'ch4.kris_room.kris_s_room', 'ch5.kris_room.kris_s_room', 'outertale.wastelands.w_start', 'ut.rooms.room_start', 'uty.rooms.rm_intro']
+    2026-12-26 23:42:26  11 人 → 目的地集=['ch1.kris_room.kris_s_room', 'ch2.kris_room.kris_s_room', 'ch3.dark_world.dark_world', 'ch4.kris_room.kris_s_room', 'ch5.kris_room.kris_s_room', 'outertale.wastelands.w_start', 'ut.rooms.room_start']
+    2026-12-26 23:42:56  10 人 → 目的地集=['ch3.dark_world.dark_world', 'ch4.kris_room.kris_s_room', 'ut.rooms.room_start', 'uty.rooms.rm_intro']
+    2026-12-26 23:43:26   8 人 → 目的地集=['ch1.kris_room.kris_s_room', 'ch2.kris_room.kris_s_room', 'ch3.dark_world.dark_world', 'ch5.kris_room.kris_s_room', 'oneshot.barrens.Blue', 'ut.rooms.room_start']
+    2026-12-26 23:43:56   7 人 → 目的地集=['ch1.kris_room.kris_s_room', 'ch2.kris_room.kris_s_room', 'ch4.kris_room.kris_s_room', 'outertale.wastelands.w_start', 'ut.rooms.room_start']
+    2026-12-26 23:44:26  11 人 → 目的地集=['ch4.kris_room.kris_s_room', 'ch5.kris_room.kris_s_room', 'oneshot.barrens.Blue', 'outertale.wastelands.w_start', 'ut.rooms.room_start', 'uty.rooms.rm_intro']
+    2026-12-26 23:44:56   6 人 → 目的地集=['ch1.kris_room.kris_s_room', 'ch3.dark_world.dark_world']
+    2026-12-26 23:45:26   7 人 → 目的地集=['ch2.kris_room.kris_s_room', 'oneshot.barrens.Blue', 'outertale.wastelands.w_start', 'ut.rooms.room_start', 'uty.rooms.rm_intro']
+    2026-12-26 23:45:56  13 人 → 目的地集=['ch2.kris_room.kris_s_room', 'ch3.dark_world.dark_world', 'ch4.kris_room.kris_s_room', 'oneshot.barrens.Blue', 'outertale.wastelands.w_start', 'ut.rooms.room_start', 'uty.rooms.rm_intro']
+    2026-12-26 23:46:26   5 人 → 目的地集=['ch3.dark_world.dark_world', 'ut.rooms.room_start', 'uty.rooms.rm_intro']
+    2026-12-26 23:46:56   2 人 → 目的地集=['ch1.kris_room.kris_s_room', 'ch2.kris_room.kris_s_room']
+    2026-12-26 23:47:26  12 人 → 目的地集=['ch1.kris_room.kris_s_room', 'ch2.kris_room.kris_s_room', 'ch3.dark_world.dark_world', 'ch4.kris_room.kris_s_room', 'ch5.kris_room.kris_s_room', 'oneshot.barrens.Blue', 'outertale.wastelands.w_start']
+    2026-12-26 23:47:56   7 人 → 目的地集=['ch1.kris_room.kris_s_room', 'ch2.kris_room.kris_s_room', 'ch3.dark_world.dark_world', 'oneshot.barrens.Blue']
+    2026-12-26 23:48:26   9 人 → 目的地集=['ch1.kris_room.kris_s_room', 'ch2.kris_room.kris_s_room', 'ch3.dark_world.dark_world', 'ch4.kris_room.kris_s_room', 'ch5.kris_room.kris_s_room']
+    2026-12-26 23:48:56   6 人 → 目的地集=['ch2.kris_room.kris_s_room', 'ch3.dark_world.dark_world', 'oneshot.barrens.Blue', 'outertale.wastelands.w_start', 'ut.rooms.room_start', 'uty.rooms.rm_intro']
+    2026-12-26 23:49:26   7 人 → 目的地集=['ch1.kris_room.kris_s_room', 'ch3.dark_world.dark_world', 'oneshot.barrens.Blue', 'outertale.wastelands.w_start', 'ut.rooms.room_start']
+  全部目的地去重(9)：
+    ch3.dark_world.dark_world                  x27
+    ut.rooms.room_start                        x23
+    uty.rooms.rm_intro                         x20
+    oneshot.barrens.Blue                       x20
+    ch2.kris_room.kris_s_room                  x19
+    ch4.kris_room.kris_s_room                  x18
+    ch1.kris_room.kris_s_room                  x17
+    outertale.wastelands.w_start               x16
+    ch5.kris_room.kris_s_room                  x12
+  ★ 目的地是否全部落在 9 个「章节入口」代表场景内：YES（集外=无）
+  ★ 为什么恰好是这 9 个：当前场景 desktop → _scene_chapter_id='desktop'（该章仅 desktop 自己）
+    ⇒ reachable_destinations() 的同章段为空；只剩 _entry_scenes() 每章 1 个跨章/跨作品入口（共 9 个）。
+
+  ── 对照：22:34 用户进入 ch1.hometown.town_mid 后（D://RalseiMemory//logs//ralsei_pet.log）
+    挪窝 30 次；目的地 24 个 = ch1.* 的随机房间 + 9 个章节入口（含跨作品 ut.rooms.room_start 等）：ch1.castle_town.castle_outskirts, ch1.hometown.beach, ch1.hometown.flowershop_2f, ch1.hometown.hospital_lobby, ch1.hometown.hospital_room2, ch1.hometown.alphysalley, ut.rooms.room_start …
+    （例：ch1.hometown.hospital_lobby x3; ch1.hometown.hospital_room2 x2; ch1.hometown.town_krisyard x2; ch1.hometown.diner x2）
+
+【D】代码定位（行号为当前 main 分支）
+  main.py L3554  NPC_AUTONOMOUS_MOVE = True（开关开）
+  main.py L5693  _npc_roam_tick(): 30s 节拍 NPC_AUTONOMOUS_TICK=30.0 → npc_roam.step(...)
+  main.py L5730  reach = self._npc_roam_reachable() —— 单一 reach（与 NPC 是谁无关）
+  main.py L6995  _npc_roam_reachable(): scene.reachable_destinations(limit=64)
+  scene_controller.py L1192 reachable_destinations(): 文档写明「★ R0-1 菜单用」，
+      = 同章内所有其它场景 + 每章 1 个跨章/跨作品代表场景（_entry_scenes；桌面章 = 9 个）
+  npc_intent.py L349  go_home 且 home 不在 reach ⇒ what=wander, why=home_unreachable
+  npc_intent.py L420  _pick_friend: friend scene 不在 reach ⇒ 随机 reach, why=visit_friend_away
+  npc_roam.py L68 MIN_DWELL_SECONDS=180; L235 leave_probability: frac=dwell/180 → p 0.02~0.85
+  main.py L6991 _npc_roam_roster(): 只取 book.scene_of(nid) 非空的 34 人（其余 50「家条目」不入池）
+  main.py L4411 _npc_desktop_roster(): DESKTOP_ALLOWED_IDS ∩ is_following（ralsei 除外）
+  main.py L4446 _npc_build_desktop_bodies(ids): 桌面身体摆在桌宠中心 + DESKTOP_PARTY_OFFSETS
+  main.py L4458 _npc_seed_bodies(scene_id): 桌面→desktop_roster；房间→book.initial_bodies(roster)
+  npc_placement.py L479 Body.step(): mode==MODE_STAND ⇒ return False（站立不移动）
+  main.py L4508 npc_placement_tick(): step_bodies → self._npc_bodies_moved = moved（走路帧判据）
+  main.py L4470 _npc_seed_bodies 把 _npc_bodies_moved 清空 = []（重建后无 moving 标记）
+  ghost_overlay.py L103-107 GHOST_NATIVE_W=22.0 / GHOST_NATIVE_H=29.0 / GHOST_SCALE=2.0
+
+【E】回归基线确认（只读跑，不改断言）
+  命令：code-quality-audit/regress/run_all.py --only npc_round49 --only npc_persona55 --only npc_place56 \
+        --only scene_p0 --only scene_routing --only scene_route_original --only verify_scene_fit99
+  结果：合计 PASS=751 FAIL=0 套件=7 全部 IDENTICAL
