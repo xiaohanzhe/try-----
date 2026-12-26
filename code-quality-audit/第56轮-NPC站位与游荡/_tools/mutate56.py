@@ -76,8 +76,7 @@ MUTATIONS = [
      'self._npc_placement_tick_removed(elapsed_time)',
      'T4'),
     ('M11 房间站位不再按场景筛（"全城的人都挤进这一间"）', MN,
-     '                self.npc_bodies = book.initial_bodies(\n'
-     '                    self._npc_scene_roster(scene_id))',
+     '                self.npc_bodies = book.initial_bodies(_ids) if _ids else {}',
      '                self.npc_bodies = book.initial_bodies()',
      'T16'),
     ('M12 开局不播身体（"开局无人站位"）', MN,
@@ -94,8 +93,17 @@ MUTATIONS = [
 def run_check():
     env = dict(os.environ)
     env['PYTHONIOENCODING'] = 'utf-8'
+    # ★ 与 run_all.py 同规：强制隔离库。当前 shell 若带 RALSEI_MEMORY_DIR=D:\RalseiMemory，
+    #   check56 的真机段会读到真实 `npc_life.json` 的驻留覆盖 ⇒ 名单为空 ⇒ T15~T19 假红。
+    import shutil
+    import tempfile
+    iso = os.path.join(tempfile.gettempdir(), 'ralsei_mutate56_iso')
+    shutil.rmtree(iso, ignore_errors=True)
+    os.makedirs(iso, exist_ok=True)
+    env['RALSEI_MEMORY_DIR'] = iso
+    # ★ 与 run_all.py 一致：cwd = 套件所在目录（check56 的站位表按 cwd 解析，用 ROOT 会读不到）
     p = subprocess.run([sys.executable, '-X', 'utf8', CHECK],
-                       cwd=ROOT, stdout=subprocess.PIPE,
+                       cwd=os.path.dirname(CHECK), stdout=subprocess.PIPE,
                        stderr=subprocess.STDOUT, env=env)
     return p.stdout.decode('utf-8', 'replace')
 
@@ -115,6 +123,11 @@ def main():
     ok = True
     for tag, path, old, new, expect in MUTATIONS:
         src = io.open(path, 'r', encoding='utf-8', newline='').read()
+        # ★ 按文件自身 EOL 适配多行锚点（main.py / npc_system.py 是 CRLF；npc_placement.py 是 LF）
+        eol = '\r\n' if '\r\n' in src else '\n'
+        if eol != '\n':
+            old = old.replace('\n', eol)
+            new = new.replace('\n', eol)
         if src.count(old) != 1:
             print('[FAIL] %s：破坏点出现 %d 次（应为 1）⇒ 源码变了？' % (tag, src.count(old)))
             ok = False

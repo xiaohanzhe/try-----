@@ -903,11 +903,13 @@ class PlacementBook(object):
         return npc_id in self.desktop_allowed_ids
 
     # -- 几何
-    def room_wh(self, npc_id):
-        p = self.get(npc_id)
-        if p is None:
-            return None
-        key = geometry_key(p.scene, p.room_id)
+    def scene_room_wh(self, scene_id, room_id):
+        """指定场景的房间几何 `(w, h, name)`；拿不到 ⇒ `None`（不伪造尺寸）。
+
+        ★ 第216轮：给访客落点用 —— 访客站的是**目标场景**，不是他家
+          （`room_wh` 读的是站位条目自己的家）。
+        """
+        key = geometry_key(scene_id, room_id)
         g = self.geometry.get(key) if key else None
         if not isinstance(g, dict):
             return None
@@ -918,9 +920,23 @@ class PlacementBook(object):
             return None
         return (float(w), float(h), g.get('name') or '')
 
+    def room_wh(self, npc_id):
+        p = self.get(npc_id)
+        if p is None:
+            return None
+        return self.scene_room_wh(p.scene, p.room_id)
+
     def box_of(self, npc_id, margin=None):
         """`npc_id` 的活动盒；**拿不到几何 ⇒ `None`**（不伪造尺寸）。"""
         wh = self.room_wh(npc_id)
+        if wh is None:
+            return None
+        m = WANDER_MARGIN if margin is None else margin
+        return WanderBox(wh[0], wh[1], margin=m, name=wh[2])
+
+    def box_in_scene(self, scene_id, room_id, margin=None):
+        """指定场景的活动盒（与 `box_of` 同一份 margin 口径；拿不到 ⇒ `None`）。"""
+        wh = self.scene_room_wh(scene_id, room_id)
         if wh is None:
             return None
         m = WANDER_MARGIN if margin is None else margin

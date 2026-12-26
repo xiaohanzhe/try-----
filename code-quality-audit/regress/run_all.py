@@ -6181,6 +6181,30 @@ SUITES = [
                 '★ 原班冻结**不用 `git show HEAD`**：提交后 HEAD 就是新版，拿新比新 = 恒真判据'
                 '（第171轮那条纪律），所以开工前先把 18 人 146 帧的 sha256 冻成快照文件。',
     },
+    # ---------------------------------------------------------- 第216轮
+    {
+        'id': 'check216',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第216轮-NPC门图可达与访客落点', '_tools', 'check216.py'),
+        'offscreen': True,
+        'desc': '第二百一十六轮：**NPC 门图可达 / 越界驻留清洗 / 访客落点**'
+                '（第215轮诊断的 P1+P2+V1 修复落地）。'
+                '★ 用户口径（记忆 §109.2 / §117 / §109.5 / §52）：「当作原作门一样逐门寻路」'
+                '「无门=不可达」「只有主角团最多加 Lancer 能来电脑桌面」。'
+                '★ 第215轮实测：`_npc_roam_tick` 把**玩家菜单**视角的 '
+                '`scene_controller.reachable_destinations()`（同章 64 + 每章 1 入口）'
+                '喂给全体 34 人 ⇒ `npc_life.json` 34 条驻留全是 `ut.*`/`oneshot.*`/错章。'
+                '★ 判据 50 条：A 门图可达 16（34 人家全在可达集 / 同章 / 无 desktop / '
+                '逐场景过 world_gate / 并集 328 / 锚点 dumpster=1·ralsei=8·spamton=60 / '
+                '328 间全有几何 / `_call` 两参 / 缓存 / 旧方法仍在 + 负控制）· '
+                'B 接线 AST 12（`reachable_of=` 真指 `_npc_roam_reachable_for`、'
+                '不再调旧 `_npc_roam_reachable`、clean 与 visitors 真被调、空名册守卫）· '
+                'C 清洗行为 7（越界清除 / 合法保留 / 回落静态归属 / plans 不动 / 只做一次 / '
+                '关闸负控制）· D 访客落点 12（目标场景几何+marker / stand / 居民不受影响 / '
+                '无 marker 落中心 / 未知场景不重定位 / 空名册 0 人 / 几何辅助函数）· E 自检 3。'
+                '★ 进 `SUITES` 但**不进 `HERMETIC_IDS`**：不构造 `RalseiPet()`、不碰 '
+                '`data_store`，只 import `main` 取方法 + `SimpleNamespace` 桩；零网络、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

@@ -1,0 +1,1132 @@
+{
+ "schema_version": 1,
+ "roam": {
+  "enabled": true,
+  "stays": [
+   {
+    "npc_id": "ralsei",
+    "scene": "ch2.ralsei_room.dw_ralsei_castle_front",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "go_home"
+   },
+   {
+    "npc_id": "kris",
+    "scene": "ch2.my_castle_town.dw_castle_rooms_kris",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "go_home"
+   },
+   {
+    "npc_id": "susie",
+    "scene": "ch2.my_castle_town.dw_castle_dungeon",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "unknown_place"
+   },
+   {
+    "npc_id": "toriel",
+    "scene": "ch1.home.torbathroom",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "asgore",
+    "scene": "ch5.kris_room.kris_s_room",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "king",
+    "scene": "ch2.my_castle_town.dw_castle_dungeon",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "no_favorite_reachable"
+   },
+   {
+    "npc_id": "lancer",
+    "scene": "ch4.my_castle_town.dw_castle_dojo",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "wander"
+   },
+   {
+    "npc_id": "queen",
+    "scene": "ch4.my_castle_town.dw_castle_rooms_kris_susie",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "no_favorite_reachable"
+   },
+   {
+    "npc_id": "spamton",
+    "scene": "ch2.queens_mansion.dw_mansion_dining3",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "berdly",
+    "scene": "ch2.hometown.hospital_lobby",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "noelle",
+    "scene": "ch2.hometown.town_south",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "no_favorite_reachable"
+   },
+   {
+    "npc_id": "tenna",
+    "scene": "ch4.my_castle_town.dw_castle_dungeon",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "rouxls",
+    "scene": "ch3.my_castle_town.dw_castle_rooms_kris",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "gerson",
+    "scene": "ch4.ralsei_room.dw_ralsei_castle_front",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "mike",
+    "scene": "ch5.my_castle_town.dw_castle_dungeon",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "flowery",
+    "scene": "ch5.flower_castle.dw_fcastle_dangerous_platforming",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "hammerguy",
+    "scene": "ch1.home.torhouse",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "puzzlemaster1",
+    "scene": "ch1.field.field_puzzletutorial",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "go_home"
+   },
+   {
+    "npc_id": "puzzlemaster2",
+    "scene": "ch1.field.field_forest",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "sign",
+    "scene": "ch1.hometown.school_unusedroom",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "unknown_place"
+   },
+   {
+    "npc_id": "npc_room",
+    "scene": "ch1.eye_puzzle.eye_puzzle",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "wander"
+   },
+   {
+    "npc_id": "mansion_room",
+    "scene": "ch2.queens_mansion.dw_mansion_b_entrance",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "conbini",
+    "scene": "ch2.hometown.alphysalley",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "police",
+    "scene": "ch2.hometown.beach",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "catti",
+    "scene": "ch2.light_world.lw_computer_lab",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "no_favorite_reachable"
+   },
+   {
+    "npc_id": "rudy",
+    "scene": "ch2.light_world.lw_computer_lab",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "dumpster",
+    "scene": "ch2.hometown.town_apartments",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "addison_tea",
+    "scene": "ch2.ralsei_room.dw_ralsei_castle_1f",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "castle_cafe",
+    "scene": "ch5.my_castle_town.dw_castle_tv_mike",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "wander"
+   },
+   {
+    "npc_id": "rabbits",
+    "scene": "ch5.ralsei_room.dw_ralsei_castle_basketball",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   },
+   {
+    "npc_id": "wrapper",
+    "scene": "ch5.my_castle_town.dw_castle_tv_kikky",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "no_favorite_reachable"
+   },
+   {
+    "npc_id": "doubter",
+    "scene": "ch5.my_castle_town.dw_castle_music",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "wander"
+   },
+   {
+    "npc_id": "zapper",
+    "scene": "ch4.my_castle_town.dw_castle_tv_zone_minigame",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "no_favorite_reachable"
+   },
+   {
+    "npc_id": "susiedark",
+    "scene": "ch1.dark_world.dark1",
+    "since": 1798304727.356434,
+    "until": 1798304907.356434,
+    "reason": "visit_friend_away"
+   }
+  ]
+ },
+ "plans": {
+  "addison_tea": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch2.ralsei_room.dw_ralsei_castle_1f",
+    "who": "catti",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "explore_unknown:oneshot.barrens.Blue",
+    "visit_friend:outertale.wastelands.w_start",
+    "wander:ch4.kris_room.kris_s_room",
+    "wander:ut.rooms.room_start",
+    "wander:ch3.dark_world.dark_world",
+    "wander:uty.rooms.rm_intro",
+    "visit_friend:ch1.kris_room.kris_s_room",
+    "wander:outertale.wastelands.w_start",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "visit_friend:ch5.kris_room.kris_s_room",
+    "wander:oneshot.barrens.Blue",
+    "visit_friend:ch2.ralsei_room.dw_ralsei_castle_1f"
+   ]
+  },
+  "asgore": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch5.kris_room.kris_s_room",
+    "who": "catti",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "visit_friend:uty.rooms.rm_intro",
+    "visit_friend:ch1.kris_room.kris_s_room",
+    "wander:uty.rooms.rm_intro",
+    "visit_friend:ch1.hometown.hospital_lobby",
+    "wander:ut.rooms.room_start",
+    "wander:uty.rooms.rm_intro",
+    "wander:ch5.kris_room.kris_s_room",
+    "wander:ch3.dark_world.dark_world",
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "visit_friend:ch1.kris_room.kris_s_room",
+    "visit_friend:ch5.kris_room.kris_s_room"
+   ]
+  },
+  "berdly": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch2.hometown.hospital_lobby",
+    "who": "dumpster",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "wander:ut.rooms.room_start",
+    "visit_friend:outertale.wastelands.w_start",
+    "wander:ch1.hometown.hospital_hallway",
+    "visit_friend:ch1.hometown.schooldoor",
+    "wander:ch2.kris_room.kris_s_room",
+    "wander:oneshot.barrens.Blue",
+    "visit_friend:ch3.dark_world.dark_world",
+    "wander:ut.rooms.room_start",
+    "wander:oneshot.barrens.Blue",
+    "wander:ch2.kris_room.kris_s_room",
+    "visit_friend:ch2.hometown.hospital_lobby"
+   ]
+  },
+  "castle_cafe": {
+   "day": 0,
+   "intent": {
+    "what": "wander",
+    "dest_scene": "ch5.my_castle_town.dw_castle_tv_mike",
+    "who": null,
+    "why": "wander",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "visit_friend:uty.rooms.rm_intro",
+    "wander:outertale.wastelands.w_start",
+    "stay:-",
+    "wander:ch1.field.field4",
+    "visit_friend:ch1.field.field_checkers2",
+    "wander:ch5.kris_room.kris_s_room",
+    "wander:ch1.kris_room.kris_s_room",
+    "wander:ch5.kris_room.kris_s_room",
+    "wander:outertale.wastelands.w_start",
+    "wander:ch1.kris_room.kris_s_room",
+    "wander:oneshot.barrens.Blue",
+    "wander:ch5.my_castle_town.dw_castle_tv_mike"
+   ]
+  },
+  "catti": {
+   "day": 0,
+   "intent": {
+    "what": "wander",
+    "dest_scene": "ch2.light_world.lw_computer_lab",
+    "who": null,
+    "why": "no_favorite_reachable",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "explore_unknown:ch1.kris_room.kris_s_room",
+    "visit_friend:ch1.field.field_checkers4",
+    "visit_friend:ch1.hometown.library",
+    "wander:ch3.dark_world.dark_world",
+    "wander:ch5.kris_room.kris_s_room",
+    "wander:ch3.dark_world.dark_world",
+    "explore_unknown:ut.rooms.room_start",
+    "visit_friend:outertale.wastelands.w_start",
+    "visit_friend:uty.rooms.rm_intro",
+    "wander:uty.rooms.rm_intro",
+    "wander:ch3.dark_world.dark_world",
+    "wander:ch2.light_world.lw_computer_lab"
+   ]
+  },
+  "conbini": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch2.hometown.alphysalley",
+    "who": "susiedark",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "visit_friend:uty.rooms.rm_intro",
+    "wander:ch3.dark_world.dark_world",
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "visit_friend:ch1.hometown.hospital_lobby",
+    "wander:ch1.field.field_maze_of_death",
+    "visit_friend:ch3.dark_world.dark_world",
+    "wander:outertale.wastelands.w_start",
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "wander:ut.rooms.room_start",
+    "wander:oneshot.barrens.Blue",
+    "wander:ch3.dark_world.dark_world",
+    "visit_friend:ch2.hometown.alphysalley"
+   ]
+  },
+  "doubter": {
+   "day": 0,
+   "intent": {
+    "what": "wander",
+    "dest_scene": "ch5.my_castle_town.dw_castle_music",
+    "who": null,
+    "why": "wander",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "wander:oneshot.barrens.Blue",
+    "wander:ch2.kris_room.kris_s_room",
+    "explore_unknown:ch4.kris_room.kris_s_room",
+    "wander:ch1.hometown.alphysalley",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "wander:ch2.kris_room.kris_s_room",
+    "wander:outertale.wastelands.w_start",
+    "wander:ut.rooms.room_start",
+    "explore_unknown:ut.rooms.room_start",
+    "wander:ch3.dark_world.dark_world",
+    "wander:ch2.kris_room.kris_s_room",
+    "wander:ch5.my_castle_town.dw_castle_music"
+   ]
+  },
+  "dumpster": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch2.hometown.town_apartments",
+    "who": "doubter",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "visit_friend:ch1.kris_room.kris_s_room",
+    "visit_friend:ch3.dark_world.dark_world",
+    "visit_friend:ch1.hometown.alphysclass",
+    "visit_friend:ch1.hometown.town_krisyard",
+    "wander:outertale.wastelands.w_start",
+    "wander:ch4.kris_room.kris_s_room",
+    "visit_friend:oneshot.barrens.Blue",
+    "visit_friend:ut.rooms.room_start",
+    "explore_unknown:ch3.dark_world.dark_world",
+    "visit_friend:ch1.kris_room.kris_s_room",
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "visit_friend:ch2.hometown.town_apartments"
+   ]
+  },
+  "flowery": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch5.flower_castle.dw_fcastle_dangerous_platforming",
+    "who": "queen",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "visit_friend:oneshot.barrens.Blue",
+    "wander:oneshot.barrens.Blue",
+    "visit_friend:outertale.wastelands.w_start",
+    "wander:ch1.hometown.town_south",
+    "visit_friend:ch1.kris_room.kris_s_room",
+    "wander:ch4.kris_room.kris_s_room",
+    "wander:uty.rooms.rm_intro",
+    "wander:ut.rooms.room_start",
+    "wander:ch2.kris_room.kris_s_room",
+    "explore_unknown:ch1.kris_room.kris_s_room",
+    "wander:ch4.kris_room.kris_s_room",
+    "visit_friend:ch5.flower_castle.dw_fcastle_dangerous_platforming"
+   ]
+  },
+  "gerson": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch4.ralsei_room.dw_ralsei_castle_front",
+    "who": "berdly",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "wander:oneshot.barrens.Blue",
+    "visit_friend:ut.rooms.room_start",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "visit_friend:ut.rooms.room_start",
+    "wander:ch5.kris_room.kris_s_room",
+    "visit_friend:ch1.hometown.flowershop_2f",
+    "wander:ch1.castle_town.castle_town",
+    "visit_friend:ch5.kris_room.kris_s_room",
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "wander:oneshot.barrens.Blue",
+    "wander:outertale.wastelands.w_start",
+    "visit_friend:ch4.ralsei_room.dw_ralsei_castle_front"
+   ]
+  },
+  "hammerguy": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch1.home.torhouse",
+    "who": "king",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "explore_unknown:ch5.kris_room.kris_s_room",
+    "wander:ch1.kris_room.kris_s_room",
+    "explore_unknown:ch1.hometown.hospital_room2",
+    "visit_friend:ch1.hometown.torielclass",
+    "visit_friend:ch1.hometown.torielclass",
+    "wander:outertale.wastelands.w_start",
+    "wander:ch3.dark_world.dark_world",
+    "wander:ch5.kris_room.kris_s_room",
+    "wander:uty.rooms.rm_intro",
+    "stay:-",
+    "wander:ut.rooms.room_start",
+    "visit_friend:ch1.home.torhouse"
+   ]
+  },
+  "king": {
+   "day": 0,
+   "intent": {
+    "what": "wander",
+    "dest_scene": "ch2.my_castle_town.dw_castle_dungeon",
+    "who": null,
+    "why": "no_favorite_reachable",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "wander:ch1.kris_room.kris_s_room",
+    "wander:ch1.kris_room.kris_s_room",
+    "wander:ch1.hometown.townhall",
+    "visit_friend:ch1.hometown.hospital_lobby",
+    "visit_friend:outertale.wastelands.w_start",
+    "visit_friend:ch3.dark_world.dark_world",
+    "visit_friend:ut.rooms.room_start",
+    "wander:ch4.kris_room.kris_s_room",
+    "wander:ch2.kris_room.kris_s_room",
+    "visit_friend:oneshot.barrens.Blue",
+    "wander:ch2.my_castle_town.dw_castle_dungeon"
+   ]
+  },
+  "kris": {
+   "day": 0,
+   "intent": {
+    "what": "go_home",
+    "dest_scene": "ch2.my_castle_town.dw_castle_rooms_kris",
+    "who": null,
+    "why": "go_home",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "wander:ch2.kris_room.kris_s_room",
+    "wander:ch4.kris_room.kris_s_room",
+    "wander:oneshot.barrens.Blue",
+    "visit_friend:ch1.hometown.hospital_room2",
+    "visit_friend:ch1.hometown.torielclass",
+    "wander:uty.rooms.rm_intro",
+    "wander:oneshot.barrens.Blue",
+    "explore_unknown:ch3.dark_world.dark_world",
+    "visit_friend:ut.rooms.room_start",
+    "wander:ch1.kris_room.kris_s_room",
+    "stay:-",
+    "go_home:ch2.my_castle_town.dw_castle_rooms_kris"
+   ]
+  },
+  "lancer": {
+   "day": 0,
+   "intent": {
+    "what": "wander",
+    "dest_scene": "ch4.my_castle_town.dw_castle_dojo",
+    "who": null,
+    "why": "wander",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "explore_unknown:ch1.kris_room.kris_s_room",
+    "stay:-",
+    "visit_friend:ch1.kris_room.kris_s_room",
+    "wander:ch1.hometown.diner",
+    "wander:ch1.home.torbathroom",
+    "stay:-",
+    "wander:uty.rooms.rm_intro",
+    "wander:outertale.wastelands.w_start",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "visit_friend:ut.rooms.room_start",
+    "wander:oneshot.barrens.Blue",
+    "wander:ch4.my_castle_town.dw_castle_dojo"
+   ]
+  },
+  "mansion_room": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch2.queens_mansion.dw_mansion_b_entrance",
+    "who": "asgore",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "stay:-",
+    "wander:oneshot.barrens.Blue",
+    "visit_friend:outertale.wastelands.w_start",
+    "wander:ut.rooms.room_start",
+    "wander:outertale.wastelands.w_start",
+    "visit_friend:ch1.hometown.town_krisyard",
+    "wander:ch1.hometown.schooldoor",
+    "visit_friend:ut.rooms.room_start",
+    "wander:ch3.dark_world.dark_world",
+    "wander:outertale.wastelands.w_start",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "visit_friend:ch2.queens_mansion.dw_mansion_b_entrance"
+   ]
+  },
+  "mike": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch5.my_castle_town.dw_castle_dungeon",
+    "who": "ralsei",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "explore_unknown:ch1.kris_room.kris_s_room",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "visit_friend:ch5.kris_room.kris_s_room",
+    "wander:ch3.dark_world.dark_world",
+    "visit_friend:ch1.hometown.hospital_lobby",
+    "visit_friend:ch1.field.field_checkersboss",
+    "wander:outertale.wastelands.w_start",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "visit_friend:ch1.kris_room.kris_s_room",
+    "wander:ut.rooms.room_start",
+    "wander:ch2.kris_room.kris_s_room",
+    "visit_friend:ch5.my_castle_town.dw_castle_dungeon"
+   ]
+  },
+  "noelle": {
+   "day": 0,
+   "intent": {
+    "what": "wander",
+    "dest_scene": "ch2.hometown.town_south",
+    "who": null,
+    "why": "no_favorite_reachable",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "stay:-",
+    "wander:oneshot.barrens.Blue",
+    "wander:ch2.kris_room.kris_s_room",
+    "visit_friend:ch1.castle_town.castle_tutorial",
+    "visit_friend:ch1.kris_room.kris_s_room",
+    "explore_unknown:oneshot.barrens.Blue",
+    "visit_friend:ch3.dark_world.dark_world",
+    "explore_unknown:ch1.kris_room.kris_s_room",
+    "visit_friend:outertale.wastelands.w_start",
+    "wander:ch3.dark_world.dark_world",
+    "wander:oneshot.barrens.Blue",
+    "wander:ch2.hometown.town_south"
+   ]
+  },
+  "npc_room": {
+   "day": 0,
+   "intent": {
+    "what": "wander",
+    "dest_scene": "ch1.eye_puzzle.eye_puzzle",
+    "who": null,
+    "why": "wander",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "visit_friend:outertale.wastelands.w_start",
+    "visit_friend:ch5.kris_room.kris_s_room",
+    "wander:ch2.kris_room.kris_s_room",
+    "visit_friend:ch1.hometown.diner",
+    "visit_friend:ch1.field.field_maze_of_death",
+    "visit_friend:ut.rooms.room_start",
+    "visit_friend:ch3.dark_world.dark_world",
+    "visit_friend:ut.rooms.room_start",
+    "wander:uty.rooms.rm_intro",
+    "explore_unknown:oneshot.barrens.Blue",
+    "wander:ch5.kris_room.kris_s_room",
+    "wander:ch1.eye_puzzle.eye_puzzle"
+   ]
+  },
+  "police": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch2.hometown.beach",
+    "who": "tenna",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "wander:ch2.kris_room.kris_s_room",
+    "visit_friend:uty.rooms.rm_intro",
+    "visit_friend:oneshot.barrens.Blue",
+    "wander:ch1.hometown.town_church",
+    "wander:ch1.hometown.graveyard",
+    "visit_friend:uty.rooms.rm_intro",
+    "wander:ch5.kris_room.kris_s_room",
+    "wander:ch1.kris_room.kris_s_room",
+    "visit_friend:ut.rooms.room_start",
+    "stay:-",
+    "visit_friend:outertale.wastelands.w_start",
+    "visit_friend:ch2.hometown.beach"
+   ]
+  },
+  "puzzlemaster1": {
+   "day": 0,
+   "intent": {
+    "what": "go_home",
+    "dest_scene": "ch1.field.field_puzzletutorial",
+    "who": null,
+    "why": "go_home",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "wander:outertale.wastelands.w_start",
+    "visit_friend:ch1.hometown.town_north",
+    "explore_unknown:ch1.hometown.town_north",
+    "visit_friend:ch1.field.field_checkers1",
+    "explore_unknown:uty.rooms.rm_intro",
+    "visit_friend:uty.rooms.rm_intro",
+    "wander:ut.rooms.room_start",
+    "explore_unknown:ch1.kris_room.kris_s_room",
+    "wander:ch3.dark_world.dark_world",
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "wander:ch1.kris_room.kris_s_room",
+    "go_home:ch1.field.field_puzzletutorial"
+   ]
+  },
+  "puzzlemaster2": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch1.field.field_forest",
+    "who": "lancer",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "wander:ch1.hometown.hospital_lobby",
+    "stay:-",
+    "wander:ch4.kris_room.kris_s_room",
+    "stay:-",
+    "visit_friend:oneshot.barrens.Blue",
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "visit_friend:oneshot.barrens.Blue",
+    "stay:-",
+    "visit_friend:ch3.dark_world.dark_world",
+    "stay:-",
+    "wander:ch1.kris_room.kris_s_room",
+    "visit_friend:ch1.field.field_forest"
+   ]
+  },
+  "queen": {
+   "day": 0,
+   "intent": {
+    "what": "wander",
+    "dest_scene": "ch4.my_castle_town.dw_castle_rooms_kris_susie",
+    "who": null,
+    "why": "no_favorite_reachable",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "wander:outertale.wastelands.w_start",
+    "wander:outertale.wastelands.w_start",
+    "visit_friend:oneshot.barrens.Blue",
+    "wander:ch1.castle_town.castle_outskirts",
+    "visit_friend:ch1.hometown.town_church",
+    "wander:ch1.home.torroom",
+    "visit_friend:uty.rooms.rm_intro",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "wander:uty.rooms.rm_intro",
+    "wander:ch3.dark_world.dark_world",
+    "wander:ch4.kris_room.kris_s_room",
+    "wander:ch4.my_castle_town.dw_castle_rooms_kris_susie"
+   ]
+  },
+  "rabbits": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch5.ralsei_room.dw_ralsei_castle_basketball",
+    "who": "police",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "wander:outertale.wastelands.w_start",
+    "stay:-",
+    "visit_friend:ch1.home.torbathroom",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "wander:ut.rooms.room_start",
+    "visit_friend:uty.rooms.rm_intro",
+    "visit_friend:uty.rooms.rm_intro",
+    "visit_friend:ch1.kris_room.kris_s_room",
+    "wander:uty.rooms.rm_intro",
+    "wander:ch2.kris_room.kris_s_room",
+    "visit_friend:outertale.wastelands.w_start",
+    "visit_friend:ch5.ralsei_room.dw_ralsei_castle_basketball"
+   ]
+  },
+  "ralsei": {
+   "day": 0,
+   "intent": {
+    "what": "go_home",
+    "dest_scene": "ch2.ralsei_room.dw_ralsei_castle_front",
+    "who": null,
+    "why": "go_home",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "wander:ch5.kris_room.kris_s_room",
+    "wander:uty.rooms.rm_intro",
+    "explore_unknown:ch1.kris_room.kris_s_room",
+    "wander:ch5.kris_room.kris_s_room",
+    "visit_friend:ch1.hometown.town_krisyard",
+    "visit_friend:ch1.hometown.town_south",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "explore_unknown:ch2.kris_room.kris_s_room",
+    "wander:ut.rooms.room_start",
+    "visit_friend:oneshot.barrens.Blue",
+    "wander:ch4.kris_room.kris_s_room",
+    "go_home:ch2.ralsei_room.dw_ralsei_castle_front"
+   ]
+  },
+  "rouxls": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch3.my_castle_town.dw_castle_rooms_kris",
+    "who": "mike",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "stay:-",
+    "visit_friend:ch5.kris_room.kris_s_room",
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "visit_friend:ch1.hometown.school_unusedroom",
+    "visit_friend:ch1.field.field_great_board_2",
+    "wander:oneshot.barrens.Blue",
+    "wander:uty.rooms.rm_intro",
+    "wander:ch2.kris_room.kris_s_room",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "wander:outertale.wastelands.w_start",
+    "visit_friend:ch3.my_castle_town.dw_castle_rooms_kris"
+   ]
+  },
+  "rudy": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch2.light_world.lw_computer_lab",
+    "who": "puzzlemaster1",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "explore_unknown:oneshot.barrens.Blue",
+    "visit_friend:ch1.hometown.torielclass",
+    "visit_friend:ch1.hometown.town_south",
+    "wander:uty.rooms.rm_intro",
+    "visit_friend:ut.rooms.room_start",
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "wander:ch4.kris_room.kris_s_room",
+    "wander:outertale.wastelands.w_start",
+    "visit_friend:ch3.dark_world.dark_world",
+    "wander:uty.rooms.rm_intro",
+    "visit_friend:ch5.kris_room.kris_s_room",
+    "visit_friend:ch2.light_world.lw_computer_lab"
+   ]
+  },
+  "sign": {
+   "day": 0,
+   "intent": {
+    "what": "explore_unknown",
+    "dest_scene": "ch1.hometown.school_unusedroom",
+    "who": null,
+    "why": "unknown_place",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "wander:ut.rooms.room_start",
+    "wander:ut.rooms.room_start",
+    "wander:oneshot.barrens.Blue",
+    "visit_friend:ch1.field.field_great_board",
+    "go_home:ch1.hometown.town_krisyard",
+    "visit_friend:ch3.dark_world.dark_world",
+    "wander:ch4.kris_room.kris_s_room",
+    "wander:ch5.kris_room.kris_s_room",
+    "visit_friend:oneshot.barrens.Blue",
+    "explore_unknown:ch3.dark_world.dark_world",
+    "explore_unknown:ch1.hometown.school_unusedroom"
+   ]
+  },
+  "spamton": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch2.queens_mansion.dw_mansion_dining3",
+    "who": "berdly",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "visit_friend:ch1.kris_room.kris_s_room",
+    "wander:ch4.kris_room.kris_s_room",
+    "wander:ch2.kris_room.kris_s_room",
+    "visit_friend:ch1.hometown.beach",
+    "wander:ch2.kris_room.kris_s_room",
+    "wander:oneshot.barrens.Blue",
+    "wander:ch3.dark_world.dark_world",
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "wander:ch4.kris_room.kris_s_room",
+    "wander:ch1.kris_room.kris_s_room",
+    "visit_friend:oneshot.barrens.Blue",
+    "visit_friend:ch2.queens_mansion.dw_mansion_dining3"
+   ]
+  },
+  "susie": {
+   "day": 0,
+   "intent": {
+    "what": "explore_unknown",
+    "dest_scene": "ch2.my_castle_town.dw_castle_dungeon",
+    "who": null,
+    "why": "unknown_place",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "visit_friend:ch5.kris_room.kris_s_room",
+    "wander:ch1.kris_room.kris_s_room",
+    "wander:ut.rooms.room_start",
+    "visit_friend:ch1.hometown.town_shelter",
+    "wander:ch1.field.field_checkers5",
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "wander:ch5.kris_room.kris_s_room",
+    "visit_friend:ch1.kris_room.kris_s_room",
+    "stay:-",
+    "wander:oneshot.barrens.Blue",
+    "wander:ch5.kris_room.kris_s_room",
+    "explore_unknown:ch2.my_castle_town.dw_castle_dungeon"
+   ]
+  },
+  "susiedark": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch1.dark_world.dark1",
+    "who": "toriel",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "stay:-",
+    "visit_friend:ut.rooms.room_start",
+    "visit_friend:ch3.dark_world.dark_world",
+    "wander:ch5.kris_room.kris_s_room",
+    "visit_friend:ch1.hometown.school_unusedroom",
+    "wander:ch1.hometown.insidecloset",
+    "wander:uty.rooms.rm_intro",
+    "wander:ch1.kris_room.kris_s_room",
+    "visit_friend:ch1.kris_room.kris_s_room",
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "stay:-",
+    "visit_friend:ch1.dark_world.dark1"
+   ]
+  },
+  "tenna": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch4.my_castle_town.dw_castle_dungeon",
+    "who": "wrapper",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "wander:ch4.kris_room.kris_s_room",
+    "stay:-",
+    "explore_unknown:ch1.hometown.hospital_room2",
+    "visit_friend:ch1.castle_town.castle_front",
+    "explore_unknown:ut.rooms.room_start",
+    "wander:ch4.kris_room.kris_s_room",
+    "wander:ch4.kris_room.kris_s_room",
+    "visit_friend:ch5.kris_room.kris_s_room",
+    "wander:ch3.dark_world.dark_world",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "wander:ch5.kris_room.kris_s_room",
+    "visit_friend:ch4.my_castle_town.dw_castle_dungeon"
+   ]
+  },
+  "toriel": {
+   "day": 0,
+   "intent": {
+    "what": "visit_friend",
+    "dest_scene": "ch1.home.torbathroom",
+    "who": "asgore",
+    "why": "visit_friend_away",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "stay:-",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "wander:ch2.kris_room.kris_s_room",
+    "wander:oneshot.barrens.Blue",
+    "visit_friend:ch1.hometown.town_krisyard",
+    "go_home:ch1.hometown.torielclass",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "stay:-",
+    "wander:ch4.kris_room.kris_s_room",
+    "wander:uty.rooms.rm_intro",
+    "wander:ch2.kris_room.kris_s_room",
+    "visit_friend:ch1.home.torbathroom"
+   ]
+  },
+  "wrapper": {
+   "day": 0,
+   "intent": {
+    "what": "wander",
+    "dest_scene": "ch5.my_castle_town.dw_castle_tv_kikky",
+    "who": null,
+    "why": "no_favorite_reachable",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "wander:ch5.kris_room.kris_s_room",
+    "wander:ch3.dark_world.dark_world",
+    "wander:uty.rooms.rm_intro",
+    "wander:ch5.kris_room.kris_s_room",
+    "visit_friend:ch1.field.field_great_board_2",
+    "visit_friend:ch1.field.field_seams_shop",
+    "wander:ch4.kris_room.kris_s_room",
+    "stay:-",
+    "wander:ch3.dark_world.dark_world",
+    "visit_friend:ut.rooms.room_start",
+    "wander:ch3.dark_world.dark_world",
+    "wander:ch5.my_castle_town.dw_castle_tv_kikky"
+   ]
+  },
+  "zapper": {
+   "day": 0,
+   "intent": {
+    "what": "wander",
+    "dest_scene": "ch4.my_castle_town.dw_castle_tv_zone_minigame",
+    "who": null,
+    "why": "no_favorite_reachable",
+    "at": 1798304727.356434
+   },
+   "last_sleep_scene": null,
+   "wants": [],
+   "history": [
+    "visit_friend:ch3.dark_world.dark_world",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "wander:ch1.kris_room.kris_s_room",
+    "wander:ut.rooms.room_start",
+    "visit_friend:ch1.home.torhouse",
+    "visit_friend:ch1.field.field_checkers2",
+    "visit_friend:ch2.kris_room.kris_s_room",
+    "visit_friend:ch4.kris_room.kris_s_room",
+    "wander:ch3.dark_world.dark_world",
+    "visit_friend:uty.rooms.rm_intro",
+    "wander:ut.rooms.room_start",
+    "wander:ch4.my_castle_town.dw_castle_tv_zone_minigame"
+   ]
+  }
+ }
+}

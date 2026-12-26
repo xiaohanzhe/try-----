@@ -1,0 +1,73 @@
+== 1. 门图可达（34 站位者）==
+route graph: nodes=1496 edges=2825
+  addison_tea    home=ch2.my_castle_town.dw_castle_cafe             n= 9  home_in=True
+  asgore         home=ch5.hometown.town_north                       n=31  home_in=True
+  berdly         home=ch2.hometown.town_school                      n=32  home_in=True
+  castle_cafe    home=ch5.my_castle_town.dw_castle_cafe             n=20  home_in=True
+  catti          home=ch2.hometown.diner                            n=32  home_in=True
+  conbini        home=ch2.light_world.lw_conbini                    n=32  home_in=True
+  doubter        home=ch5.my_castle_town.my_castle_town             n=20  home_in=True
+  dumpster       home=ch2.hometown.town_apartments                  n= 1  home_in=True
+  flowery        home=ch5.flower_castle.flower_castle_cafe          n=60  home_in=True
+  gerson         home=ch4.my_castle_town.dw_castle_dojo             n=20  home_in=True
+  hammerguy      home=ch1.hometown.town_mid                         n=28  home_in=True
+  king           home=ch2.my_castle_town.dw_castle_dungeon          n= 8  home_in=True
+  kris           home=ch2.my_castle_town.dw_castle_rooms_kris       n= 8  home_in=True
+  lancer         home=ch4.card_castle.cc_lancer                     n=20  home_in=True
+  mansion_room   home=ch2.queens_mansion.dw_mansion_krisroom        n=58  home_in=True
+  mike           home=ch5.my_castle_town.dw_castle_tv_mike          n=20  home_in=True
+  noelle         home=ch2.hometown.town_school                      n=32  home_in=True
+  npc_room       home=ch1.unknown.unknown                           n=15  home_in=True
+  police         home=ch2.light_world.lw_police                     n=32  home_in=True
+  puzzlemaster1  home=ch1.field.field_puzzletutorial                n=42  home_in=True
+  puzzlemaster2  home=ch1.field.field_puzzle1                       n=10  home_in=True
+  queen          home=ch4.my_castle_town.dw_castle_rooms_queen      n=20  home_in=True
+  rabbits        home=ch5.my_castle_town.dw_castle_restaurant       n=20  home_in=True
+  ralsei         home=ch2.ralsei_room.dw_ralsei_castle_front        n= 8  home_in=True
+  rouxls         home=ch3.my_castle_town.dw_castle_cafe             n= 9  home_in=True
+  rudy           home=ch2.hometown.hospital_rudy                    n=32  home_in=True
+  sign           home=ch1.hometown.town_krisyard                    n=28  home_in=True
+  spamton        home=ch2.cyber_city.dw_city_spamton_shop_interior  n=60  home_in=True
+  susie          home=ch2.my_castle_town.dw_castle_rooms_susie      n= 8  home_in=True
+  susiedark      home=ch1.dark_world.dark1                          n=15  home_in=True
+  tenna          home=ch4.my_castle_town.dw_castle_rooms_tenna      n=20  home_in=True
+  toriel         home=ch1.hometown.torielclass                      n=28  home_in=True
+  wrapper        home=ch5.my_castle_town.my_castle_town             n=20  home_in=True
+  zapper         home=ch4.my_castle_town.dw_castle_tv_zone_minigame n=21  home_in=True
+
+== 2. 现盘 D:/RalseiMemory/npc_life.json 驻留 vs 门图可达 ==
+  susie          stay=ch5.kris_room.kris_s_room                     reachable=False reason=no_favorite_reachable
+  king           stay=oneshot.barrens.Blue                          reachable=False reason=visit_friend_away
+  tenna          stay=ch5.kris_room.kris_s_room                     reachable=False reason=no_favorite_reachable
+  mike           stay=ch2.kris_room.kris_s_room                     reachable=False reason=wander
+  flowery        stay=ch4.kris_room.kris_s_room                     reachable=False reason=home_unreachable
+  conbini        stay=ch3.dark_world.dark_world                     reachable=False reason=no_favorite_reachable
+  dumpster       stay=ch4.kris_room.kris_s_room                     reachable=False reason=visit_friend_away
+  addison_tea    stay=oneshot.barrens.Blue                          reachable=False reason=home_unreachable
+  zapper         stay=ut.rooms.room_start                           reachable=False reason=wander
+  asgore         stay=ch1.kris_room.kris_s_room                     reachable=False reason=visit_friend_away
+  noelle         stay=oneshot.barrens.Blue                          reachable=False reason=wander
+  puzzlemaster1  stay=ch1.kris_room.kris_s_room                     reachable=False reason=home_unreachable
+  sign           stay=ch3.dark_world.dark_world                     reachable=False reason=unknown_place
+  npc_room       stay=ch5.kris_room.kris_s_room                     reachable=False reason=wander
+  spamton        stay=oneshot.barrens.Blue                          reachable=False reason=visit_friend_away
+  castle_cafe    stay=oneshot.barrens.Blue                          reachable=False reason=no_favorite_reachable
+  rabbits        stay=outertale.wastelands.w_start                  reachable=False reason=visit_friend_away
+  susiedark      stay=ch4.kris_room.kris_s_room                     reachable=False reason=visit_friend_away
+  mansion_room   stay=ch2.kris_room.kris_s_room                     reachable=False reason=visit_friend_away
+  berdly         stay=ch2.kris_room.kris_s_room                     reachable=True reason=wander
+  rudy           stay=ch5.kris_room.kris_s_room                     reachable=False reason=visit_friend_away
+  rouxls         stay=outertale.wastelands.w_start                  reachable=False reason=no_favorite_reachable
+  toriel         stay=ch2.kris_room.kris_s_room                     reachable=False reason=home_unreachable
+  queen          stay=ch4.kris_room.kris_s_room                     reachable=False reason=home_unreachable
+  gerson         stay=outertale.wastelands.w_start                  reachable=False reason=wander
+  puzzlemaster2  stay=ch1.kris_room.kris_s_room                     reachable=False reason=no_favorite_reachable
+  doubter        stay=ch2.kris_room.kris_s_room                     reachable=False reason=no_favorite_reachable
+  ralsei         stay=ch4.kris_room.kris_s_room                     reachable=False reason=wander
+  kris           stay=ch1.kris_room.kris_s_room                     reachable=False reason=no_favorite_reachable
+  wrapper        stay=ch3.dark_world.dark_world                     reachable=False reason=no_favorite_reachable
+  catti          stay=ch3.dark_world.dark_world                     reachable=False reason=wander
+  lancer         stay=oneshot.barrens.Blue                          reachable=False reason=wander
+  hammerguy      stay=ut.rooms.room_start                           reachable=False reason=wander
+  police         stay=outertale.wastelands.w_start                  reachable=False reason=visit_friend_away
+stays total=34 out_of_reach=33

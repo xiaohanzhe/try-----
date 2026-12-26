@@ -4455,6 +4455,83 @@ class RalseiPet(QMainWindow):
                 mode=npc_placement_mod.MODE_STAND)
         return out
 
+    def _npc_scene_markers(self, scene_id, entry=None):
+        """目标场景的 `obj_marker*` 落点列表 `[(x, y), ...]`（按坐标排序；读不到 ⇒ `[]`）。
+
+        ★ 第216轮 V1：访客站在**目标场景**里 —— 原作里"人站在哪"由房间的
+          `obj_marker*` 物件给出（`_placement.json` 的站位也有 marker 证据）。
+          读场景走 `scene_system.load_scene`（带 `entry` 才能定位区域分片）；
+          失败 **不抛**、返回空表（调用方按几何中心兜底）。
+        """
+        try:
+            sc = scene_system_mod.load_scene(scene_id, entry=entry)
+        except Exception as e:
+            _log.debug('访客落点：读场景 %s 失败（%s）', scene_id, e)
+            return []
+        if sc is None:
+            return []
+        out = []
+        for obj in (getattr(sc, 'objects', None) or ()):
+            if not isinstance(obj, dict):
+                continue
+            src = obj.get('src') or ''
+            if not (isinstance(src, str) and src.startswith('obj_marker')):
+                continue
+            pos = obj.get('pos')
+            if not (isinstance(pos, (list, tuple)) and len(pos) >= 2):
+                continue
+            try:
+                out.append((float(pos[0]), float(pos[1])))
+            except (TypeError, ValueError):
+                continue
+        out.sort()
+        return out
+
+    def _npc_place_visitors(self, scene_id, ids):
+        """★ 第216轮 V1：把**访客**（驻留覆盖到这儿、不是这房间居民的人）按
+        **目标场景**的几何与 `obj_marker` 重新落位（就地改 `self.npc_bodies`）。
+
+        为什么必须重定位（第215轮量出的缺陷）：
+          `book.initial_bodies(ids)` 的盒与坐标都来自**该 NPC 自己的站位条目**
+          （= 他家的房间几何 / 家的坐标）。他出现在别人房间时，那个坐标是照
+          他家尺寸写的（例：ralsei `pos [500,620]` 放进 320×240 的
+          `ch2.kris_room.kris_s_room`）⇒ 站到房间外/被钳到角落。
+        落点规则（按原作）：目标场景的 `obj_marker*` 排序后按 npc_id 稳定取一个；
+          没有 marker ⇒ 房间几何中心；两样都没有 ⇒ 不重定位（保留原身体，不编坐标）。
+        身体模式固定 `stand`（访客是"来这儿站一会儿"，不复制原房间的巡逻/pace 参数）。
+        """
+        book = getattr(self, 'npc_placement', None)
+        bodies = getattr(self, 'npc_bodies', None)
+        if book is None or not isinstance(bodies, dict) or not bodies:
+            return 0
+        try:
+            visitors = [nid for nid in (ids or ())
+                        if nid in bodies and book.scene_of(nid) != scene_id]
+        except Exception:
+            return 0
+        if not visitors:
+            return 0
+        entry = ((self.__dict__.get('_scene_index') or {}).get('scenes') or {}).get(scene_id)
+        rid = entry.get('original_room_id') if isinstance(entry, dict) else None
+        box = book.box_in_scene(scene_id, rid) if rid is not None else None
+        markers = self._npc_scene_markers(scene_id, entry)
+        if not markers and box is None:
+            return 0
+        placed = 0
+        for nid in visitors:
+            if markers:
+                # 稳定分发（不用 hash()：它每个进程随机化 ⇒ 每次启动站位都变）
+                idx = sum((i + 1) * ord(ch) for i, ch in enumerate(nid)) % len(markers)
+                x, y = markers[idx]
+            else:
+                x, y = box.w / 2.0, box.h / 2.0
+            bodies[nid] = npc_placement_mod.Body(
+                nid, scene=scene_id, x=x, y=y,
+                facing=npc_placement_mod.FACE_DOWN,
+                mode=npc_placement_mod.MODE_STAND, box=box)
+            placed += 1
+        return placed
+
     def _npc_seed_bodies(self, scene_id=None):
         """按场景重建身体，返回建立了几个。
 
@@ -4476,8 +4553,17 @@ class RalseiPet(QMainWindow):
                 self.npc_bodies = self._npc_build_desktop_bodies(
                     self._npc_desktop_roster())
             else:
-                self.npc_bodies = book.initial_bodies(
-                    self._npc_scene_roster(scene_id))
+                _ids = self._npc_scene_roster(scene_id)
+                # ★ 空名册必须建**空**字典：`initial_bodies([])` 的旧语义是
+                #   "没给名单 ⇒ 全体"（`if ids else self.ids()`）⇒ 进到一间
+                #   没有居民的房（如 `kris_s_room`）会把全部 84 人摆进来。
+                self.npc_bodies = book.initial_bodies(_ids) if _ids else {}
+                # ★ 第216轮 V1：访客（驻留覆盖到这儿的人）按**目标场景**落点，
+                #   不能沿用他家的几何/坐标（那是另一个房间的尺寸）。
+                try:
+                    self._npc_place_visitors(scene_id, _ids)
+                except Exception as e:
+                    _log.debug('访客落点重定位异常（沿用站位表）: %s', e)
         except Exception as e:
             _log.warning('站位初始化失败（%s ⇒ 本场景无 NPC 身体）: %s', scene_id, e)
             self.npc_bodies = {}
@@ -5726,8 +5812,12 @@ class RalseiPet(QMainWindow):
         book = getattr(self, 'npc_placement', None)
         if book is None:
             return {'decided': [], 'expired': [], 'moved': []}
+        # ---- ★ 第216轮 P2：第一拍先清掉"越界驻留"（旧数据里 34 条全是错位场景）----
         try:
-            reach = self._npc_roam_reachable()
+            self._npc_roam_clean_stays()
+        except Exception as e:
+            _log.debug('NPC 越界驻留清洗异常（已忽略）: %s', e)
+        try:
             out = npc_roam_mod.step(
                 roam, now,
                 roster=self._npc_roam_roster(),
@@ -5738,7 +5828,9 @@ class RalseiPet(QMainWindow):
                 #    `npc_roam._call()` 的约定是 `fn(npc_id, 默认值)`；
                 #    单参 lambda 会 `TypeError` 被静默吞掉 ⇒ 取值恒为 `None`。
                 home_of=lambda nid, _d=None: book.home_of(nid),
-                reachable_of=lambda nid, _d=None: reach,
+                # ★ 第216轮 P1：按**该 NPC 自己的门图**逐人算可达（不再共用一个
+                #   玩家菜单视角的 reach —— 那会让 34 人全被派去错章）
+                reachable_of=self._npc_roam_reachable_for,
                 friends_of=self._npc_roam_friends,
                 sleep_fn=self._npc_roam_sleep,
             )
@@ -7006,6 +7098,169 @@ class RalseiPet(QMainWindow):
                     if isinstance(d, dict) and d.get('scene_id')]
         except Exception:
             return []
+
+    def _npc_roam_route_graph(self):
+        """NPC **门图**邻接表 `{when_scene: set(to)}`（同章有向边；桌面/跨章边剔除）。
+
+        ★ 第216轮：用户口径（记忆 §109.2 逐字）「当作原作门一样**逐门寻路**」
+          + §117「**无门 = 不可达**」⇒ 可达性只能走 `_routes.json` 里真实登记的
+          门边（`when_scene → to`），不是"同一章里的都算到得了"。
+        ★ 数据只读一次并缓存在宿主（路由表是静态资源）；`ok=False` ⇒ 空图（不猜）。
+        ★ 同章判据 = 场景 id 的章前缀相等（`ch2.xxx` → `ch2`）；跨章边只有
+          desktop 的 4 条，已在下面剔除 ⇒ 其余 `src/dst` 必为同章。
+        """
+        cache = self.__dict__.get('_npc_roam_adj_cache')
+        if cache is not None:
+            return cache
+        adj = {}
+        try:
+            routes = None
+            sc = getattr(self, 'scene', None)
+            if sc is not None and hasattr(sc, 'load_routes'):
+                try:
+                    sc.load_routes()
+                except Exception:
+                    pass
+                routes = self.__dict__.get('_scene_routes')
+            if not (isinstance(routes, dict) and routes.get('ok')):
+                import scene_routing
+                routes = scene_routing.load_routes()
+            for r in (routes or {}).get('routes') or ():
+                if not isinstance(r, dict):
+                    continue
+                src = r.get('when_scene')
+                dst = r.get('to')
+                if not (isinstance(src, str) and src and isinstance(dst, str) and dst):
+                    continue
+                if src == npc_system_mod.DESKTOP_SCENE or dst == npc_system_mod.DESKTOP_SCENE:
+                    continue
+                if src.split('.')[0] != dst.split('.')[0]:
+                    continue
+                adj.setdefault(src, set()).add(dst)
+        except Exception as e:
+            _log.debug('NPC 门图构建异常（按不可达处理）: %s', e)
+            adj = {}
+        self._npc_roam_adj_cache = adj
+        return adj
+
+    def _npc_roam_reachable_for(self, npc_id, _default=None):
+        """某个 NPC 沿**门图**从自己家逐门可达的场景列表（排序稳定；判不出 ⇒ `[]`）。
+
+        ★★ 第216轮 P1：替换 `_npc_roam_tick` 原来共用的 `_npc_roam_reachable()`
+          （那是 `scene_controller.reachable_destinations()` = **玩家菜单**视角：
+            同章最多 64 条 + 每章 1 个入口，且与"这个人住哪、能进哪个世界"无关
+            ⇒ 34 人被派去 `ut.*` / `oneshot.*` / 别的章，家反而不在列表里）。
+        ★ 规则来源（记忆）：§109.2「逐门寻路」、§117「无门 = 不可达」、
+          §52「只有主角团（最多加 Lancer）能来电脑桌面」、§109.5 跨作品归属。
+        ★ 过滤：每个可达场景再过 `world_gate(npc, 该场景的世界)`（与
+          `_npc_scene_roster` 同一条门控，不另写规则）；桌面场景恒排除
+          （`npc_roam.step` 也有一道桌面闸，这里先不放进候选）。
+        ★ 缓存：路由表 / 站位表 / 注册表在进程内静态 ⇒ 每人只算一次。
+        ★★ 第二参 `_default` 必须留：`npc_roam._call()` 按 `fn(npc_id, 默认值)`
+          **两参**调（第87轮教训：单参会被 `TypeError` 静默吞成默认值）。
+        """
+        cache = self.__dict__.get('_npc_roam_reach_cache')
+        if cache is None:
+            cache = {}
+            self._npc_roam_reach_cache = cache
+        if npc_id in cache:
+            return cache[npc_id]
+        out = []
+        try:
+            book = getattr(self, 'npc_placement', None)
+            reg = getattr(self, 'npc_registry', None)
+            if book is None or reg is None:
+                cache[npc_id] = out
+                return out
+            npc = reg.get(npc_id)
+            start = book.home_of(npc_id) or book.scene_of(npc_id)
+            if npc is None or not start:
+                cache[npc_id] = out
+                return out
+            idx = self.__dict__.get('_scene_index')
+            if not isinstance(idx, dict) or not idx.get('scenes'):
+                idx = scene_system_mod.load_index()
+            scenes = (idx or {}).get('scenes') or {}
+            adj = self._npc_roam_route_graph()
+            seen = set([start])
+            queue = [start]
+            qi = 0
+            while qi < len(queue):
+                cur = queue[qi]
+                qi += 1
+                for nxt in adj.get(cur) or ():
+                    if nxt in seen:
+                        continue
+                    seen.add(nxt)
+                    queue.append(nxt)
+            for sid in sorted(seen):
+                if sid == npc_system_mod.DESKTOP_SCENE:
+                    continue
+                rec = scenes.get(sid)
+                world = 'dark'
+                if isinstance(rec, dict):
+                    try:
+                        world = scene_system_mod.world_of_scene(rec) or 'dark'
+                    except Exception:
+                        world = 'dark'
+                try:
+                    g = npc_system_mod.world_gate(npc, world, scene_id=sid)
+                except Exception:
+                    continue
+                if getattr(g, 'ok', False):
+                    out.append(sid)
+        except Exception as e:
+            _log.debug('NPC %s 门图可达集计算异常（按不可达处理）: %s', npc_id, e)
+            out = []
+        cache[npc_id] = out
+        return out
+
+    def _npc_roam_clean_stays(self):
+        """★ 第216轮 P2：启动后第一拍把**越界驻留**清掉。→ `[(npc_id, scene), ...]`。
+
+        背景（第215轮实测）：`npc_life.json` 里 34 条 stay 全是旧 `reachable`
+        误算的产物（`ut.*` / `oneshot.*` / 别的章）⇒ 重启后 `_npc_scene_roster`
+        仍按覆盖表把他们放到错场景（家反而没人）。
+        判据：`stay.scene` ∉ 该 NPC 的门图可达集 ⇒ `roam.drop(nid)`（回落静态归属），
+        不动 `plans`（规划是"上次想了什么"，是历史不是位置）。只做一次。
+        """
+        if self.__dict__.get('_npc_roam_cleaned'):
+            return []
+        roam = getattr(self, 'npc_roam', None)
+        if roam is None or not getattr(roam, 'enabled', False):
+            return []
+        self._npc_roam_cleaned = True
+        dropped = []
+        try:
+            for nid in list(roam.ids()):
+                stay = roam.get(nid)
+                scene = getattr(stay, 'scene', None)
+                if not scene:
+                    continue
+                if scene in self._npc_roam_reachable_for(nid):
+                    continue
+                reason = getattr(stay, 'reason', '') or '-'
+                if roam.drop(nid) is not None:
+                    dropped.append((nid, scene))
+                    _log.info('NPC %s 的驻留 %s 不在其门图可达集（原原因 %s）⇒ 清除，回落静态归属',
+                              nid, scene, reason)
+        except Exception as e:
+            _log.debug('NPC 越界驻留清洗异常（已忽略）: %s', e)
+        if dropped:
+            try:
+                sid = self._npc_scene_id()
+                if sid:
+                    self._npc_seed_bodies(sid)
+            except Exception as e:
+                _log.debug('清洗驻留后重建身体异常（已忽略）: %s', e)
+            try:
+                # ★ 不写 `force=True`：首拍 `_npc_plan_last_save == 0.0` ⇒ 节流式保存
+                #   照样立刻写盘；而 `force=True` 的强写点全程只留**退出兜底**一处
+                #   （`check158 B7` 钉"强写之后紧跟差事档强写"，不许再多一个强写点）。
+                self._npc_plan_save()
+            except Exception as e:
+                _log.debug('清洗驻留后落盘异常（已忽略）: %s', e)
+        return dropped
 
     def _npc_roam_traits(self, npc_id, _default=None):
         """该 NPC 所在场景的**特质**（喂 `npc_intent.decide` 的 `traits`）。
