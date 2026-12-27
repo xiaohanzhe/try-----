@@ -1219,6 +1219,9 @@ class RalseiPet(QMainWindow):
     # chunk 为 None 表示"作废已显示的内容"（护栏判退 → 要重采样了）。
     _api_delta = pyqtSignal(object, object)
 
+    # 跨线程 AI 降级提示信号（第208轮）：本地 AI 探活失败时在主线程弹一次气泡提示
+    _ai_notice = pyqtSignal(str)
+
     def __init__(self):
         super().__init__()
         
@@ -1247,6 +1250,9 @@ class RalseiPet(QMainWindow):
         self._api_result.connect(self._on_api_result)
         # 流式分片信号（S8）：工作线程 → 主线程 → 对话框打字机
         self._api_delta.connect(self._on_api_delta)
+        # AI 降级提示信号（第208轮）：本地 AI 探活失败 → 主线程气泡提示一次
+        self._ai_notice.connect(self._on_ai_notice)
+        self._ai_notice_last = 0.0
         self._ai_delta_sink = None    # 当前请求的流式接收方（只在主线程读写）
         self._ai_delta_gen = 0        # 请求世代号：每次发起新请求 +1（分片身份）
         # ★ 第74轮（B9）：**槽世代** —— 只有"带流式接收方"的请求才会推进它。
@@ -18601,6 +18607,16 @@ class RalseiPet(QMainWindow):
                 _hes_allow = set_head_hesitation_allowance(
                     getattr(self, '_hes_gap', 0) >= getattr(self, 'HES_ALLOW_GAP', 50))
                 reply = _ask(system, opts)
+                # ★ 第208轮：AI 探活失败（没启动/连不上）⇒ 主线程弹一次降级提示，
+                #   不再让用户对着"20 秒静默重试后沉默"猜原因。
+                if reply is None and callable(getattr(cli, 'probe', None)):
+                    try:
+                        if not cli.probe():
+                            self._ai_notice.emit(
+                                '（本地 AI 没连上：%s 未启动，暂时说不了话）'
+                                % getattr(cli, 'base_url', ''))
+                    except Exception:
+                        pass
                 # 输出护栏：小模型（3B）会自问自答续写、把同一句话反复念，
                 # 清洗后才交给 UI（见 _clean_ai_reply）
                 # ★ 第140轮：把说话人一起传下去 —— 长度规格是**按角色卡**取的
@@ -19605,6 +19621,21 @@ class RalseiPet(QMainWindow):
             _log.warning(f"[API结果] 处理异常: {e}")
             import traceback
             traceback.print_exc()
+
+    def _on_ai_notice(self, text):
+        """主线程槽（第208轮）：本地 AI 探活失败 ⇒ 气泡提示一次（60 秒内不重复）。
+
+        替代原来的"20 秒静默重试"：AI 没启动时用户能立刻看到原因，而不是只看到
+        桌宠不说话。提示走 `_item_menu_message`（全项目"说话"同一出口）。
+        """
+        try:
+            now = time.time()
+            if now - getattr(self, '_ai_notice_last', 0.0) < 60.0:
+                return
+            self._ai_notice_last = now
+            self._item_menu_message(text)
+        except Exception as e:
+            _log.debug("AI 降级提示异常（已忽略）: %s", e)
 
     def _on_api_delta(self, generation, piece):
         """主线程槽：把工作线程发来的流式分片转发给当前请求的接收方（S8）。

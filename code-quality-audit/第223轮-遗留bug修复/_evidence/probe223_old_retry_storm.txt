@@ -1,0 +1,13 @@
+3318:2026-12-27 15:53:06 [INFO] ralsei_pet.LocalAI — 本地 AI http://localhost:11434/v1/chat/completions 请求失败（重试 1/4）: HTTPConnectionPool(host='localhost', port=11434): Max retries exceeded with url: /v1/chat/co
+3319:2026-12-27 15:53:11 [INFO] ralsei_pet.LocalAI — 本地 AI http://localhost:11434/v1/chat/completions 请求失败（重试 2/4）: HTTPConnectionPool(host='localhost', port=11434): Max retries exceeded with url: /v1/chat/co
+3320:2026-12-27 15:53:16 [INFO] ralsei_pet.LocalAI — 本地 AI http://localhost:11434/v1/chat/completions 请求失败（重试 3/4）: HTTPConnectionPool(host='localhost', port=11434): Max retries exceeded with url: /v1/chat/co
+3321:2026-12-27 15:53:21 [INFO] ralsei_pet.LocalAI — 本地 AI http://localhost:11434/v1/chat/completions 请求失败（重试 4/4）: HTTPConnectionPool(host='localhost', port=11434): Max retries exceeded with url: /v1/chat/co
+3322:2026-12-27 15:53:27 [INFO] ralsei_pet.__main__ — NPC tenna 自己挪到了 ch4.my_castle_town.dw_castle_rooms_kris_susie
+3323:2026-12-27 15:53:27 [INFO] ralsei_pet.__main__ — NPC rouxls 自己挪到了 ch3.my_castle_town.dw_castle_cafe
+3324:2026-12-27 15:53:27 [INFO] ralsei_pet.__main__ — NPC hammerguy 自己挪到了 ch1.hometown.school_unusedroom
+3325:2026-12-27 15:53:27 [INFO] ralsei_pet.__main__ — NPC puzzlemaster2 自己挪到了 ch1.field.field_puzzle1
+3326:2026-12-27 15:53:27 [INFO] ralsei_pet.__main__ — NPC mansion_room 自己挪到了 ch2.queens_mansion.dw_mansion_krisroom
+3327:2026-12-27 15:53:27 [INFO] ralsei_pet.__main__ — NPC rudy 自己挪到了 ch2.hometown.torielclass
+3328:2026-12-27 15:53:27 [INFO] ralsei_pet.__main__ — NPC dumpster 自己挪到了 ch2.hometown.town_apartments
+3329:2026-12-27 15:53:27 [INFO] ralsei_pet.__main__ — NPC doubter 自己挪到了 ch5.my_castle_town.my_castle_town
+3330:2026-12-27 15:53:27 [INFO] ralsei_pet.__main__ — NPC zapper 自己挪到了 ch4.ralsei_room.dw_ralsei_castle_front

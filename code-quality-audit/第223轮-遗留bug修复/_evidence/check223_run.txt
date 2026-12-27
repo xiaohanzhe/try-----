@@ -1,0 +1,24 @@
+[PASS] A1 `_aliases.json` 有「电脑桌面」与「桌面」两条别名，均指向 desktop
+[PASS] A2 ★ 行为：resolve_target('电脑桌面') ⇒ desktop（唯一、不歧义）
+[PASS] A3 ★ 行为：resolve_target('桌面') ⇒ desktop（唯一、不歧义）
+[PASS] A4 别名表零命中词条 = 0（新增两条也必须真命中，不是凑数）
+[PASS] A5 负控制：不存在的词仍 ok=False（别名表没被改成万能匹配）
+[PASS] B1 `_tcp_probe` 对关闭端口返回 False
+[PASS] B2 `_tcp_probe` 对监听端口返回 True
+[PASS] B3 `probe()` 结果缓存（5 秒内不重复探；cache_seconds=0 会重探）
+2026-12-27 17:05:18 [WARNING] ralsei_pet.LocalAI — 本地 AI 探活失败（http://127.0.0.1:59878 连不上）⇒ 跳过请求（不重试）
+[PASS] B4 ★★ 行为：探活失败时 `chat()` 快速失败（不睡 3×5 秒重试；< 3 秒返回 None）
+2026-12-27 17:05:19 [WARNING] ralsei_pet.LocalAI — 本地 AI 探活失败（http://127.0.0.1:59878 连不上）⇒ 跳过请求（不重试）
+[PASS] B5 ★★ 行为：探活失败时 `chat_stream()` 快速失败（< 3 秒返回 None，不睡 20 秒）
+[PASS] B6 `_log_unreachable` 30 秒内只记一条（不刷屏）
+[PASS] B7 负控制：监听端口探活为 True（请求不会被误跳过）
+[PASS] C1 `RalseiPet` 有 `_ai_notice = pyqtSignal(str)` 信号
+[PASS] C2 `__init__` 里连接 `_ai_notice` → `_on_ai_notice` 并初始化 `_ai_notice_last`
+[PASS] C3 `_on_ai_notice` 存在：60 秒节流 + 走 `_item_menu_message`
+[PASS] C4 `chat_with_ai` 的 worker 在 reply is None 且探活失败时 emit `_ai_notice`
+[PASS] C5 被测产品模块 main 可导入
+[PASS] C6 ★ 行为：`_on_ai_notice` 60 秒内只弹一次，过期后可再弹
+[PASS] D1 ★★★ 本文件无恒真判据（AST 查 `check(..., True)`）
+[PASS] D2 断言条数记账一致
+
+结论：20 PASS / 0 FAIL

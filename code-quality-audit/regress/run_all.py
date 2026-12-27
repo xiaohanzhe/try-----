@@ -6285,6 +6285,26 @@ SUITES = [
                 '互指环 a↔b 只跳一次 · 多候选取 priority 最小且下间有 trigger=1 不续走 · 混合房不跳 · '
                 '无路由原样返回 · E 自检（无恒真判据 / 条数记账）。',
     },
+    # ---------------------------------------------------------------- check223
+    # 第223轮：遗留 bug 修复（X4 桌面别名 + 208 AI 探活降级）。
+    # 用户口径：「修一下bug，不符合常理的地方（最后列举出来）」。
+    # ★ 零网络（只连本机回环端口）/ 零 UI / 不构造 RalseiPet。
+    {
+        'id': 'check223',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第223轮-遗留bug修复', '_tools', 'check223.py'),
+        'offscreen': True,
+        'desc': '第223轮：**遗留 bug 修复（X4 桌面别名 + 208 AI 探活降级）**—— '
+                'A `_aliases.json` 补「电脑桌面」「桌面」→ desktop；resolve_target 两条都唯一命中 desktop；'
+                '零命中词条 = 0；负控制不存在词仍 ok=False · '
+                'B `_tcp_probe` 关闭端口 False / 监听端口 True；`probe()` 5 秒缓存；'
+                '探活失败时 `chat()` / `chat_stream()` 快速失败（不睡 3×5 秒重试）；'
+                '`_log_unreachable` 30 秒只记一条；负控制监听端口探活 True · '
+                'C `RalseiPet._ai_notice` 信号 + `__init__` 连接 + `_on_ai_notice` 60 秒节流走 `_item_menu_message`；'
+                '`chat_with_ai` worker 在 reply is None 且探活失败时 emit `_ai_notice`；'
+                '行为：`_on_ai_notice` 60 秒内只弹一次、过期可再弹 · '
+                'D 自检（无恒真判据 / 条数记账）。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')
@@ -6452,7 +6472,7 @@ _NPC_ROAM_NOISE = re.compile(
 # ---------------------------------------------------------------------------
 _LOCAL_AI_NOISE = re.compile(
     r'^(?:<TS>\s*)?(?:\[(?:INFO|WARNING|ERROR)\]\s*)?ralsei_pet\.LocalAI\s+—\s+本地 AI '
-    r'流式(?:请求)?\s*(?:失败|HTTP \d+|超时)'
+    r'(?:流式(?:请求)?\s*(?:失败|HTTP \d+|超时)|探活失败)'
 )
 
 

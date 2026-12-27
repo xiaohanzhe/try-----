@@ -71,6 +71,8 @@
     "花田": ["garden"],
     "花园": ["garden"],
     "喷泉": ["fountain"],
-    "暗之泉": ["fountain"]
+    "暗之泉": ["fountain"],
+    "电脑桌面": ["desktop"],
+    "桌面": ["desktop"]
   }
 }

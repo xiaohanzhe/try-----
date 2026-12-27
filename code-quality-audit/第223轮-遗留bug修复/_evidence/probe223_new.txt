@@ -1,0 +1,5 @@
+2026-12-27 17:05:29,992 [LocalAI] WARNING: 本地 AI 探活失败（http://127.0.0.1:59911 连不上）⇒ 跳过请求（不重试）
+2026-12-27 17:05:31,007 [LocalAI] WARNING: 本地 AI 探活失败（http://127.0.0.1:59911 连不上）⇒ 跳过请求（不重试）
+chat()  closed port -> None  elapsed=1.36s
+chat_stream() closed port -> None  elapsed=1.01s
+probe() open port -> True

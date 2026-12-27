@@ -34,6 +34,7 @@
 
 import json
 import time
+import socket
 import logging
 import threading
 from abc import ABC, abstractmethod
@@ -53,6 +54,25 @@ if not _logger.handlers:
         _h.setFormatter(logging.Formatter('%(asctime)s [%(name)s] %(levelname)s: %(message)s'))
         _logger.addHandler(_h)
         _logger.setLevel(logging.INFO)
+
+
+def _tcp_probe(base_url, timeout=1.0):
+    """第208轮：TCP 探活 —— base_url 的 host:port 能不能连上。
+
+    只做一次 TCP 连接（不发 HTTP 请求、不触发推理），用来在发对话请求**之前**
+    判断本地 AI 是否在跑：连不上就快速失败，不再走 4 次重试的 20 秒静默等待。
+    """
+    try:
+        from urllib.parse import urlparse
+        u = urlparse(str(base_url or ''))
+        host = u.hostname
+        if not host:
+            return False
+        port = u.port or (443 if u.scheme == 'https' else 80)
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except Exception:
+        return False
 
 
 class LocalAIBase(ABC):
@@ -88,6 +108,10 @@ class LocalAIBase(ABC):
         self.timeout = _num(config.get('timeout', 30), 30.0)
         self.max_retries = int(_num(config.get('max_retries', 3), 3.0))
         self.retry_delay = _num(config.get('retry_delay', 1.0), 1.0)
+        # 第208轮：探活缓存（None=还没探过；_probe_at=上次探测时刻）
+        self._probe_ok = None
+        self._probe_at = 0.0
+        self._probe_log_at = 0.0
 
     @abstractmethod
     def chat(self, prompt: str, system_prompt: Optional[str] = None, **kwargs) -> Optional[str]:
@@ -192,6 +216,30 @@ class HTTPLocalAI(LocalAIBase):
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
         return headers
+
+    # ---------------- 探活（第208轮） ----------------
+    def probe(self, timeout=1.0, cache_seconds=5.0) -> bool:
+        """本地 AI 在不在跑？TCP 连一下 base_url 的 host:port（结果缓存 5 秒）。
+
+        为什么要有它：Ollama 没启动时，`_post_json` 会按 max_retries 重试 4 次
+        （实测每次间隔约 5 秒，合计约 20 秒）才放弃，用户只看到桌宠沉默。
+        探活失败 ⇒ 调用方直接跳过请求（快速失败），由上层弹一次降级提示。
+        """
+        now = time.monotonic()
+        if self._probe_ok is not None and (now - self._probe_at) < cache_seconds:
+            return self._probe_ok
+        ok = _tcp_probe(self.base_url, timeout=timeout)
+        self._probe_ok = ok
+        self._probe_at = now
+        return ok
+
+    def _log_unreachable(self):
+        """探活失败只记一条（30 秒内不重复刷屏），替代每请求 4 次重试的日志洪水。"""
+        now = time.monotonic()
+        if now - self._probe_log_at >= 30.0:
+            self._probe_log_at = now
+            _logger.warning("本地 AI 探活失败（%s 连不上）⇒ 跳过请求（不重试）",
+                            self.base_url)
 
     def _chat_messages(self, prompt, system_prompt, kwargs):
         """把 (prompt, system, kwargs) 归一成 (messages, temperature, max_tokens)。
@@ -313,6 +361,9 @@ class HTTPLocalAI(LocalAIBase):
             return None
         if on_delta is None:
             return self.chat(prompt, system_prompt=system_prompt, **kwargs)
+        if not self.probe():
+            self._log_unreachable()
+            return None
         try:
             import requests
             payload = self._chat_payload(prompt, system_prompt, kwargs, True)
@@ -427,6 +478,9 @@ class HTTPLocalAI(LocalAIBase):
         try:
             import requests
         except Exception:
+            return None
+        if not self.probe():
+            self._log_unreachable()
             return None
         try:
             _to = self.timeout if timeout is None else max(1.0, float(timeout))
