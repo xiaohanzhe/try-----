@@ -632,7 +632,10 @@ check(u'D7 每个未接线门型都能归因：无 `room_goto` 的占多数，�
 #     下面 D9 会把每条理由**再拿证据核一遍**，避免这张表退化成"随手抄输出"。
 _HASGOTO_UNWIRED = {
     'obj_shortcut_door': 'dynamic_target',   # Create_0 里 door_destination = room（自己），真目标运行期才定
-    'obj_darkdoor': 'story_state',           # Step_0 上千条指令，靠 global.con / plot 推进
+    # ★★★ 第225轮：`obj_darkdoor` **接上了** —— ch1 校门那扇（`con == 25` 分支 →
+    #   `room_insidecloset`）进了 `_routes.json` 的 `light_entry` 段（priority 9111），
+    #   所以它不再是"未接线门型"。★ 只接了 `con == 25` 这一支（其余剧情分支仍未接，
+    #   见 report225「已知边界」）；D8 判的是"整个门型一条边都没有"，故从此表移除。
     'obj_darkdoorevent': 'story_state',
     'obj_board_b2s_icedoor': 'story_state',  # ch3：con 12 段演出 + global.flag[1055] 冰钥匙，目标是常量
     'obj_doorC_musfade': 'dup_legacy',       # 位移门，但 7 个实例落点全被老账走过 ⇒ 净增 0

@@ -26,6 +26,12 @@
     {
       "pos": [126, 230],
       "src": "obj_doorAny"
+    },
+    {
+      "pos": [232, 144],
+      "sprite": "objs/spr_darkdoor_0.png",
+      "src": "obj_dark_door",
+      "depth": 0
     }
   ],
   "anchors": {},

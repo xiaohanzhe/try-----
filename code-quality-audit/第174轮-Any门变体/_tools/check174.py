@@ -105,6 +105,8 @@ EXPECT_ORIG_OBJS = 3197      # 第68轮普查口径（五章 · 非 doorany 家�
 MAN_185 = 4
 #: ★ 第186轮：`ch1.hometown.school_unusedroom` 9 个物件 + 两间既有场景各补 1 个出口物件 ⇒ +11。
 MAN_186 = 9 + 2
+#: ★★★ 第225轮：五章光世界各补 1 扇 `obj_dark_door`（光世界入口暗门）⇒ **+5**。
+MAN_225 = 5
 
 EXPECT_DESKTOP_DOORS = 4
 CHECK_FLOOR = 35
@@ -540,7 +542,7 @@ _desktop_p = os.path.join(SCENES, 'desktop.json')
 _desktop = len((jl(_desktop_p).get('objects') or [])) if os.path.isfile(_desktop_p) else -1
 check(u'D1 既有 objects **一个都没被改**：五章非 doorany 家族 %d == %d+%d+%d、桌面世界门 %d == %d'
       % (_non_fam, EXPECT_ORIG_OBJS, MAN_185, MAN_186, _desktop, EXPECT_DESKTOP_DOORS),
-      _non_fam == EXPECT_ORIG_OBJS + MAN_185 + MAN_186
+      _non_fam == EXPECT_ORIG_OBJS + MAN_185 + MAN_186 + MAN_225
       and _desktop == EXPECT_DESKTOP_DOORS,
       u'（把整个 doorany 家族排除在外，这样第173/174轮各自的增量都撞不到这条）')
 

@@ -619,8 +619,13 @@ if have_rooms:
     #     （`obj_doorDmusicfade` 的 D−2 位移 + 第122轮那条 `obj_door_ruins13`
     #     对象级规则）⇒ 旧键会把 525 判成 524 而报红，但那是**合法并存**，不是重复条目。
     #     真正要防的"两条一模一样的规则"由三元键守（它必须等于条数）。
+    # ★★★ 第225轮：选择器**收窄**为「ut 内部边」（两端都在 ut）——
+    #   第225轮新增了 ut→uty 对接（`uty_link`，10 条）与 ut→outertale 电梯
+    #   （`elevator_link`，2 条）：`when_scene` 也以 `ut.` 开头，但 `to` 不在 ut
+    #   场景表里（C1b 的"两端都在 ut"会当场报红）。收窄后仍是原来那 525 条。
     _ut_routes = [r for r in RL
-                  if str(r.get('when_scene') or '').startswith('ut.')]
+                  if str(r.get('when_scene') or '').startswith('ut.')
+                  and str(r.get('to') or '').startswith('ut.')]
     _utz = jload(os.path.join(SC, '_zone.ut.rooms.json')).get('scenes') or {}
     _ut_bad_end = [r for r in _ut_routes
                    if r.get('when_scene') not in _utz or r.get('to') not in _utz]

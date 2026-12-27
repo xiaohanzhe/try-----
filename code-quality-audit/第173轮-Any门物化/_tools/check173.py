@@ -119,6 +119,10 @@ MAN_185 = 4
 #: ⇒ 合计 **+11**。★ 同样是"只加账"：`EXPECT_ORIG_OBJS` 一个字不动，
 #:   判据改写成 `== 3197 + MAN_185 + MAN_186`，多一个少一个都报红。
 MAN_186 = 9 + 2
+#: ★★★ 第225轮：五章光世界各补 1 扇 `obj_dark_door`（光世界 → 暗世界的入口暗门，
+#:   用户口径「光世界的相对应入口可以独立做出来一个暗门放在那」）⇒ **+5**。
+#:   ★ 同 185/186：`EXPECT_ORIG_OBJS` 一个字不动，只加账。
+MAN_225 = 5
 EXPECT_DESKTOP_DOORS = 4          # `desktop.json` 的世界门（现读校验）
 #: C 段：解析不出目标的那几条（所在场景在原作里就没有 Any 门边）
 EXPECT_UNRESOLVED = 19
@@ -577,11 +581,11 @@ for _u in UNITS:
 _desktop_p = os.path.join(SCENES, 'desktop.json')
 _desktop = len((jl(_desktop_p).get('objects') or [])) if os.path.isfile(_desktop_p) else -1
 check(u'D1 既有 objects **一个都没被改**：五章 %d == %d（原作普查+逐轮新增账）、桌面世界门 %d == %d'
-      % (_non_any_ch, EXPECT_ORIG_OBJS + MAN_185 + MAN_186, _desktop, EXPECT_DESKTOP_DOORS),
-      _non_any_ch == EXPECT_ORIG_OBJS + MAN_185 + MAN_186
+      % (_non_any_ch, EXPECT_ORIG_OBJS + MAN_185 + MAN_186 + MAN_225, _desktop, EXPECT_DESKTOP_DOORS),
+      _non_any_ch == EXPECT_ORIG_OBJS + MAN_185 + MAN_186 + MAN_225
       and _desktop == EXPECT_DESKTOP_DOORS,
       u'合计 %d == %d' % (_non_any_ch + _desktop,
-                         EXPECT_ORIG_OBJS + MAN_185 + MAN_186 + EXPECT_DESKTOP_DOORS))
+                         EXPECT_ORIG_OBJS + MAN_185 + MAN_186 + MAN_225 + EXPECT_DESKTOP_DOORS))
 
 check(u'D2 场景载体未缩水：分片 %d 个、摊平后单元 %d 个'
       % (len([f for f in os.listdir(SCENES)

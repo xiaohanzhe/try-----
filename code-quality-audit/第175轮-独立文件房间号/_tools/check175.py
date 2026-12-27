@@ -230,16 +230,47 @@ check(u'C1 快照里"改前已有字段"的恰好是 desktop 一个（实测 %r�
       _had == ['desktop.json'])
 
 _hd, _ln, _by = [], [], []
+#: ★★★ 第225轮：光世界入口那 5 扇 `obj_dark_door` 里有 2 扇落在**独立场景文件**
+#:   （ch2 / ch5 的 kris_s_room）⇒ 这 2 个文件在"只加 original_room_id 一行"之外
+#:   又多了一个 objects 条目。**显式记账**（不是放宽）：
+#:     · 去掉 `obj_dark_door` 之后，`h_rest` 必须逐字等于第175轮快照；
+#:     · 行数/字节增量 = 快照 + rid 那一行 + **这一个物件块**（块文本按 `indent=2`
+#:       的排版从盘上现算，再核它真的在文件里）。
+_R225_DOOR_FILES = ('ch2.kris_room.kris_s_room.json', 'ch5.kris_room.kris_s_room.json')
+_R225_DOOR_SRC = 'obj_dark_door'
+_R225_DOOR_SPR = 'objs/spr_darkdoor_0.png'
 for f in SOLO:
     s = SNAP_D.get(f)
     if not s:
         _hd.append(f)
         continue
     d = SOLO_RAW[f]
+    _extra_txt = u''
+    if f in _R225_DOOR_FILES:
+        _doors = [o for o in (d.get('objects') or [])
+                  if isinstance(o, dict) and o.get('src') == _R225_DOOR_SRC]
+        if len(_doors) != 1 or _doors[0].get('sprite') != _R225_DOOR_SPR:
+            _hd.append(f)
+            continue
+        _raw = rd(os.path.join(SCENES, f))
+        _i = _raw.find(u'"src": "%s"' % _R225_DOOR_SRC)
+        _a = _raw.rfind(u'\r\n    {', 0, _i) if _i >= 0 else -1
+        _b = _raw.find(u'\r\n    }', _i) if _i >= 0 else -1
+        if _i < 0 or _a < 0 or _b < 0:
+            _hd.append(f)
+            continue
+        _blk = _raw[_a:_b + len(u'\r\n    }')]
+        if json.loads(_blk.strip()) != _doors[0]:
+            _hd.append(f)
+            continue
+        _extra_txt = _blk
+        d = dict(d)
+        d['objects'] = [o for o in (d.get('objects') or [])
+                        if not (isinstance(o, dict) and o.get('src') == _R225_DOOR_SRC)]
     if h_rest(d) != s.get('h_rest'):
         _hd.append(f)
-    # desktop 本轮没被改 ⇒ 行数不变；其余 87 个各加 1 行
-    _want_lines = s.get('lines', -99) + (0 if f in _had else 1)
+    # desktop 本轮没被改 ⇒ 行数不变；其余 87 个各加 1 行（第225轮那 2 个再多一个物件块）
+    _want_lines = s.get('lines', -99) + (0 if f in _had else 1) + _extra_txt.count('\n')
     if rd(os.path.join(SCENES, f)).count('\n') != _want_lines:
         _ln.append(f)
     if f in _had:
@@ -247,6 +278,8 @@ for f in SOLO:
     else:
         want = s.get('bytes', -1) + len(u'  "original_room_id": %d,\r\n'
                                         % d.get('original_room_id'))
+    if _extra_txt:
+        want += len(_extra_txt.encode('utf-8')) + 1   # +1 = 上一个物件 `}` 后面那个逗号
     if os.path.getsize(os.path.join(SCENES, f)) != want:
         _by.append((f, os.path.getsize(os.path.join(SCENES, f)), want))
 check(u'C2 87 个文件「除房间号外」的指纹 == 改前快照（不符 %d %r）' % (len(_hd), _hd[:3]),

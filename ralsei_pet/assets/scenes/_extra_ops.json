@@ -1,0 +1,3263 @@
+{
+ "schema_version": 1,
+ "round": 225,
+ "note": "第225轮：UT / UTY / Outertale 的**视觉叠加层**（只画不交互）。这三作的场景 `objects` 被 check_objs121（全量复算）与 verify_objects44（守恒）两把锁钉死 ⇒ 新增视觉不进 objects，改由 main._update_scene_layer 在 plan_frame 之后注入。坐标 = 房间逻辑坐标（与 objects[].pos 同一套）。",
+ "scenes": {
+  "ut.rooms.room_area1": [
+   {
+    "pos": [348, 157],
+    "sprite": "../elevator/bg_elevbottom_0.png",
+    "depth": 10,
+    "why": "电梯外景·bg_elevbottom"
+   },
+   {
+    "pos": [375, 127],
+    "sprite": "../elevator/bg_elevleg_0.png",
+    "depth": 10,
+    "why": "电梯外景·bg_elevleg"
+   },
+   {
+    "pos": [349, 100],
+    "sprite": "../elevator/bg_elevunit_0.png",
+    "depth": 10,
+    "why": "电梯外景·bg_elevunit"
+   },
+   {
+    "pos": [290, 100],
+    "sprite": "../elevator/bg_elevarmL_0.png",
+    "depth": 10,
+    "why": "电梯外景·bg_elevarmL"
+   },
+   {
+    "pos": [428, 100],
+    "sprite": "../elevator/bg_elevarmR_0.png",
+    "depth": 10,
+    "why": "电梯外景·bg_elevarmR"
+   },
+   {
+    "pos": [331, 0],
+    "sprite": "../elevator/bg_elevtop_0.png",
+    "depth": 10,
+    "why": "电梯外景·bg_elevtop"
+   }
+  ],
+  "outertale.wastelands.w_start": [
+   {
+    "pos": [118, 157],
+    "sprite": "../elevator/bg_elevbottom_0.png",
+    "depth": 10,
+    "why": "电梯外景·bg_elevbottom"
+   },
+   {
+    "pos": [145, 127],
+    "sprite": "../elevator/bg_elevleg_0.png",
+    "depth": 10,
+    "why": "电梯外景·bg_elevleg"
+   },
+   {
+    "pos": [119, 100],
+    "sprite": "../elevator/bg_elevunit_0.png",
+    "depth": 10,
+    "why": "电梯外景·bg_elevunit"
+   },
+   {
+    "pos": [60, 100],
+    "sprite": "../elevator/bg_elevarmL_0.png",
+    "depth": 10,
+    "why": "电梯外景·bg_elevarmL"
+   },
+   {
+    "pos": [198, 100],
+    "sprite": "../elevator/bg_elevarmR_0.png",
+    "depth": 10,
+    "why": "电梯外景·bg_elevarmR"
+   },
+   {
+    "pos": [101, 0],
+    "sprite": "../elevator/bg_elevtop_0.png",
+    "depth": 10,
+    "why": "电梯外景·bg_elevtop"
+   }
+  ],
+  "ut.rooms.room_ruins1": [
+   {
+    "pos": [238, 300],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UT↔UTY 对接门（ruins）"
+   }
+  ],
+  "uty.rooms.rm_ruins00": [
+   {
+    "pos": [320, 104],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UT↔UTY 对接门（ruins）"
+   },
+   {
+    "pos": [600, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "ut.rooms.room_tundra1": [
+   {
+    "pos": [20, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UT↔UTY 对接门（snowdin）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_01_yellow": [
+   {
+    "pos": [358, 142],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UT↔UTY 对接门（snowdin）"
+   },
+   {
+    "pos": [740, 200],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "ut.rooms.room_water1": [
+   {
+    "pos": [300, 60],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UT↔UTY 对接门（waterfall）"
+   }
+  ],
+  "uty.rooms.rm_waterfall_og": [
+   {
+    "pos": [806, 92],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UT↔UTY 对接门（waterfall）"
+   }
+  ],
+  "ut.rooms.room_fire1": [
+   {
+    "pos": [300, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UT↔UTY 对接门（hotland）"
+   }
+  ],
+  "uty.rooms.rm_hotland_01": [
+   {
+    "pos": [138, 92],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UT↔UTY 对接门（hotland）"
+   },
+   {
+    "pos": [0, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "ut.rooms.room_newhome_01": [
+   {
+    "pos": [230, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UT↔UTY 对接门（newhome）"
+   }
+  ],
+  "uty.rooms.rm_newhome_01": [
+   {
+    "pos": [231, 92],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UT↔UTY 对接门（newhome）"
+   },
+   {
+    "pos": [0, 80],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_ruins01": [
+   {
+    "pos": [140, 380],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [132, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_ruins02": [
+   {
+    "pos": [140, 460],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [140, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_ruins03": [
+   {
+    "pos": [140, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [120, 60],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_01": [
+   {
+    "pos": [140, 60],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_02": [
+   {
+    "pos": [500, 820],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [500, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_03": [
+   {
+    "pos": [120, 440],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [140, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_04": [
+   {
+    "pos": [120, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [300, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_05": [
+   {
+    "pos": [140, 780],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [140, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_06": [
+   {
+    "pos": [0, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [300, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_07": [
+   {
+    "pos": [0, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1080, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_08": [
+   {
+    "pos": [0, 300],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [500, 300],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [380, 79],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_08b": [
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_09": [
+   {
+    "pos": [320, 500],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [40, 60],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [660, 80],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_09b": [
+   {
+    "pos": [100, 380],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_10": [
+   {
+    "pos": [0, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [520, 620],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [740, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_11": [
+   {
+    "pos": [120, 80],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [140, 1180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_12": [
+   {
+    "pos": [80, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1060, 380],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_13": [
+   {
+    "pos": [0, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_14": [
+   {
+    "pos": [400, 880],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [520, 80],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_14b": [
+   {
+    "pos": [0, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_15": [
+   {
+    "pos": [520, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_16": [
+   {
+    "pos": [680, 380],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [260, 560],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 380],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [280, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_16b": [
+   {
+    "pos": [120, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_17": [
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [300, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_18": [
+   {
+    "pos": [140, 580],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [140, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_darkruins_19": [
+   {
+    "pos": [140, 584],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [140, 280],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_drexit）"
+   }
+  ],
+  "uty.rooms.rm_dalvhallway": [
+   {
+    "pos": [134, 555],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [140, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dalvshouse": [
+   {
+    "pos": [140, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [200, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [300, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dalvsroom": [
+   {
+    "pos": [199, 205],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dalvroomhall": [
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [157, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dalvExit": [
+   {
+    "pos": [144, 188],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dalvExit_pacifist": [
+   {
+    "pos": [144, 89],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dalvExit_genocide": [
+   {
+    "pos": [144, 89],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [144, 188],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_02_yellow": [
+   {
+    "pos": [0, 720],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [300, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_03_yellow": [
+   {
+    "pos": [220, 500],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [200, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [500, 200],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_03b_yellow": [
+   {
+    "pos": [180, 480],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_04_yellow": [
+   {
+    "pos": [0, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [820, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_05_yellow": [
+   {
+    "pos": [0, 80],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [680, 20],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_06_yellow": [
+   {
+    "pos": [0, 500],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [320, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_07_yellow": [
+   {
+    "pos": [240, 400],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [380, 40],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_08_yellow": [
+   {
+    "pos": [0, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [780, 260],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [500, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_08b_yellow": [
+   {
+    "pos": [0, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway_snowdin_warp）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_09_yellow": [
+   {
+    "pos": [113, 400],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [60, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_10_yellow": [
+   {
+    "pos": [20, 600],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [600, 200],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [280, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_10b_yellow": [
+   {
+    "pos": [0, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_11_yellow": [
+   {
+    "pos": [80, 620],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [80, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_12_yellow": [
+   {
+    "pos": [60, 320],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [280, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_13_yellow": [
+   {
+    "pos": [120, 660],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [80, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_14_yellow": [
+   {
+    "pos": [400, 560],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [440, 320],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [320, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [780, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_14b_yellow": [
+   {
+    "pos": [183, 478],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_14c_yellow": [
+   {
+    "pos": [20, 360],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [240, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_14d_yellow": [
+   {
+    "pos": [20, 520],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_14e_yellow": [
+   {
+    "pos": [160, 380],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_15_yellow": [
+   {
+    "pos": [0, 20],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [380, 20],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_16_yellow": [
+   {
+    "pos": [0, 20],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [280, 260],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [720, 20],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_16b_yellow": [
+   {
+    "pos": [60, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_17_yellow": [
+   {
+    "pos": [0, 20],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1020, 20],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_18_yellow": [
+   {
+    "pos": [0, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [240, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_19_yellow": [
+   {
+    "pos": [20, 480],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [20, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_20_yellow": [
+   {
+    "pos": [100, 380],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [60, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_21_yellow": [
+   {
+    "pos": [180, 680],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [160, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_22_yellow": [
+   {
+    "pos": [320, 440],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [80, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_01": [
+   {
+    "pos": [260, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_02": [
+   {
+    "pos": [0, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [740, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [492, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_03": [
+   {
+    "pos": [140, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1240, 80],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_04": [
+   {
+    "pos": [0, 80],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [480, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_05": [
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1180, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_06": [
+   {
+    "pos": [0, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [789, 381],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1700, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_06b": [
+   {
+    "pos": [200, 660],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_07": [
+   {
+    "pos": [0, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1440, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_08": [
+   {
+    "pos": [200, 700],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [220, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [500, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_08b": [
+   {
+    "pos": [160, 560],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_09": [
+   {
+    "pos": [0, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [540, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_10": [
+   {
+    "pos": [0, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1180, 380],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_11": [
+   {
+    "pos": [0, 222],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [640, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [840, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_12": [
+   {
+    "pos": [240, 280],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [500, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_12b": [
+   {
+    "pos": [440, 300],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_13": [
+   {
+    "pos": [0, 240],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_14": [
+   {
+    "pos": [540, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_15": [
+   {
+    "pos": [0, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [520, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_16": [
+   {
+    "pos": [0, 200],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [640, 300],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_17": [
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [260, 480],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_18": [
+   {
+    "pos": [1009, 200],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [82, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_19": [
+   {
+    "pos": [160, 480],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [400, 320],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [400, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_19B": [
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_20": [
+   {
+    "pos": [0, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_22": [
+   {
+    "pos": [1540, 260],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_23": [
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [280, 500],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_24": [
+   {
+    "pos": [140, 165],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_25": [
+   {
+    "pos": [0, 240],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [385, 240],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_25b": [
+   {
+    "pos": [624, 200],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_26": [
+   {
+    "pos": [0, 240],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [2380, 240],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_27": [
+   {
+    "pos": [0, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_28": [
+   {
+    "pos": [0, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [580, 240],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_28b": [
+   {
+    "pos": [0, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [420, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [200, 183],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_28c": [
+   {
+    "pos": [140, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_29": [
+   {
+    "pos": [0, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [680, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_29b": [
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [580, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_30_old": [
+   {
+    "pos": [0, 280],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [600, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [416, 242],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [220, 734],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [712, 207],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [895, 769],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_30b": [
+   {
+    "pos": [180, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [180, 580],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_30_house_1": [
+   {
+    "pos": [76, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_30_house_2": [
+   {
+    "pos": [270, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_30_house_3": [
+   {
+    "pos": [134, 200],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_31": [
+   {
+    "pos": [401, 89],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 90],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_32": [
+   {
+    "pos": [133, 228],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [640, 200],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_33": [
+   {
+    "pos": [0, 260],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [560, 260],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_34": [
+   {
+    "pos": [0, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [480, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_35": [
+   {
+    "pos": [0, 260],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [416, 240],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [660, 260],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_35b": [
+   {
+    "pos": [148, 222],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_36": [
+   {
+    "pos": [0, 740],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [540, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_37": [
+   {
+    "pos": [580, 980],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [697, 162],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [158, 361],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1004, 350],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [872, 222],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [510, 334],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1080, 365],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_37_saloon": [
+   {
+    "pos": [159, 419],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_37_feistyhouse": [
+   {
+    "pos": [42, 211],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_37_barn": [
+   {
+    "pos": [124, 306],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_37_jail": [
+   {
+    "pos": [32, 166],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_37_hospital": [
+   {
+    "pos": [285, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_38": [
+   {
+    "pos": [0, 390],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [534, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_39": [
+   {
+    "pos": [120, 460],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [540, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_40": [
+   {
+    "pos": [110, 460],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [110, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_41": [
+   {
+    "pos": [100, 780],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [100, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_42": [
+   {
+    "pos": [260, 660],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [431, 340],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [540, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_42_b": [
+   {
+    "pos": [75, 205],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [215, 24],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_42_c": [
+   {
+    "pos": [240, 139],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_43": [
+   {
+    "pos": [160, 720],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_01": [
+   {
+    "pos": [129, 542],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [130, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_02": [
+   {
+    "pos": [540, 280],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_03": [
+   {
+    "pos": [400, 440],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [160, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.Steams": [
+   {
+    "pos": [185, 500],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [-20, 243],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [440, 240],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [186, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_04_transition_b": [
+   {
+    "pos": [300, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.footsteps": [
+   {
+    "pos": [360, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_04_transition_c": [
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [300, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_04c": [
+   {
+    "pos": [0, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_05": [
+   {
+    "pos": [160, 580],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [380, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [180, 60],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_05b": [
+   {
+    "pos": [320, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_05c": [
+   {
+    "pos": [0, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [540, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_05d": [
+   {
+    "pos": [0, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_06": [
+   {
+    "pos": [300, 580],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 200],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_07": [
+   {
+    "pos": [880, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_08": [
+   {
+    "pos": [181, 64],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [380, 420],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_09": [
+   {
+    "pos": [790, 247],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_10": [
+   {
+    "pos": [680, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [195, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_11": [
+   {
+    "pos": [500, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [60, 200],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.randomflower": [
+   {
+    "pos": [620, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [140, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.steamworks": [
+   {
+    "pos": [340, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_15": [
+   {
+    "pos": [337, 211],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 200],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_16": [
+   {
+    "pos": [580, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_17": [
+   {
+    "pos": [1520, 520],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [680, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [214, 780],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 320],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.chait": [
+   {
+    "pos": [680, 310],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.npc": [
+   {
+    "pos": [440, 440],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [300, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 350],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [440, 119],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_18b": [
+   {
+    "pos": [200, 580],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_19": [
+   {
+    "pos": [840, 110],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [82, 99],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_20": [
+   {
+    "pos": [800, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [80, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_21": [
+   {
+    "pos": [2080, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 719],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_22": [
+   {
+    "pos": [2380, 119],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_23": [
+   {
+    "pos": [1100, 240],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 240],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_24": [
+   {
+    "pos": [800, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_25": [
+   {
+    "pos": [300, 80],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 80],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 520],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_26": [
+   {
+    "pos": [150, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [500, 480],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_score_room": [
+   {
+    "pos": [183, 478],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_27": [
+   {
+    "pos": [240, 360],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_31": [
+   {
+    "pos": [334, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [640, 300],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.colliders": [
+   {
+    "pos": [860, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_30": [
+   {
+    "pos": [800, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [280, 380],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_29": [
+   {
+    "pos": [340, 1334],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [150, 70],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_factory_01": [
+   {
+    "pos": [740, 460],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [80, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_chem_01": [
+   {
+    "pos": [160, 460],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [100, 99],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_chem_02": [
+   {
+    "pos": [140, 680],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [140, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_chem_03": [
+   {
+    "pos": [720, 300],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_chem_hermit": [
+   {
+    "pos": [140, 300],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_chem_04": [
+   {
+    "pos": [420, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [200, 101],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_chem_06": [
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [460, 320],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_chem_07": [
+   {
+    "pos": [540, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [140, 480],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_chem_05": [
+   {
+    "pos": [600, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [280, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_32": [
+   {
+    "pos": [600, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 280],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_34": [
+   {
+    "pos": [17, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1540, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_35": [
+   {
+    "pos": [1016, 131],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [364, 132],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_33": [
+   {
+    "pos": [560, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_36": [
+   {
+    "pos": [710, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.Decorations": [
+   {
+    "pos": [760, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.Interactables": [
+   {
+    "pos": [500, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [220, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [220, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_hotland_03": [
+   {
+    "pos": [220, 380],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [400, 20],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [200, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_hotland_03b": [
+   {
+    "pos": [40, 227],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [330, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.Doorways": [
+   {
+    "pos": [1220, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [80, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.building": [
+   {
+    "pos": [300, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [80, 300],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.SpooderWall": [
+   {
+    "pos": [300, 200],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_hotland_complex_1": [
+   {
+    "pos": [180, 540],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 340],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [500, 340],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.Objects": [
+   {
+    "pos": [960, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_hotland_complex_1c": [
+   {
+    "pos": [0, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.Clockman": [
+   {
+    "pos": [140, 400],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_hotland_roof": [
+   {
+    "pos": [537, 460],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.MachineFront2F": [
+   {
+    "pos": [100, 820],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.电_梯": [
+   {
+    "pos": [180, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [720, 740],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.iwalsl": [
+   {
+    "pos": [140, 84],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_factory_04": [
+   {
+    "pos": [380, 740],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_mansion_entrance": [
+   {
+    "pos": [110, 380],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.Kotatsu": [
+   {
+    "pos": [0, 128],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [301, 122],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_mansion_hallway_west": [
+   {
+    "pos": [300, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_mansion_hallway_east": [
+   {
+    "pos": [0, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [300, 160],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_mansion_hallway_east_2": [
+   {
+    "pos": [0, 500],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [274, 158],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.0_4": [
+   {
+    "pos": [60, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_mansion_hallway_west_2": [
+   {
+    "pos": [560, 506],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [280, 126],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [89, 55],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_mansion_office": [
+   {
+    "pos": [138, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_mansion_kanakos_room": [
+   {
+    "pos": [240, 202],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_mansion_study": [
+   {
+    "pos": [110, 440],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.path": [
+   {
+    "pos": [460, 880],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [462, 393],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway_cerobas_mansion）"
+   },
+   {
+    "pos": [40, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.fg": [
+   {
+    "pos": [100, 420],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_newhome_02": [
+   {
+    "pos": [1320, 1560],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [780, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1320, 740],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_newhome_03": [
+   {
+    "pos": [142, 700],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_newhome_02b": [
+   {
+    "pos": [0, 180],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_30d": [
+   {
+    "pos": [120, 580],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [100, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.forestfront": [
+   {
+    "pos": [80, 780],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_castle_01": [
+   {
+    "pos": [1860, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_castle_02": [
+   {
+    "pos": [140, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1220, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.floorandwalls": [
+   {
+    "pos": [140, 520],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [640, 520],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [360, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_castle_04": [
+   {
+    "pos": [120, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [120, 520],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_castle_05": [
+   {
+    "pos": [60, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_castle_throne_room": [
+   {
+    "pos": [140, 580],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_macro_froggit_room": [
+   {
+    "pos": [120, 400],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_30": [
+   {
+    "pos": [0, 280],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [600, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [416, 236],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [196, 734],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [720, 207],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1023, 772],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [1013, 421],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_06_b": [
+   {
+    "pos": [580, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.Vents": [
+   {
+    "pos": [0, 100],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [800, 120],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.Assets": [
+   {
+    "pos": [1220, 132],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_25_b": [
+   {
+    "pos": [900, 300],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [0, 300],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_steamworks_30_b": [
+   {
+    "pos": [0, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   },
+   {
+    "pos": [600, 140],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_42_d": [
+   {
+    "pos": [195, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_snowdin_secret_to_everybody": [
+   {
+    "pos": [0, 0],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ],
+  "uty.rooms.rm_dunes_secret": [
+   {
+    "pos": [140, 220],
+    "sprite": "objs/spr_darkdoor_0.png",
+    "depth": 10,
+    "why": "UTY 门（obj_doorway）"
+   }
+  ]
+ }
+}

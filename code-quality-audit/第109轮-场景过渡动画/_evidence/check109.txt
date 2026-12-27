@@ -2,7 +2,7 @@
 -- A 过渡机制存在且被消费（不是"写了没人用"） --
 [PASS] A1 ★★ `request_scene_transition` 方法存在  <- found=True
 [PASS] A2 ★★ `_advance_scene_transition` 方法存在  <- found=True
-[PASS] ★ A3 ★★★ `request_scene_transition` **真有调用点**（不是死函数 —— 本项目最贵的坑）  <- 调用点计数=1
+[PASS] ★ A3 ★★★ `request_scene_transition` **真有调用点**（不是死函数 —— 本项目最贵的坑）  <- 调用点计数=2
 [PASS] ★ A4 ★★★ `_advance_scene_transition` **真有调用点**（每帧推进；没它过渡永远停在第一帧）  <- 调用点计数=1
 [PASS] ★ A5 ★★★ `_advance_scene_transition` 挂在**每帧** `update_movement` 上（原作是逐帧 `image_alpha += fadespeed`）  <- update_movement 内命中=True
 

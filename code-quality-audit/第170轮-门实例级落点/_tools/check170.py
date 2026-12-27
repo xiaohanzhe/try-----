@@ -551,11 +551,31 @@ _MANUAL_ABOVE_BAND = {
     (9110, u'ch1.hometown.schooldoor', u'ch1.hometown.school_unusedroom'),
 }
 _above = set(x for x in _nobatch if x[0] > _band_max)
+#: ★★★ 第225轮：光世界入口 + UTY 并入 + Outertale 电梯 —— 459 条手工边
+#:   （priority 9111~9569，`_original.kind` ∈ 四族）。它们**整段**压过生成器区间；
+#:   逐条登记 459 个三元组没有信息量（那只是把表抄一遍）⇒ 改为**按段登记**：
+#:   段位区间 + 四族 kind + 条数，三条同时成立才算登记过。
+#:   ★ 仍然守得住 D2c 的原意：别的 kind 的无 batch 边高过生成器区间 ⇒ 照样报红。
+_MANUAL_225_BAND = (9111, 9569)
+_MANUAL_225_KINDS = ('light_entry', 'uty_doorway', 'uty_link', 'elevator_link')
+_MANUAL_225_N = 459
+_kind_by_key = {}
+for _r in RL:
+    _kind_by_key[(_r.get('priority'), _r.get('when_scene'), _r.get('to'))] = (
+        (_r.get('_original') or {}).get('kind'))
+_above_225 = set(x for x in _above if _MANUAL_225_BAND[0] <= x[0] <= _MANUAL_225_BAND[1])
+_above_other = _above - _above_225
+_225_bad = sorted(x for x in _above_225 if _kind_by_key.get(x) not in _MANUAL_225_KINDS)
 check(u'D2c ★★★ 手工边不许**绕开**段序：priority 高过生成器区间（>%d）的无 batch 边，'
-      u'必须与登记表逐条相等（多一条要登记，登记了没落地也算错）' % _band_max,
-      _above == _MANUAL_ABOVE_BAND,
-      u'多出=%r 缺=%r' % (sorted(_above - _MANUAL_ABOVE_BAND),
-                          sorted(_MANUAL_ABOVE_BAND - _above)))
+      u'必须与登记表逐条相等（多一条要登记，登记了没落地也算错）；'
+      u'第225轮那 %d 条按段登记（%d~%d / 四族 kind / 条数）'
+      % (_band_max, _MANUAL_225_N, _MANUAL_225_BAND[0], _MANUAL_225_BAND[1]),
+      _above_other == _MANUAL_ABOVE_BAND and not _225_bad
+      and len(_above_225) == _MANUAL_225_N,
+      u'多出=%r 缺=%r 225段=%d 225坏kind=%r'
+      % (sorted(_above_other - _MANUAL_ABOVE_BAND),
+         sorted(_MANUAL_ABOVE_BAND - _above_other),
+         len(_above_225), _225_bad[:3]))
 
 #: 反回滚闸：条数不许缩水
 check(u'D3 ★★★ 反回滚：路由总数 %d、W 规则 %d，均不低于本轮落定值'

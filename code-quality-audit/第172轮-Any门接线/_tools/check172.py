@@ -449,10 +449,17 @@ check(u'C4 ★★ 给一个**不存在的坐标** ⇒ 与不给坐标完全一�
 #:   坐标消歧才走得对，`check174` 有 11 个场景真在分流）⇒ 这里必须把它们一起排除，
 #:   否则本条的"零影响"会把**本轮有意引入**的消歧当成回归。
 _SKIP_SRC = (VIA,) + VAR_SRC + ('obj_doorAnyModespecific',)
+#: ★★★ 第225轮：UTY 内部边（`uty_doorway`）**就是**靠门坐标消歧的（同房多扇
+#:   `obj_doorway` 各去各的目标，`_original.door_x/door_y` 来自第65轮实例表）——
+#:   它们与 doorany 家族同属"有意引入的坐标消歧"，必须一起排除出"零影响"分母，
+#:   否则 C5 会把**本轮有意引入**的消歧当成回归（与第174轮排除变体门同款）。
+#:   ★ 排除后另设 C5c 正面守它们：多候选组**必须**有门坐标、且给坐标挑得出唯一。
+_SKIP_KIND_225 = ('uty_doorway', 'uty_link', 'elevator_link', 'light_entry')
 _src_grp = collections.defaultdict(list)
 for r in RL:
     s = r.get('when_src')
-    if s and s not in _SKIP_SRC:
+    if (s and s not in _SKIP_SRC
+            and (r.get('_original') or {}).get('kind') not in _SKIP_KIND_225):
         _src_grp[(r.get('when_scene'), s)].append(r)
 _hot = [(k, len(v)) for k, v in _src_grp.items() if len(v) >= 2]
 # ★★★ 第181轮：这里多出**一个**多候选组 ——
@@ -470,7 +477,7 @@ check(u'C5 ★★★ 非 doorany 家族的对象级分组（%d 个）里候选 >
       len(_src_grp) >= 400 and _hot_ok,
       u'组=%d 多候选=%r 其中有坐标的=%r'
       % (len(_src_grp), _hot[:3],
-         [(k, r.get('priority')) for _k, _n in _hot for r in _src_grp[_k]
+         [(_k, r.get('priority')) for _k, _n in _hot for r in _src_grp[_k]
           if _rule_door_axis(r)][:3]))
 
 #: ★ 正/负控制成对：同一组候选 —— 不给坐标 ⇒ `None`（零影响就是这个意思）；
@@ -491,6 +498,31 @@ check(u'C5b 正/负控制：同一组候选，不给坐标 ⇒ None（零影响�
       _syn_got[0] is None and _syn_got[1] is not None,
       u'组=%r 样本 %d 条；不给坐标=%r 给坐标=%r'
       % (_hot[0][0] if _hot else None, len(_syn), _syn_got[0], _syn_got[1]))
+
+#: ★★★ 第225轮正面守（C5 把 UTY 内部边排除出"零影响"分母，这里补上它们该有的样子）：
+#:   候选 >= 2 的 (场景, when_src) 组**必须**每条都有门坐标，且按坐标逐条挑得出唯一
+#:   —— 挑不出唯一 = 同房多扇门会走错房间（`_pick_by_pos` 退回 priority 最小）。
+_uty_grp = collections.defaultdict(list)
+for r in RL:
+    if (r.get('_original') or {}).get('kind') == 'uty_doorway':
+        _uty_grp[(r.get('when_scene'), r.get('when_src'))].append(r)
+_uty_hot = [(k, len(v)) for k, v in _uty_grp.items() if len(v) >= 2]
+_uty_noxy = [(k, r.get('priority')) for k, _cnt in _uty_hot for r in _uty_grp[k]
+             if not _rule_door_axis(r)]
+_uty_pick_bad = []
+for _k, _cnt in _uty_hot:
+    _rows = _uty_grp[_k]
+    _pred = (lambda s: (lambda q: q.get('when_src') == s))(_k[1])
+    for r in _rows:
+        _o = r.get('_original') or {}
+        _got = _pick_by_pos(_rows, _k[0], _pred, [_o.get('door_x'), _o.get('door_y')])
+        if _got != r.get('to'):
+            _uty_pick_bad.append((_k, r.get('priority'), r.get('to'), _got))
+check(u'C5c ★★★ 第225轮 UTY 内部边：候选 >= 2 的 %d 个组**全都有门坐标**，'
+      u'且按坐标逐条挑得出唯一（挑错 %d）' % (len(_uty_hot), len(_uty_pick_bad)),
+      len(_uty_hot) >= 100 and not _uty_noxy and not _uty_pick_bad,
+      u'多候选组=%d 无坐标=%r 挑错=%r'
+      % (len(_uty_hot), _uty_noxy[:3], _uty_pick_bad[:3]))
 
 #: 字母级一路（第170轮）必须逐字不变：拿真实坐标比"给/不给 pos"
 _letter_changed = []
@@ -588,9 +620,12 @@ _only = ANALYZE['only_any_src']
 #:   E2 问的是"**回看第172轮落边那一刻**，这些死胡同是不是真的 0 条边"——
 #:   第181轮后来给其中 12 个场景补了位移门的边，那是**更晚**的事实，
 #:   混进来会把"当年确实是死胡同"这个结论判红（假红）。排除它，结论不变。
+#: ★★★ 第225轮：同款排除 —— 光世界入口（`light_entry`）是**更晚**的事实
+#:   （ch5 的 kris_s_room 因此多了一条出边），回看第172轮那一刻它仍是死胡同。
 _old_from = set(r.get('when_scene') for r in OTHERS
                 if r.get('when_src') not in _SKIP_SRC
-                and (r.get('_original') or {}).get('batch') != 181)
+                and (r.get('_original') or {}).get('batch') != 181
+                and (r.get('_original') or {}).get('kind') not in _SKIP_KIND_225)
 #: ★★ 第176轮改口径：`_new_from` 以前只数 **172 段**的边。删掉那 42 条之后，
 #:   有 16 个场景（ch5 的 cliffs / flower_castle / garden）**一条 172 段边都没有了**，
 #:   但它们的出口由第174轮的**变体边**（`obj_doorAnyHorz/Vert`）提供 —— 同一扇原作门。

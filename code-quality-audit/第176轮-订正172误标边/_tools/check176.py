@@ -195,7 +195,9 @@ RL_185 = [r for r in RL
 #:   （ch1 五间出口，priority 9100~9110）⇒ 2 → **2 + 11**。
 #:   ★ 不按 priority 数值写死（9001/9002/91xx），否则下一轮又得再改一次；
 #:     判别式原样保留，只是"这个桶现在有几条"要跟着账走。
-EXPECT_185 = 2 + 11
+#: ★★★ 第225轮：光世界入口 6 + UTY 内部边 441 + UT↔UTY 对接 10 + Outertale 电梯 2
+#:   = **459 条**手工边（priority 9111~9569，同样无 batch、同样高过生成器区间）。
+EXPECT_185 = 2 + 11 + 459
 _ID185 = set(id(r) for r in RL_185)
 RL_BASE = [r for r in RL
            if (r.get('_original') or {}).get('batch') != 181 and id(r) not in _ID185]

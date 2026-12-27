@@ -151,6 +151,13 @@ def _routed_doors():
             continue
         if not str(r.get('when_scene') or '').startswith('ut.'):
             continue
+        # ★★★ 第225轮：只算 **ut 内部**的边（`to` 也以 `ut.` 开头）。跨作品边
+        #   （ut→uty 的 `uty_link` 5 条、ut→ot 的 `elevator_link` 1 条）的"门"是
+        #   **虚拟物件**（`item_interact.build_virtual_doors` / `build_elevator_props`
+        #   按路由现造），不在场景 `objects` 里 ⇒ 算进来就是 6 条"幽灵规则"假红。
+        #   它们由 B2c 单独守（真能建出 prop）。
+        if not str(r.get('to') or '').startswith('ut.'):
+            continue
         rn = (r.get('_original') or {}).get('src_room_name')
         if not rn:
             continue
@@ -256,6 +263,26 @@ check('B2b ★门与路由表**双射**：objects 里的门 %d 组全有目标�
       % (len(_have), len(_dead), len(ROUTED), len(_ghost)),
       not _dead and not _ghost and len(_have) == len(ROUTED) == DOOR_GROUPS_N,
       repr((_dead[:3], _ghost[:3])))
+
+# ★★★ 第225轮：ut 场景上的跨作品边（6 条）**不是幽灵规则** —— 它们的门是虚拟物件，
+#   由 `item_interact.build_virtual_doors`（ut→uty）/ `build_elevator_props`（ut→ot）
+#   按路由现造。这里真调一次产品函数：建得出指向该目标的 prop 才算数。
+_RAW_R = _json(os.path.join(SCENES, '_routes.json'))
+_X_UT = [r for r in (_RAW_R.get('routes') or [])
+         if isinstance(r, dict) and str(r.get('when_scene') or '').startswith('ut.')
+         and not str(r.get('to') or '').startswith('ut.')]
+_x_built = []
+for _r in _X_UT:
+    _stub = {'scene_id': _r.get('when_scene')}
+    _props = (II.build_virtual_doors(_stub, _RAW_R, on_enter=lambda *a, **k: True)
+              + II.build_elevator_props(_stub, _RAW_R, on_ride=lambda *a, **k: True))
+    if any(getattr(p, 'target_scene', None) == _r.get('to') for p in _props):
+        _x_built.append((_r.get('when_scene'), _r.get('to')))
+check('B2c ★★ 第225轮跨作品边 %d 条（ut→uty 5 + ut→ot 1）都建得出虚拟门/电梯（不是幽灵规则）'
+      % len(_X_UT),
+      len(_X_UT) == 6 and len(_x_built) == 6,
+      repr(sorted(set((r.get('when_scene'), r.get('to')) for r in _X_UT)
+                  - set(_x_built))[:3]))
 
 print()
 print('== C. 位置全量复算（本轮最硬的一条）==')

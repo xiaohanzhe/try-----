@@ -514,6 +514,8 @@ _n_shift181 = 0
 _n_inst181 = 0
 #: ★ 第186轮五族的逐族样本计数（dict 而不是单个 int：每族都必须真有样本）
 _n186 = {}
+#: ★★★ 第225轮四族的逐族样本计数（光世界入口 / UTY 内部门 / UT↔UTY 对接 / 电梯）
+_n225 = {}
 
 
 #: ★ 通用出生点（`sprite` 自证：`spr_markerAny`，与任何字母的 sprite 都不同）。
@@ -793,6 +795,126 @@ def _r186_bad(r):
     return None
 
 
+#: ★★★ 第225轮四族（`_original.kind`）：
+#:   · `light_entry`   —— 光世界入口：原作 GML 的 `room_goto(...)`（五章各一条，
+#:                        ch1 两条来自第186轮 GML 全文，ch2~5 来自第42轮 conn42b）；
+#:   · `uty_doorway`   —— UTY 内部门：第65轮 `uty_topology65.json` 的 resolved 边
+#:                        （`via` 对象 + 实例创建代码 `nextroom`），门坐标取第65轮实例表；
+#:   · `uty_link`      —— UT↔UTY 对接（本项目设计，用户口径「ut和uty就和ut原作融合即可」）；
+#:   · `elevator_link` —— Outertale 电梯（本项目设计，规格见 `assets/elevator/_link.json`）。
+_KIND_225 = {
+    'light_entry': u'光世界入口（原作 room_goto）',
+    'uty_doorway': u'UTY 内部门（实例创建代码 nextroom）',
+    'uty_link': u'UT↔UTY 对接（本项目设计）',
+    'elevator_link': u'Outertale 电梯（本项目设计）',
+}
+
+#: 四族各自允许的 `src_work` / `dst_work`（`uty_link` 与 `elevator_link` 用）。
+_WORK_225 = ('ut', 'uty', 'outertale')
+
+
+def _r225_bad(r):
+    u"""第225轮四族的 `_original` 自洽判定 → 原因字符串 / None（纯函数，不读盘）。
+
+    四族共同的底线：两端场景非空且不自环、`via` 非空且 == `when_src`、
+    `when_door` 必须是 None（这四族都是对象级/虚拟门，不是字母门）。
+    再按族各自加条件 —— 每一条都能从证据/设计直接否证：
+
+      · 光世界入口：`chapter` ∈ ch1~ch5、`code` 是 `gml_*`、`orig_obj` 非空、
+        两个房间名非空、两个房间号是 int 且不相等；`cond` 若写了必须非空。
+      · UTY 内部门：`work == 'uty'`、`rule` ∈ {cc-nextroom, uncond}、
+        两个房间名非空、两个房间号 int 且不相等、门坐标 (door_x, door_y) 是 int、
+        两端场景都在 `uty.rooms.` 命名空间里。
+      · UT↔UTY 对接：`pair` 非空、`src_work/dst_work` ∈ {ut, uty} 且不相等、
+        门坐标是 int、两端场景分别以 `src_work.` / `dst_work.` 开头。
+      · 电梯：`link == 'ut-ot-elevator'`、`direction` ∈ {up, down}、
+        `src_work/dst_work` ∈ {ut, outertale} 且不相等、两个房间号 int 且不相等、
+        门坐标是 int、两端场景分别以 `src_work.` / `dst_work.` 开头。
+    """
+    o = r.get('_original') or {}
+    k = o.get('kind')
+    if k not in _KIND_225:
+        return u'kind=%r 不属本族' % (k,)
+    sc, to = r.get('when_scene'), r.get('to')
+    if not (isinstance(sc, str) and sc and isinstance(to, str) and to):
+        return u'两端场景空'
+    if sc == to:
+        return u'场景自环'
+    via = o.get('via')
+    if not (isinstance(via, str) and via):
+        return u'via 空'
+    if r.get('when_src') != via:
+        return u'when_src=%r ≠ via=%r' % (r.get('when_src'), via)
+    if r.get('when_door') is not None:
+        return u'when_door=%r（本族不是字母门）' % (r.get('when_door'),)
+    if k == 'light_entry':
+        if o.get('chapter') not in ('ch1', 'ch2', 'ch3', 'ch4', 'ch5'):
+            return u'chapter=%r' % (o.get('chapter'),)
+        code = o.get('code')
+        if not (isinstance(code, str) and code.startswith('gml_')):
+            return u'code=%r' % (code,)
+        if not (isinstance(o.get('orig_obj'), str) and o.get('orig_obj')):
+            return u'orig_obj 空'
+        if not (isinstance(o.get('src_room_name'), str) and o.get('src_room_name')
+                and isinstance(o.get('dst_room_name'), str) and o.get('dst_room_name')):
+            return u'房间名空'
+        sri, dri = o.get('src_room_id'), o.get('dst_room_id')
+        if not (isinstance(sri, int) and isinstance(dri, int)):
+            return u'房间号=%r/%r' % (sri, dri)
+        if sri == dri:
+            return u'房间号自环'
+        if 'cond' in o and not (isinstance(o.get('cond'), str) and o.get('cond')):
+            return u'cond=%r' % (o.get('cond'),)
+        return None
+    if k == 'uty_doorway':
+        if o.get('work') != 'uty':
+            return u'work=%r' % (o.get('work'),)
+        if o.get('rule') not in ('cc-nextroom', 'uncond'):
+            return u'rule=%r' % (o.get('rule'),)
+        if not (isinstance(o.get('src_room_name'), str) and o.get('src_room_name')
+                and isinstance(o.get('dst_room_name'), str) and o.get('dst_room_name')):
+            return u'房间名空'
+        sri, dri = o.get('src_room_id'), o.get('dst_room_id')
+        if not (isinstance(sri, int) and isinstance(dri, int)):
+            return u'房间号=%r/%r' % (sri, dri)
+        if sri == dri:
+            return u'房间号自环'
+        if not (isinstance(o.get('door_x'), int) and isinstance(o.get('door_y'), int)):
+            return u'门坐标不全 %r/%r' % (o.get('door_x'), o.get('door_y'))
+        if not (sc.startswith('uty.rooms.') and to.startswith('uty.rooms.')):
+            return u'两端不在 uty.rooms 命名空间'
+        return None
+    if k == 'uty_link':
+        if not (isinstance(o.get('pair'), str) and o.get('pair')):
+            return u'pair 空'
+        sw, dw = o.get('src_work'), o.get('dst_work')
+        if sw not in ('ut', 'uty') or dw not in ('ut', 'uty') or sw == dw:
+            return u'src_work/dst_work=%r/%r' % (sw, dw)
+        if not (isinstance(o.get('door_x'), int) and isinstance(o.get('door_y'), int)):
+            return u'门坐标不全 %r/%r' % (o.get('door_x'), o.get('door_y'))
+        if not (sc.startswith(sw + '.') and to.startswith(dw + '.')):
+            return u'场景前缀与 work 不符（%s / %s）' % (sc, to)
+        return None
+    # elevator_link
+    if o.get('link') != 'ut-ot-elevator':
+        return u'link=%r' % (o.get('link'),)
+    if o.get('direction') not in ('up', 'down'):
+        return u'direction=%r' % (o.get('direction'),)
+    sw, dw = o.get('src_work'), o.get('dst_work')
+    if sw not in ('ut', 'outertale') or dw not in ('ut', 'outertale') or sw == dw:
+        return u'src_work/dst_work=%r/%r' % (sw, dw)
+    sri, dri = o.get('src_room_id'), o.get('dst_room_id')
+    if not (isinstance(sri, int) and isinstance(dri, int)):
+        return u'房间号=%r/%r' % (sri, dri)
+    if sri == dri:
+        return u'房间号自环'
+    if not (isinstance(o.get('door_x'), int) and isinstance(o.get('door_y'), int)):
+        return u'门坐标不全 %r/%r' % (o.get('door_x'), o.get('door_y'))
+    if not (sc.startswith(sw + '.') and to.startswith(dw + '.')):
+        return u'场景前缀与 work 不符（%s / %s）' % (sc, to)
+    return None
+
+
 def _inst181_bad(r):
     u"""第181轮实例门（`obj_climb_door`）的 `_original` 自洽判定 → 原因 / None。
 
@@ -881,6 +1003,14 @@ for _r in (routes.get('routes') or []):
             _struct_bad.append('%s(%s %s)'
                                % (_r.get('to'), _KIND_186[_o['kind']], _w186))
         continue
+    #: ★★★ 第225轮四族（光世界入口 / UTY 内部门 / UT↔UTY 对接 / Outertale 电梯）
+    if _o.get('kind') in _KIND_225:
+        _n225[_o['kind']] = _n225.get(_o['kind'], 0) + 1
+        _w225 = _r225_bad(_r)
+        if _w225:
+            _struct_bad.append('%s(%s %s)'
+                               % (_r.get('to'), _KIND_225[_o['kind']], _w225))
+        continue
     _why = _delta_bad(_r)
     if _why:
         _struct_bad.append('%s(%s)' % (_r.get('to'), _why))
@@ -912,6 +1042,25 @@ check('C3a17 ★ 第181轮实例门分支确有样本（%d 条，只增不减；
 check('C3a21 ★ 第186轮五族分支**每一族**都真有样本（%r）'
       % (_n186,), all(_n186.get(k, 0) >= 1 for k in _KIND_186),
       '缺样本族=%r' % ([k for k in _KIND_186 if _n186.get(k, 0) < 1],))
+
+#: ★★★ 第225轮：四族**逐族**要求有样本（同 C3a21 的口径：空分支 = 没守）。
+check('C3a23 ★ 第225轮四族分支**每一族**都真有样本（%r）'
+      % (_n225,), all(_n225.get(k, 0) >= 1 for k in _KIND_225),
+      '缺样本族=%r' % ([k for k in _KIND_225 if _n225.get(k, 0) < 1],))
+
+_R225_OK = {'to': 'uty.rooms.rm_ruins01', 'when_scene': 'uty.rooms.rm_ruins00',
+            'when_door': None, 'when_src': 'obj_doorway',
+            '_original': {'work': 'uty', 'kind': 'uty_doorway', 'via': 'obj_doorway',
+                          'rule': 'cc-nextroom', 'src_room_name': 'rm_ruins00',
+                          'dst_room_name': 'rm_ruins01', 'src_room_id': 6,
+                          'dst_room_id': 7, 'door_x': 600, 'door_y': 140}}
+check('C3a24 正/负控制：`_r225_bad` 对合法返回 None；改 when_src / 门坐标 / 房间号自环 / when_door 四种错法各自报红',
+      _r225_bad(_R225_OK) is None
+      and _r225_bad(dict(_R225_OK, when_src='obj_door')) is not None
+      and _r225_bad(dict(_R225_OK, _original=dict(_R225_OK['_original'], door_x='600'))) is not None
+      and _r225_bad(dict(_R225_OK, _original=dict(_R225_OK['_original'], dst_room_id=6))) is not None
+      and _r225_bad(dict(_R225_OK, when_door='A')) is not None,
+      '')
 
 #: ★★★ 正/负控制成对：合法输入必须 None（否则是"恒红"），四种错法必须**各不相同**
 #:   地报红（否则是"随便报一个"，鉴别力无法区分是哪一维错了）。

@@ -178,7 +178,14 @@ _OS = [r for r in _RL if str((r or {}).get('when_scene') or '').startswith('ones
 #:   否则 `_OLD`（"既有段"）从 447 变成 690，D1/D2/D2c 三条会一起报红 ——
 #:   而那不是回归，是**分母混进了第三个物种**（第103/121/122 轮第三次踩）。
 #:   ut 段归 `第122轮/_tools/check122.py` 守（含逐条目标复算），这里只锁"段位与条数"。
-_UT = [r for r in _RL if str((r or {}).get('when_scene') or '').startswith('ut.')]
+#: ★★★ 第225轮：ut 段的口径收窄为「**两端都在 ut**」（`when_scene` 与 `to` 都以 `ut.` 开头）。
+#:   原因：第225轮把 UT↔UTY 对接（5 条 ut→uty）与 Outertale 电梯（1 条 ut→ot）也挂在了
+#:   ut 场景上 —— 它们是**跨作品边**，不是 ut 内部段；不收窄的话 D2e/D2e2 会把
+#:   `work: 'uty'` 的边算进"ut 段每条都带 work: ut"里报假红。
+#:   ★ 不是放宽：ut 内部 525 条一条不少（D2e 仍钉死 525），跨作品那 6 条由 D2e3 单独守。
+_UT = [r for r in _RL
+       if str((r or {}).get('when_scene') or '').startswith('ut.')
+       and str((r or {}).get('to') or '').startswith('ut.')]
 #: ★★★ 第125轮：`_OLD` 的**选择口径从"按前缀排除"换成"按 priority 段位"**。
 #:   原因不是报红想绕，而是"按前缀排除"这条路**必然越走越窄**：第122轮排 ut、
 #:   第125轮又添了 139 条 `ch1.*`~`ch5.*` 的原作边（D 门 −2 / X 门表驱动），
@@ -463,6 +470,15 @@ ok(len(_UT) == _UT_N and not _ut_bad_prefix and not _ut_no_to,
    % (len(_UT), len(_ut_bad_prefix), len(_ut_no_to)))
 ok(all(r.get('work') == 'ut' for r in _UT),
    'D2e2 ut 段每条都带 `work: "ut"` 标记（可被生成器覆盖式重写，不会误伤别人）')
+#: ★★★ 第225轮：ut 场景上的**跨作品边**单独记账 —— 它们不进 ut 内部段，
+#:   但也不许"没人管"：5 条 ut→uty（`uty_link`）+ 1 条 ut→ot（`elevator_link`）。
+_UT_X = [r for r in _RL
+         if str((r or {}).get('when_scene') or '').startswith('ut.')
+         and not str((r or {}).get('to') or '').startswith('ut.')]
+_ut_x_kinds = sorted((r.get('_original') or {}).get('kind') for r in _UT_X)
+ok(len(_UT_X) == 6 and _ut_x_kinds == ['elevator_link'] + ['uty_link'] * 5,
+   'D2e3 ut 场景上的跨作品边 6 条（5 条 ut→uty + 1 条 ut→ot），kind 逐条对得上'
+   '（实测 %d 条 %r）' % (len(_UT_X), _ut_x_kinds))
 
 # ===========================================================================
 #  E 只登记不生成的两类

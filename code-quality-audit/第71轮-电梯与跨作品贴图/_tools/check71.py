@@ -19,6 +19,9 @@
      且必须列出 `not_yet`。理由 = 本项目最贵的坑「函数写对了 ≠ 产品用上了」——
      本轮产品侧跨作品场景面**还没建**（`_index.json` 只有 desktop + ch1~ch5），
      谁要是把这条 link 改成"已接线"，G8 必须报红。
+     ★★★ 第225轮**翻面**：电梯真接上了（`obj_elevator` → `elevator_ride` 74800ms
+     四拍 → `outertale.wastelands.w_start`）⇒ G8 改为要求 `status == 'wired'`、
+     `not_yet` 清空、且留下 `wired_round == 225` 与 `wired_by`。
 """
 from __future__ import print_function
 
@@ -423,11 +426,18 @@ check('G7 四拍时长之和 == total_ms，且"上升"拍 == 几何的 ascend_s�
       '合计 %d ms；上升拍 %s ms' % (_sum, _asc))
 
 # --- 诚实判据（★ 见文件头 ⑥）--------------------------------------------
+# ★★★ 第225轮**翻面**：电梯真接上了（`ut.rooms.room_area1` 的 `obj_elevator`
+#   → 74800ms 四拍动画 → `outertale.wastelands.w_start`，路由 = `_routes.json`
+#   的 `elevator_link` 两条）。⇒ 判据从「必须写 spec_only」翻成「必须写 wired
+#   且 not_yet 清空、并留下接线出处」—— 两边都钉：既不许谎称已接线（旧口径），
+#   也不许接上了还挂着 spec_only（新口径）。
 _wr = (LINK or {}).get('wiring') or {}
-check('G8 接线状态如实写 spec_only，且 not_yet 非空（不许谎称"电梯已经能坐了"）',
-      _wr.get('status') == 'spec_only' and bool(_wr.get('not_yet')),
-      'status=%r；not_yet %d 条'
-      % (_wr.get('status'), len(_wr.get('not_yet') or [])))
+check('G8 接线状态如实写 wired、not_yet 清空，且留下 wired_round/wired_by（第225轮已真接上）',
+      _wr.get('status') == 'wired' and not (_wr.get('not_yet') or [])
+      and _wr.get('wired_round') == 225
+      and isinstance(_wr.get('wired_by'), str) and bool(_wr.get('wired_by')),
+      'status=%r；not_yet %d 条；wired_round=%r'
+      % (_wr.get('status'), len(_wr.get('not_yet') or []), _wr.get('wired_round')))
 
 # --------------------------------------------------------------------------
 # F 判据自身体检

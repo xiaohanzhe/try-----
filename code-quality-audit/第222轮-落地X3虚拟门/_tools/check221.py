@@ -164,9 +164,11 @@ for r in _OS:
         _other_bad.append('%s:%s' % (r.get('when_scene'), r.get('when_door')))
 check('A3 ★★ 其余 `_original` 字段与证据逐项一致、未偷加 `when_src`（只多了 trigger 一个键）',
       not _other_bad, star=True, detail='bad=%d %r' % (len(_other_bad), _other_bad[:3]))
-check('A4 ★ 边集合 == 证据 420 边（不多不少）且非 oneshot 段条数 2423 未变',
+#: ★★★ 第225轮：非 oneshot 段 2423 → **2882**（+459：光世界入口 6 + UTY 内部边 441
+#:   + UT↔UTY 对接 10 + Outertale 电梯 2）。oneshot 段本身一条没动（420 边逐条对证据）。
+check('A4 ★ 边集合 == 证据 420 边（不多不少）且非 oneshot 段条数 2423 + 459（第225轮账）未变',
       set((r['when_scene'], r['to']) for r in _OS) == set(_PAIR.keys())
-      and len(_ROUTES) - len(_OS) == 2423)
+      and len(_ROUTES) - len(_OS) == 2423 + 459)
 _deskA = [r for r in _ROUTES if isinstance(r, dict)
           and r.get('when_scene') == 'desktop' and r.get('when_door') == 'A']
 check('A5 ★ desktop A 门仍指向 oneshot.mainline.INIT（check111 C2b 的口径未动）',

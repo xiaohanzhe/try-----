@@ -6305,6 +6305,34 @@ SUITES = [
                 '行为：`_on_ai_notice` 60 秒内只弹一次、过期可再弹 · '
                 'D 自检（无恒真判据 / 条数记账）。',
     },
+    # ---------------------------------------------------------------- check225
+    # 第225轮：光世界入口 + UT/UTY 融合 + Outertale 电梯。
+    # 用户口径：「ut和uty就和ut原作融合即可」「ot 入口做一个有很长的上升电梯的动画」
+    #   「把三角符文各个章节根据原作用光世界串联起来」「光世界的相对应入口可以独立
+    #   做出来一个暗门放在那」「有些触发点是在光世界对应场景的入口，把他适当的挪个地方」。
+    # ★ 零网络 / 零 UI / 不构造 RalseiPet（只 import 纯数据层模块）。
+    {
+        'id': 'check225',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第225轮-光世界入口与UT融合', '_tools', 'check225.py'),
+        'offscreen': True,
+        'desc': '第225轮：**光世界入口 + UT/UTY 融合 + Outertale 电梯**—— '
+                'A 路由新段 459 条（priority 9111~9569 连续无洞）：6 条 light_entry（五章各一条，'
+                'ch1 校门/储物间两条来自 GML 全文）· 441 条 uty_doorway == 第65轮 resolved 边去掉 3 条自环'
+                '（原作 room_goto 回自身 = 重开房间，本项目 switch 同一间看不出变化 ⇒ 不造假门）、'
+                '门坐标能在实例表里找到同 (房,对象,x,y)、同场景坐标两两不同 · 10 条 uty_link（5 对双向）· '
+                '2 条 elevator_link（up/down）· '
+                'B 五章光世界各 1 扇 obj_dark_door（sprite 真实存在、与既有门隔 ≥40px 不挡门口）· '
+                'ch1 校门用既有 obj_darkdoor · '
+                'C 接线：item_interact（ElevatorProp / build_virtual_doors / build_elevator_props / '
+                'build_props(on_ride=)）· uty.rooms.rm_ruins01 两扇虚拟门按坐标消歧 · '
+                'ut.rooms.room_area1 电梯 up / outertale.wastelands.w_start 回程 down · '
+                'elevator_ride（74800ms 四拍 / 4320px / 60px·s⁻¹ / 门合进度 / 井道滚动 / rect 随 view 缩放）· '
+                'main.py 四个方法 + on_ride 接线 · _extra_ops.json 239 场景 463 条 sprite 全在盘上 · '
+                '_link.json wiring=wired · '
+                'D 可达性：UT→Outertale 电梯 / UT↔UTY 对接 / 五章光世界→暗世界（含负控制）· '
+                'E 自检（无恒真判据 / 无 BOM / 条数记账）。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

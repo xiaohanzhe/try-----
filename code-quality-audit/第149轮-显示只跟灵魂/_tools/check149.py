@@ -133,6 +133,11 @@ EXPECT_SHAPE = {
     #   发生在 `_item_enter_scene` 推门成功之后，仍是**灵魂那一步推门**带出来的切换，
     #   不是 NPC 自主移动；最多 2 跳、见环即停（见 main.py `_oneshot_autorun_follow`）。
     '_oneshot_autorun_follow': ['switch'],      # 第222轮：OneShot autorun 续走
+    # ★★★ 第225轮登记：Outertale 电梯到点换房 —— `request_scene_transition` 被拒
+    #   （过渡开关关 / 无画布 / 已在过渡中）时的**兜底直切**，与 `request_scene_transition`
+    #   文档里"调用方应改走直接 switch（老行为）"同口径；触发源是灵魂按 E 坐电梯
+    #   （`ElevatorProp.on_interact` → `_elevator_ride_start`），不是 NPC 自主移动。
+    '_advance_elevator_ride': ['switch'],       # 第225轮：电梯到点兜底换房
 }
 
 _n_fn = len([n for n in ast.walk(TREE) if isinstance(n, ast.FunctionDef)])

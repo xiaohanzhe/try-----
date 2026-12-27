@@ -78,7 +78,11 @@ UNKNOWN = u'ch1.card_castle.card_castle_unknown'
 
 PRIO_LO, PRIO_HI = 9100, 9110
 TOTAL_CHECKS = 33
-EXPECT_ROUTES = 2843
+#: ★★★ 第225轮引账：光世界入口 6 + UTY 内部边 441 + UT↔UTY 对接 10 + Outertale 电梯 2
+#:   = 459 条（priority 9111~9569）⇒ 2843 + 459 = 3302。
+#:   ★ 2843 是第186轮当天的读数（2830 + 2 + 11），只叠新账不改历史数。
+_ADDED_225 = 459
+EXPECT_ROUTES = 2843 + _ADDED_225
 EXPECT_NEW_EDGES = 11
 
 _n = {'p': 0, 'f': 0}

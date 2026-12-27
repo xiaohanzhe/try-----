@@ -96,6 +96,7 @@ KIND_LABEL = {
     'pickup': '拾取物',
     'furniture': '可调查家具',
     'cutscene': '演出触发器',
+    'elevator': '电梯',
 }
 
 #: ★ 原件名 → 分类登记表。`in_data` = 我们的场景数据里**到底有没有**这个类。
@@ -134,6 +135,12 @@ PROP_CLASSES = {
     #   不区分原作叫 door 还是 event）。不登记的话它是 `cutscene` 类，
     #   `build_props` 会直接跳过 ⇒ 那间房永远出不去。
     'obj_lancerslideevent': {'kind': 'door', 'in_data': True},
+    # ★★★ 第225轮：Outertale 电梯（`ut.rooms.room_area1` ↔ `outertale.wastelands.w_start`）。
+    #   它不是"门"：按 E 之后要先播 74800ms 的乘坐动画（`elevator_ride.plan_ride`）
+    #   再换房 ⇒ 单开一类 `elevator`（`ElevatorProp`，宿主注入 `on_ride`）。
+    #   ★ 数据侧是**虚拟物件**（`_routes.json` 的 `elevator_link` 两条）——
+    #     UT 的 `objects` 被 `check_objs121` 全量复算钉死，不能往里加东西。
+    'obj_elevator': {'kind': 'elevator', 'in_data': True},
 
     # ---- 第68轮实例补采后**已有实例**的类（判据 = 产物里真有条数，见 verify_items68）----
     #   不再标 `gap`：缺口已经补上，留着旧说明就是"假话"（比没有注释更糟）。
@@ -433,7 +440,7 @@ class InspectProp(PropInteractable):
 def build_props(scene, chapter, world, present=None, heal_all=None,
                 on_enter=None, inventory=None, bus=None, pickups=None,
                 routes=None, on_egg=None, egg_gate=None, readables=None,
-                door_overrides=None, prev=None):
+                door_overrides=None, prev=None, on_ride=None):
     """把一个场景的 `objects` 变成可交互物列表。
 
     参数
@@ -477,6 +484,10 @@ def build_props(scene, chapter, world, present=None, heal_all=None,
     prev : str
         ★★★ 第186轮：**来路**（上一个场景 id），交给 `route_for_door` 消歧。
         只有带 `when_prev` 的规则看它；不给 ⇒ 那些规则不参与，行为与之前逐字相同。
+    on_ride : callable(target_scene, direction) -> bool
+        ★★★ 第225轮：**电梯**用（`elevator_link` 边 → `ElevatorProp`）。
+        宿主 `main._elevator_ride_start` 接它：启动 74800ms 乘坐动画，动画结束才换房。
+        不给 ⇒ 电梯不建（**不造假电梯**）。
 
     ★ `key` 的构造规则：`<scene_id>#<objects下标>`。
       为什么不用 `src`：同一个房间里可能有 **多个** 同名对象（例如两个 `obj_savepoint`），
@@ -584,6 +595,13 @@ def build_props(scene, chapter, world, present=None, heal_all=None,
     #   只认 `_original.kind == 'oneshot_transfer'` 的边 ⇒ Deltarune 场景**零影响**。
     out.extend(build_oneshot_doors(scene, routes, on_enter=on_enter,
                                    present=present, bus=bus))
+    # ★★★ 第225轮：UTY 内部边（`uty_doorway`）+ UT↔UTY 对接（`uty_link`）→ 虚拟门。
+    #   只认这两种 `_original.kind` ⇒ Deltarune / OneShot 场景**零影响**。
+    out.extend(build_virtual_doors(scene, routes, on_enter=on_enter,
+                                   present=present, bus=bus))
+    # ★★★ 第225轮：Outertale 电梯（`elevator_link`）→ `ElevatorProp`。
+    out.extend(build_elevator_props(scene, routes, on_ride=on_ride,
+                                    present=present, bus=bus))
     return out
 
 
@@ -665,6 +683,156 @@ def build_oneshot_doors(scene, routes, on_enter=None, present=None, bus=None):
                             on_enter=on_enter, present=present, bus=bus,
                             pos=(xy[0] * ONESHOT_TILE_PX, xy[1] * ONESHOT_TILE_PX)))
     return out
+
+
+#: ★★★ 第225轮：虚拟门的两种边（`_original.kind`）。
+VIRTUAL_DOOR_KINDS = ('uty_doorway', 'uty_link')
+#: ★★★ 第225轮：电梯边（`_original.kind`）。
+ELEVATOR_KINDS = ('elevator_link',)
+
+
+def _route_edges_of_kind(routes, scene_id, kinds):
+    """取 `routes` 里 `when_scene == scene_id` 且 `_original.kind ∈ kinds` 的边。
+
+    排序 = `priority` 升序（同 `route_for_door` 的"priority 最小"口径），
+    再按 `when_src` / `to` 兜底（同 priority 时结果稳定，不随文件顺序漂）。
+    """
+    items = routes.get('routes') if isinstance(routes, dict) else routes
+    if not isinstance(items, (list, tuple)):
+        return []
+    out = []
+    for r in items:
+        if not isinstance(r, dict) or r.get('when_scene') != scene_id:
+            continue
+        o = r.get('_original')
+        if isinstance(o, dict) and o.get('kind') in kinds:
+            out.append(r)
+    out.sort(key=lambda r: (r.get('priority') if isinstance(r.get('priority'), int)
+                            and not isinstance(r.get('priority'), bool) else 10 ** 6,
+                            str(r.get('when_src') or ''), str(r.get('to') or '')))
+    return out
+
+
+def _door_xy_of(o):
+    """`_original` 里的门坐标 → `(x, y)`；不合法 ⇒ `None`（不猜）。"""
+    if not isinstance(o, dict):
+        return None
+    x, y = o.get('door_x'), o.get('door_y')
+    if isinstance(x, bool) or isinstance(y, bool):
+        return None
+    if not (isinstance(x, int) and isinstance(y, int)):
+        return None
+    return (x, y)
+
+
+def build_virtual_doors(scene, routes, on_enter=None, present=None, bus=None):
+    """★★★ 第225轮：UTY 内部边（`uty_doorway`）+ UT↔UTY 对接（`uty_link`）→ 虚拟门。
+
+    为什么是**虚拟门**而不是场景 `objects`
+    ------------------------------------
+      · UTY 的 287 个场景 `objects` 全是空表（第77轮迁入时只带了大图尺寸）；
+      · UT 的 `objects` 被 `check_objs121` **全量复算**钉死（实例表 + 原点表逐条相等），
+        往里加任何一条都会报红；
+      · 与第222轮 OneShot 虚拟门同一套口径：**目标只从路由表来**，门坐标取
+        `_original.door_x/door_y`（UTY 来自第65轮实例表；`uty_link` 是本项目设计）。
+    口径（与 Deltarune 门同款：**查得到目标才建，不造假门**）：
+      · `when_src` / `to` 缺一 ⇒ 跳过并记日志；
+      · 门坐标缺失 / 非 int ⇒ 跳过并记日志（不拿 (0,0) 顶替）；
+      · key = `<sid>#route:<when_src>@<x>,<y>` —— 同房多扇 `obj_doorway` 各是各的
+        （`_soul_prop_index` 认不出这种 key ⇒ 宿主回退用 `prop.pos`，见
+        `main._prop_room_pos` 第②路）。
+    """
+    if isinstance(scene, dict):
+        sid = scene.get('scene_id')
+    else:
+        sid = getattr(scene, 'scene_id', None)
+    if not isinstance(sid, str) or not sid:
+        return []
+    out = []
+    for r in _route_edges_of_kind(routes, sid, VIRTUAL_DOOR_KINDS):
+        o = r.get('_original') or {}
+        src = r.get('when_src')
+        to = r.get('to')
+        if not (isinstance(src, str) and src and isinstance(to, str) and to):
+            _log.info('虚拟门 %s 缺 when_src/to ⇒ 不建（不造假门）', sid)
+            continue
+        xy = _door_xy_of(o)
+        if xy is None:
+            _log.info('虚拟门 %s（%s）缺门坐标 ⇒ 不建（不猜）', sid, src)
+            continue
+        out.append(DoorProp('%s#route:%s@%d,%d' % (sid, src, xy[0], xy[1]),
+                            src=src, door_letter=None, target_scene=to,
+                            on_enter=on_enter, present=present, bus=bus,
+                            pos=xy))
+    return out
+
+
+def build_elevator_props(scene, routes, on_ride=None, present=None, bus=None):
+    """★★★ 第225轮：`elevator_link` 边 → `ElevatorProp`（按 E 乘电梯）。
+
+    与虚拟门同款：目标只从路由表来、坐标取 `_original.door_x/door_y`、
+    缺 `on_ride` ⇒ **不建**（建出来只会是"按了没反应"的假电梯）。
+    """
+    if isinstance(scene, dict):
+        sid = scene.get('scene_id')
+    else:
+        sid = getattr(scene, 'scene_id', None)
+    if not isinstance(sid, str) or not sid:
+        return []
+    out = []
+    for r in _route_edges_of_kind(routes, sid, ELEVATOR_KINDS):
+        o = r.get('_original') or {}
+        src = r.get('when_src')
+        to = r.get('to')
+        if not (isinstance(src, str) and src and isinstance(to, str) and to):
+            _log.info('电梯边 %s 缺 when_src/to ⇒ 不建（不造假电梯）', sid)
+            continue
+        xy = _door_xy_of(o)
+        if xy is None:
+            _log.info('电梯边 %s（%s）缺坐标 ⇒ 不建（不猜）', sid, src)
+            continue
+        if on_ride is None:
+            _log.info('电梯 %s 没接 on_ride ⇒ 不建（不造假电梯）', sid)
+            continue
+        direction = o.get('direction') if o.get('direction') in ('up', 'down') else 'up'
+        out.append(ElevatorProp('%s#route:%s@%d,%d' % (sid, src, xy[0], xy[1]),
+                                src=src, target_scene=to, direction=direction,
+                                on_ride=on_ride, present=present, bus=bus,
+                                pos=xy))
+    return out
+
+
+class ElevatorProp(PropInteractable):
+    """★★★ 第225轮：Outertale 电梯 —— 按 E 乘梯（74800ms 动画后换房）。
+
+    与 `DoorProp` 的差别只有一处：**不立刻换房** —— 交给宿主 `on_ride(target, direction)`，
+    宿主播完 `elevator_ride` 的四拍（门合 800 / 上升 72000 / 到顶 1200 / 门开 800）
+    再 `request_scene_transition`。所以 `on_interact` 返回 True = "乘坐已启动"。
+    """
+
+    def __init__(self, key, src, target_scene=None, direction='up',
+                 on_ride=None, present=None, bus=None, pos=None):
+        PropInteractable.__init__(self, key, src, 'elevator', bus=bus)
+        self.target_scene = target_scene
+        self.direction = direction
+        self.on_ride = on_ride
+        self.present = present
+        self.pos = pos
+
+    def on_interact(self, actor=None):
+        target = self.target_scene
+        if not target:
+            _log.info('电梯 %s 没有通向任何已登记场景（原地不动，如实返回 False）',
+                      self.src)
+            return False
+        if self.on_ride is None:
+            _log.warning('电梯 %s 没接 on_ride ⇒ 如实返回"没发生"', self.key)
+            return False
+        ok = bool(self.on_ride(target, self.direction))
+        if not ok:
+            _log.info('电梯 %s 通向 %s 但乘坐未启动（保持当前场景）', self.src, target)
+            return False
+        return True
 
 
 class DoorProp(PropInteractable):

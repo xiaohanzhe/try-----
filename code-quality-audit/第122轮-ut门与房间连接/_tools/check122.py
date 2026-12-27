@@ -77,7 +77,15 @@ def _json(p):
 ZONE = _json(os.path.join(SCENES, '_zone.ut.rooms.json'))['scenes']
 ROUTES = _json(os.path.join(SCENES, '_routes.json'))
 _RL = ROUTES.get('routes') or []
-UT = [r for r in _RL if str((r or {}).get('when_scene') or '').startswith('ut.')]
+# ★★★ 第225轮：选择器**收窄**为「ut 内部边」（两端都在 ut）——
+#   第225轮新增了 ut→uty 对接（`uty_link`，10 条）与 ut→outertale 电梯
+#   （`elevator_link`，2 条）：它们的 `when_scene` 也以 `ut.` 开头，但**不是**
+#   ut 的门边（`work` 不是 `"ut"`、priority 在 9561+ 的新段）⇒ 不收窄的话
+#   A1（priority 连续无洞）与 A4（kind 只三种）会被这两族顶红。
+#   收窄后仍是原来那 525 条 ut 内部边（`to` 也以 `ut.` 开头）。
+UT = [r for r in _RL
+      if str((r or {}).get('when_scene') or '').startswith('ut.')
+      and str((r or {}).get('to') or '').startswith('ut.')]
 
 OBJS = set(r[1] for r in _rows(os.path.join(RAW, 'objmap_ut.txt'))
            if len(r) >= 5 and r[0] != 'GameObjects')

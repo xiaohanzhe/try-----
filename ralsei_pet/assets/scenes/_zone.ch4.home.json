@@ -165,6 +165,12 @@
      "sprite": "objs/spr_markerX_0.png",
      "src": "obj_markerX",
      "depth": 0
+    },
+    {
+     "pos": [84, 70],
+     "sprite": "objs/spr_darkdoor_0.png",
+     "src": "obj_dark_door",
+     "depth": 0
     }
    ]
   },

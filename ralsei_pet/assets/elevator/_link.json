@@ -163,15 +163,13 @@
   "count": 15
  },
  "wiring": {
-  "status": "spec_only",
-  "not_yet": [
-   "ut 侧房间还没作为场景登记进 assets/scenes/_index.json（该索引目前只有 desktop + ch1~ch5）",
-   "Outertale 房间表未并入 ⇒ 上端只能停在 hub:ot",
-   "跨作品大图仍在 code-quality-audit/第66轮…/_evidence/bigmap66.json，产品侧寻路图 _room_graph.json 只有 Deltarune 五章",
-   "跨世界穿行规则（谁能走暗世界）属轮次 72，本轮不碰"
-  ],
+  "status": "wired",
+  "not_yet": [],
   "how_to_consume": "后续轮次把本条 link 作为「跨作品边」的证据源：lower 端 = ut:4，upper 端 = hub:ot，载体 = 电梯动画。",
-  "honesty_note": "写 spec_only 是刻意的 —— 本项目最贵的坑就是「函数写对了 ≠ 产品用上了」。"
+  "honesty_note": "写 spec_only 是刻意的 —— 本项目最贵的坑就是「函数写对了 ≠ 产品用上了」。",
+  "wired_round": 225,
+  "wired_by": "code-quality-audit/第225轮-光世界入口与UT融合/_tools/apply225.py + ralsei_pet/modules/elevator_ride.py + main._elevator_ride_start",
+  "wired_how": "`ut.rooms.room_area1` 的 `obj_elevator`（虚拟可交互物，`item_interact.ElevatorProp`）→ 74800ms 四拍动画（`elevator_ride.plan_ride`）→ `request_scene_transition` → `outertale.wastelands.w_start`；回程同一条 link 反向。路由：`_routes.json` 的 `elevator_link` 两条（priority 9568/9569）。"
  },
  "evidence": [
   "code-quality-audit/第71轮-电梯与跨作品贴图/_evidence/fetch71_ut.json",

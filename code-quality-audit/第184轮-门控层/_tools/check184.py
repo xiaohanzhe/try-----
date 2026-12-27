@@ -80,7 +80,10 @@ LETTER = u'W'
 _ADDED_185 = 2
 #: ★ 第186轮引账：ch1 五间接了 11 条出口边（priority 9100~9110）。同上，不动 2830。
 _ADDED_186 = 11
-EXPECT_ROUTES = 2830 + _ADDED_185 + _ADDED_186
+#: ★★★ 第225轮引账：光世界入口 6 + UTY 内部边 441 + UT↔UTY 对接 10 + Outertale 电梯 2
+#:   = 459 条（priority 9111~9569）。同上，2830 是第184轮当天的读数，不动。
+_ADDED_225 = 459
+EXPECT_ROUTES = 2830 + _ADDED_185 + _ADDED_186 + _ADDED_225
 EXPECT_GATES = 1
 TOTAL_CHECKS = 34
 
@@ -203,8 +206,8 @@ _GATEY = (u'when_gate', u'gate', u'when_flag', u'when_phase')
 _dirty = [r for r in ROUTES_L if isinstance(r, dict)
           and any(k in r for k in _GATEY)]
 check(u'A7 ★★ 本轮**没有**动任何 route 对象（带门控键的规则 0 条）；'
-      u'routes == 2830 + %d（第185轮账）+ %d（第186轮账）= %d 条'
-      % (_ADDED_185, _ADDED_186, EXPECT_ROUTES),
+      u'routes == 2830 + %d（第185轮账）+ %d（第186轮账）+ %d（第225轮账）= %d 条'
+      % (_ADDED_185, _ADDED_186, _ADDED_225, EXPECT_ROUTES),
       _dirty == [] and len(ROUTES_L) == EXPECT_ROUTES,
       u'脏规则 %d 条 / routes=%d' % (len(_dirty), len(ROUTES_L)))
 

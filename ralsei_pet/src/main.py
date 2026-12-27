@@ -652,6 +652,10 @@ from modules import plot_mark as plot_mark_mod
 #   src/main.py    → 组装（谁在球里 → 交给渲染计划）+ 触发入口（toggle_bubble）
 from modules import bubble_system as bubble_system_mod
 from modules import scene_render as scene_render_mod
+# ★★★ 第225轮：Outertale 电梯的乘坐动画（纯数据层：零 Qt、零项目内 import）。
+#   规格真源 = `assets/elevator/_link.json`（74800ms 四拍 / 60px/s × 72s = 4320px）。
+#   `main._update_scene_layer` 在乘坐期间用 `plan_ride()` **整段替换** plan。
+from modules import elevator_ride as elevator_ride_mod
 # ---- 道具 / 背包 / S 键菜单（第48轮）----------------------------------------
 # 用户口径：「可互动的道具也要做到可以互动；道具效果不可带出当前章节的场景；
 #   在其他场景使用非当前场景的道具就显示"一股神秘的力量阻止了你"；
@@ -7824,6 +7828,9 @@ class RalseiPet(QMainWindow):
                 #   靠它分流（`route_for_door(..., prev=)` → 规则里的 `when_prev`）。
                 #   取不到就是 None ⇒ 带 `when_prev` 的规则一律不参与，行为与之前逐字相同。
                 prev=self.__dict__.get('_scene_prev'),
+                # ★★★ 第225轮：Outertale 电梯 —— `elevator_link` 边 → `ElevatorProp`。
+                #   按 E 不立刻换房：先播 74800ms 乘坐动画（`_elevator_ride_start`）。
+                on_ride=self._elevator_ride_start,
             )
         except Exception:
             _log.exception('可交互物构建失败（本场景没有可交互物，不影响其它功能）')
@@ -10491,6 +10498,16 @@ class RalseiPet(QMainWindow):
                 # ★ 第201轮：桌面场景画布坐标空间 = 整块主屏（不是相机画面尺寸），
                 #   偏移 (0,0) —— 这样改写成屏幕坐标的门才能落在屏幕四边。
                 view = (int(sw), int(sh))
+            # ★★★ 第225轮：电梯乘坐期间 —— **整段替换** plan（320×240 固定演出，
+            #   见 `elevator_ride.plan_ride`）；不在乘坐中时走视觉叠加层
+            #   （`_extra_ops.json`：电梯外景 6 件 + 虚拟门的门贴图）。
+            _ride = self.__dict__.get('_elevator_ride')
+            if _ride:
+                _el = time.time() * 1000.0 - (_ride.get('t0') or 0.0)
+                plan = elevator_ride_mod.plan_ride(_el, view[0], view[1],
+                                                   _ride.get('direction') or 'up')
+            else:
+                plan = self._inject_extra_ops(plan, state, canvas)
             # ★ 画布尺寸 = 主屏物理尺寸（不随相机走）。
             #   ⚠️ 第110轮：这一次 resize 会被后面的 `set_plan` 覆盖（它按 `view`
             #     重设尺寸）⇒ **真正的整屏尺寸在 `set_plan` 之后**再铺一次
@@ -10578,6 +10595,160 @@ class RalseiPet(QMainWindow):
     # ------------------------------------------------------------------
     #  ★★★ 第109轮：原作式场景过渡（淡出 → 换房 → 淡入）
     # ------------------------------------------------------------------
+    # ------------------------------------------------------------------
+    #  ★★★ 第225轮：Outertale 电梯（74800ms 乘坐动画）
+    # ------------------------------------------------------------------
+    def _elevator_ride_start(self, target_scene, direction='up'):
+        """启动一次电梯乘坐（`item_interact.ElevatorProp.on_interact` 调它）。
+
+        行为（规格 = `assets/elevator/_link.json#interior.animation`）：
+          ① 记下 `t0` / 目标场景 / 方向（`up` = UT→Outertale，`down` = 回程）；
+          ② 之后每帧 `_advance_elevator_ride` 推进；`_update_scene_layer` 在乘坐期间
+             用 `elevator_ride.plan_ride(elapsed, view_w, view_h, direction)` 整段替换 plan；
+          ③ 满 74800ms ⇒ `request_scene_transition(target)`（淡出 → 换房 → 淡入）。
+
+        :return: 是否**接受**了这次乘坐（`True` = 动画已开始）。
+            · `False` = 已在乘坐中 / 场景过渡进行中 / 目标即当前场景 / 参数非法。
+        """
+        try:
+            if not isinstance(target_scene, str) or not target_scene:
+                return False
+            if self.__dict__.get('_elevator_ride'):
+                _log.info('电梯乘坐被忽略：已经在乘坐中')
+                return False
+            if self.__dict__.get('_scene_trans_active'):
+                _log.info('电梯乘坐被忽略：场景过渡进行中')
+                return False
+            if target_scene == self.__dict__.get('current_scene'):
+                return False
+            self._elevator_ride = {
+                't0': time.time() * 1000.0,
+                'target': target_scene,
+                'direction': 'down' if direction == 'down' else 'up',
+            }
+            _log.info('电梯乘坐开始 ⇒ %s（方向 %s，总时长 %d ms）',
+                      target_scene, self._elevator_ride['direction'],
+                      elevator_ride_mod.TOTAL_MS)
+            return True
+        except Exception:
+            _log.exception('电梯乘坐启动失败（已忽略）')
+            self._elevator_ride = None
+            return False
+
+    def _advance_elevator_ride(self, now_ms):
+        """每帧推进电梯乘坐（挂在 `update_movement` 的 30ms 节拍上）。
+
+        · 不在乘坐中 ⇒ 立刻返回（**零副作用**，不碰画布）；
+        · 到点（`elapsed >= TOTAL_MS`）⇒ 清状态 + `request_scene_transition(target)`；
+          过渡被拒（开关关 / 无画布 / 已在过渡中）⇒ 退回直接 `switch`（老行为）；
+        · 任何异常 ⇒ 安全收尾（清状态），绝不允许"卡在电梯里出不来"。
+        """
+        ride = self.__dict__.get('_elevator_ride')
+        if not ride:
+            return
+        try:
+            t0 = ride.get('t0') or now_ms
+            elapsed = now_ms - t0
+            if elapsed < elevator_ride_mod.TOTAL_MS:
+                return
+            target = ride.get('target')
+            self._elevator_ride = None
+            _log.info('电梯乘坐结束（%.0f ms）⇒ 换房 %s', elapsed, target)
+            ok = self.request_scene_transition(target)
+            if not ok:
+                try:
+                    scene = getattr(self, 'scene', None)
+                    if scene is not None and target:
+                        if scene.switch(target):
+                            self._possession_sync_world()
+                except Exception:
+                    _log.exception('电梯到点后直接换房失败（已忽略）')
+        except Exception:
+            _log.exception('电梯乘坐推进异常 ⇒ 立即收尾')
+            self._elevator_ride = None
+
+    def _load_extra_ops(self):
+        """★★★ 第225轮：读 `assets/scenes/_extra_ops.json`（UT/UTY/Outertale 的视觉叠加层）。
+
+        为什么另开一份文件而不是写进场景 `objects`：
+          · UT 的 `objects` 被 `check_objs121` **全量复算**钉死（实例表 + 原点表逐条相等）；
+          · UTY / Outertale 的 `objects` 被 `verify_objects44` 的守恒账钉死；
+          ⇒ 这三作的新增视觉（电梯外景 6 件 + 虚拟门的门贴图）走「只画不交互」的叠加层。
+        幂等（读一次缓存）；读不到 ⇒ 空表（叠加层不生效，**不抛**）。
+        """
+        if self.__dict__.get('_extra_ops_loaded'):
+            return self.__dict__.get('_extra_ops') or {}
+        self._extra_ops_loaded = True
+        out = {}
+        try:
+            import json
+            path = os.path.join(project_root, 'assets', 'scenes', '_extra_ops.json')
+            with open(path, 'r', encoding='utf-8') as fh:
+                raw = json.load(fh)
+            sc = raw.get('scenes') if isinstance(raw, dict) else None
+            if isinstance(sc, dict):
+                for sid, ops in sc.items():
+                    if isinstance(ops, list):
+                        out[str(sid)] = [o for o in ops if isinstance(o, dict)]
+        except Exception as e:
+            _log.warning('_extra_ops.json 读取失败（叠加层不生效）: %s', e)
+        self._extra_ops = out
+        return out
+
+    def _inject_extra_ops(self, plan, state, canvas):
+        """把 `_extra_ops.json` 里当前场景的叠加层指令插进 plan（背景之后、物件之前）。
+
+        坐标口径与 `scene_render.plan_frame` 完全一致：`camera.to_view(pos)` × `scale`。
+        任何异常 ⇒ 原样返回 plan（叠加层坏了不许拖垮整帧）。
+        """
+        try:
+            sid = getattr(state, 'scene_id', None)
+            ops = (self._load_extra_ops() or {}).get(sid)
+            if not ops:
+                return plan
+            cam = self.__dict__.get('_scene_camera')
+            if cam is None:
+                return plan
+            scale = cam.scale if cam.scale > 0 else 1.0
+            extra = []
+            for o in ops:
+                pos = o.get('pos')
+                if not (isinstance(pos, (list, tuple)) and len(pos) == 2):
+                    continue
+                v = cam.to_view((float(pos[0]), float(pos[1])))
+                if v is None:
+                    continue
+                name = o.get('sprite')
+                size = (1, 1)
+                if isinstance(name, str) and name:
+                    try:
+                        got = canvas.assets.sprite_size(name)
+                        if isinstance(got, (list, tuple)) and len(got) == 2:
+                            size = (max(1, int(round(got[0] * scale))),
+                                    max(1, int(round(got[1] * scale))))
+                    except Exception:
+                        size = (1, 1)
+                extra.append({
+                    'kind': 'obj',
+                    'name': name if isinstance(name, str) else None,
+                    'rect': (int(round(v[0] * scale)), int(round(v[1] * scale)),
+                             size[0], size[1]),
+                    'depth': o.get('depth'),
+                    'alpha': 1.0,
+                    'room_known': True,
+                })
+            if not extra:
+                return plan
+            # 插在「背景/底色/占位」之后、「物件」之前（叠加层 = 房间里的东西）
+            idx = 0
+            for i, it in enumerate(plan or []):
+                if it.get('kind') in ('room_fill', 'bg', 'placeholder'):
+                    idx = i + 1
+            return list(plan[:idx]) + extra + list(plan[idx:])
+        except Exception as e:
+            _log.debug('叠加层注入失败（已忽略）: %s', e)
+            return plan
+
     def request_scene_transition(self, scene_id, on_done=None):
         """发起一次**带过渡**的场景切换请求（用户可见入口应走这里）。
 
@@ -11587,6 +11758,9 @@ class RalseiPet(QMainWindow):
         # ★ 不在过渡中时本调用**立即返回**（`_scene_trans_state is None`）⇒
         #   零行为变化，既有判据不受影响。
         self._advance_scene_transition(current_time * 1000.0)
+        # ★★★ 第225轮：电梯乘坐（74800ms 四拍）—— 与场景过渡同拍推进；
+        #   不在乘坐中时本调用**立即返回**（零行为变化）。
+        self._advance_elevator_ride(current_time * 1000.0)
         # ★★★ 第118轮（第219轮移植）：**每帧驱动可交互物的 `update()`**（释放全局交互锁）。
         self._tick_item_props()
 

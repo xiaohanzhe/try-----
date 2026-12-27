@@ -1768,6 +1768,12 @@
      "sprite": "objs/spr_papersit_0.png",
      "src": "obj_fallpaper",
      "depth": 600000
+    },
+    {
+     "pos": [300, 120],
+     "sprite": "objs/spr_darkdoor_0.png",
+     "src": "obj_dark_door",
+     "depth": 0
     }
    ]
   },

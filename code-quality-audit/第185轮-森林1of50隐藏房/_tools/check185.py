@@ -68,7 +68,10 @@ EXPECT_ROUTES = 2832
 #: ★★★ 第186轮引账：ch1 五间「进得去出不来」接了 11 条出口边（priority 9100~9110）⇒ 2843。
 #:   ★ 不把 2832 改掉：那是"第185轮当天的路由数"的历史事实，只叠一笔新账。
 _ADDED_186 = 11
-EXPECT_ROUTES_NOW = EXPECT_ROUTES + _ADDED_186
+#: ★★★ 第225轮引账：光世界入口 6 + UTY 内部边 441 + UT↔UTY 对接 10 + Outertale 电梯 2
+#:   = 459 条（priority 9111~9569）。同上，2832 是第185轮当天的读数，不动。
+_ADDED_225 = 459
+EXPECT_ROUTES_NOW = EXPECT_ROUTES + _ADDED_186 + _ADDED_225
 #: ★★★ 两条**手工边**的 priority 必须在 `gen_routes44.py` 的生成区间（110 + ord*BAND + k，
 #: 实测占满 7850~8262）**之外**。第一版取的 7900/7901 是错的：`7901` 早被
 #: `ch5.flower_castle.dw_fcastle_gloves_tower` 的 Any 门占着（第172轮补的那条），
@@ -190,8 +193,9 @@ _bad_sp = [(o.get('sprite'),) for o in _all_objs
 check(u'A6 两个场景引用的贴图**逐个**真实存在（含 bake_sale 独立文件那 10 个）',
       bool(_all_objs) and not _bad_sp, u'共 %d 个 / 缺=%r' % (len(_all_objs), _bad_sp))
 
-check(u'A7 routes 总数 == 2832 + %d（第186轮账）= %d（原 2830 + 2 + 11）'
-      % (_ADDED_186, EXPECT_ROUTES_NOW), len(RT) == EXPECT_ROUTES_NOW,
+check(u'A7 routes 总数 == 2832 + %d（第186轮账）+ %d（第225轮账）= %d'
+      u'（原 2830 + 2 + 11 + 459）'
+      % (_ADDED_186, _ADDED_225, EXPECT_ROUTES_NOW), len(RT) == EXPECT_ROUTES_NOW,
       u'实测=%d' % len(RT))
 
 

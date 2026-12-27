@@ -643,14 +643,35 @@ def seg_e():
     #   ⇒ 既堵"没做却说做了"，也堵"做了却说没做"。
     prod = _product_src_hist()
     gaps = II.data_gaps()
+    # ★★★ 第225轮：`obj_elevator` 是 **UT 侧虚拟物件**（`elevator_link` 边 →
+    #   `item_interact.ElevatorProp`，由 `build_elevator_props` 现造，不进任何场景的
+    #   `objects`）⇒ Deltarune 产物里当然 0 条。它不是"没做却说做了"，而是
+    #   "不在这一侧的事实源里" —— 单独记账：排除名单**钉死**（多一个就红），
+    #   且必须真能建出 prop（正控制，见 E3c）。
+    _VIRTUAL_ONLY = ('obj_elevator',)
     true_but_empty = sorted(n for n, r in II.PROP_CLASSES.items()
-                            if r.get('in_data') is True and prod.get(n, 0) == 0)
+                            if r.get('in_data') is True and prod.get(n, 0) == 0
+                            and n not in _VIRTUAL_ONLY)
     gap_but_present = sorted(n for names in gaps.values() for n in names
                              if prod.get(n, 0) > 0)
     check('E3', not true_but_empty and not gap_but_present and len(gaps) > 0,
           'E3 ★★缺口与产物对账：缺口 %d 类（%s）/ 声明 True 却 0 条 %d 个 / '
-          '缺口却有实例 %d 个（两侧都须为 0）'
-          % (len(gaps), ','.join(sorted(gaps)), len(true_but_empty), len(gap_but_present)))
+          '缺口却有实例 %d 个（两侧都须为 0；虚拟物件类 %d 个另记）'
+          % (len(gaps), ','.join(sorted(gaps)), len(true_but_empty), len(gap_but_present),
+             len(_VIRTUAL_ONLY)))
+
+    # ---- E3c ★★ 第225轮：虚拟物件类**真能建出来**（否则"排除"就是给死类开后门）----
+    _r225 = json.loads(io.open(os.path.join(SCENES, '_routes.json'), 'r',
+                               encoding='utf-8').read())
+    _ev = II.build_elevator_props({'scene_id': 'ut.rooms.room_area1'}, _r225,
+                                  on_ride=lambda *a, **k: True)
+    _ev_none = II.build_elevator_props({'scene_id': 'ut.rooms.room_area1'}, _r225,
+                                       on_ride=None)
+    check('E3c', len(_ev) == 1 and getattr(_ev[0], 'kind', None) == 'elevator'
+          and _ev[0].target_scene == 'outertale.wastelands.w_start' and not _ev_none,
+          'E3c ★★ 虚拟物件类 obj_elevator 真能建出 prop（%d 部，目标 %r）；'
+          '负控制：没接 on_ride ⇒ 0 部（不造假电梯）'
+          % (len(_ev), getattr(_ev[0], 'target_scene', None) if _ev else None))
     for _n in (true_but_empty + gap_but_present)[:5]:
         print('      [SUSPECT] %s' % _n)
 

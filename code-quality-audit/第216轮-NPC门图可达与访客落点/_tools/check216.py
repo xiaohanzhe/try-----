@@ -216,8 +216,11 @@ check('A8 34 人可达集全非空（连 dumpster 也至少有自己家）',
 UNION = set()
 for r in REACH.values():
     UNION |= set(r)
-check('A9 34 人门图可达并集 == 328',
-      len(UNION) == 328, 'union=%d' % len(UNION))
+#: ★★★ 第225轮：光世界入口 6 条（ch1 校门/储物间 + ch2~5 各一条）把光世界与暗世界
+#:   接通 ⇒ 门图可达并集 328 → **365**、单人最大 60 → **66**（asgore：从 ch1 光世界
+#:   经校门入口进暗世界）。这是新边带来的**预期后果**，不是回归（A4~A8 仍逐条过）。
+check('A9 34 人门图可达并集 == 365（第225轮 +37：光世界入口把两界接通）',
+      len(UNION) == 365, 'union=%d' % len(UNION))
 check('A10 单人规模锚点：dumpster=1 / ralsei=8 / spamton=60',
       len(REACH.get('dumpster') or []) == 1
       and len(REACH.get('ralsei') or []) == 8
@@ -225,9 +228,9 @@ check('A10 单人规模锚点：dumpster=1 / ralsei=8 / spamton=60',
       'dumpster=%d ralsei=%d spamton=%d' % (
           len(REACH.get('dumpster') or []), len(REACH.get('ralsei') or []),
           len(REACH.get('spamton') or [])))
-check('A11 规模区间 == [1, 60]',
+check('A11 规模区间 == [1, 66]（第225轮上限 60 → 66：asgore 经光世界入口进暗世界）',
       min(len(r) for r in REACH.values()) == 1
-      and max(len(r) for r in REACH.values()) == 60,
+      and max(len(r) for r in REACH.values()) == 66,
       'min=%d max=%d' % (min(len(r) for r in REACH.values()),
                          max(len(r) for r in REACH.values())))
 # 可达并集 328 间全部有原作几何（访客落点不会因无几何而放错）

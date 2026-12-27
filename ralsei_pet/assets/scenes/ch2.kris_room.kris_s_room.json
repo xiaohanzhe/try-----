@@ -70,6 +70,12 @@
       "sprite": "objs/spr_interactable_0.png",
       "src": "obj_readable_room1",
       "depth": 0
+    },
+    {
+      "pos": [232, 144],
+      "sprite": "objs/spr_darkdoor_0.png",
+      "src": "obj_dark_door",
+      "depth": 0
     }
   ],
   "anchors": {},

@@ -64,8 +64,8 @@
     "check105": {
       "exit": 0,
       "fail": 0,
-      "pass": 52,
-      "sha256": "2eac3dafdc4bf804d9ffc03eba94a5c74ff3eaec2ea93a54a501b4a752c42065"
+      "pass": 53,
+      "sha256": "5f3daaaedd0f466ca4f5076f89285d691d4724de4fb12edf8ac7157c8463261f"
     },
     "check106": {
       "exit": 0,
@@ -77,13 +77,13 @@
       "exit": 0,
       "fail": 0,
       "pass": 80,
-      "sha256": "424cf7c3309959a1c194a9574dd691cd763a53a58c400ee6f8cf25c6c7b39b1e"
+      "sha256": "40ae184a1204b83c29cc0109d55dd44aafa5a7724de1836abcd82989eb670aae"
     },
     "check109": {
       "exit": 0,
       "fail": 0,
       "pass": 27,
-      "sha256": "91f0fa89ccc1cd8d41ac9acd9ac495060955e9e1abea622d0065fc243d639809"
+      "sha256": "5b5f0f71cb0fb737ff3c23d32b14201b98a7df83c66a33e6f98c285b1c389918"
     },
     "check111": {
       "exit": 0,
@@ -185,19 +185,19 @@
       "exit": 0,
       "fail": 0,
       "pass": 25,
-      "sha256": "1a49db8b0b75f007da233c20d4ceea0a013f5e2aa36941337f8058a923fc8160"
+      "sha256": "fc29a26cbda84d8c2a52129f147939451e1814be3b7efdcd573cb487782a229e"
     },
     "check125": {
       "exit": 0,
       "fail": 0,
       "pass": 30,
-      "sha256": "993bee74053b02e95165ad8a8ad1225c3401290c7cf383afbc76126a559d7d8f"
+      "sha256": "93d97befd24c5c17b9483271859142922879b4392620809464debc1d8331f993"
     },
     "check126": {
       "exit": 0,
       "fail": 0,
       "pass": 35,
-      "sha256": "334fe1608ba34b2621eadd024cba814e12bac2a9efaabaa333ba35a9fc17da6b"
+      "sha256": "83672b0b2d9421d3c7fed29923e00f88fe806adb40f6d4e57fb03390f4e0aa92"
     },
     "check127": {
       "exit": 0,
@@ -323,7 +323,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 33,
-      "sha256": "5284574650a3579a39b63debcc37b982a9c028b8e852507aaeb6855e1e60b44f"
+      "sha256": "35ffc373c39d3890e434798d0a90a85ac38c9fbb74395c0c14415af43114a27e"
     },
     "check150": {
       "exit": 0,
@@ -431,43 +431,43 @@
       "exit": 0,
       "fail": 0,
       "pass": 42,
-      "sha256": "8306fe9a9c88f88a42b7473c7bd5242edf3fc33f856eba916a8d8a5da607c849"
+      "sha256": "6ef973609bd0522d2dda78c3edddf08e55541bf925f4302e07db65300a9dc7c1"
     },
     "check169": {
       "exit": 0,
       "fail": 0,
       "pass": 18,
-      "sha256": "ea9baeed9c6b38a43f43ee39aa391187fd7fa007f8b141d0905723191e546b23"
+      "sha256": "5f9069a457bf875bf18d8c4c29f4b3eb80b3c6b32325c1b24b54445974e19e31"
     },
     "check170": {
       "exit": 0,
       "fail": 0,
       "pass": 26,
-      "sha256": "8d1611f1c54fd73fdd6f6566ab470836573176932f7eb4e3fbfbf41832f6b32e"
+      "sha256": "a72dca7251276691b59a7c23e7fb61bf0f292583d406f6adeea3be9cb3e88b7d"
     },
     "check171": {
       "exit": 0,
       "fail": 0,
       "pass": 26,
-      "sha256": "2a5948c716139cc771f1d275dc580a17aea29e8be65247a12f2cb92584fe8a3f"
+      "sha256": "d7e6696dc917746238e581213f207bde2b053926789e2003501f5111b054cce1"
     },
     "check172": {
       "exit": 0,
       "fail": 0,
-      "pass": 34,
-      "sha256": "1d99c69578e9a48ead8d5a6a425f8ac352f8cd1b77626b094cab3147841784af"
+      "pass": 35,
+      "sha256": "5adbdcf94017cb9a9d0840cb3c0bde959c28a9d006d65cf856663c09952f5a43"
     },
     "check173": {
       "exit": 0,
       "fail": 0,
       "pass": 42,
-      "sha256": "73c975b63a577eb1acb44b949f6c08108c83b4ca051927f483b9168643edc0ca"
+      "sha256": "1e1282cc2726d8c710465df7a5544c94f937e592fa9e0bf7d5eb8e858a7aa04a"
     },
     "check174": {
       "exit": 0,
       "fail": 0,
       "pass": 39,
-      "sha256": "475f1b1e4ac9936ef68884cd6095576b9ee7b34df72b1205269ac7fd8d270d90"
+      "sha256": "007c006778f5c42c2d02642fea55595ea4c86abecb341c3201b095a316c2198f"
     },
     "check175": {
       "exit": 0,
@@ -479,7 +479,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 32,
-      "sha256": "b240a13e2c3b86bfc6c73783bdf7acf0c1f74dd551b29bdba8ead084bed6407d"
+      "sha256": "c009c8fb87e16aa7a41fca761abb7de9b9e104b872093f84f2328011981d0441"
     },
     "check177": {
       "exit": 0,
@@ -503,37 +503,37 @@
       "exit": 0,
       "fail": 0,
       "pass": 41,
-      "sha256": "29c4647a2b761d1ad1ad2770e4bf703e5e0f585a6d96a2f9b5e6487e8d78da68"
+      "sha256": "465445dc810c2854cc0274bb1577dbeeb36b4a8e85d41a26dd04fa3ec9b1411b"
     },
     "check182": {
       "exit": 0,
       "fail": 0,
       "pass": 32,
-      "sha256": "f08cc30c1670f28aab15030d44645477b73928cc93753921dd4f83917c48a6e3"
+      "sha256": "99cadf444def2f585b04b32f90f289bc474cb9b400e3b6817eb6a53893fe7035"
     },
     "check183": {
       "exit": 0,
       "fail": 0,
       "pass": 26,
-      "sha256": "f282750d5e77cbf5d7067e56bfc2217fea7aabce0a5d74b2556560a24a5b297a"
+      "sha256": "86ce70896d5aaa227fb9dfd7d82d0f98057c714ddaa136aefab95ba81361da05"
     },
     "check184": {
       "exit": 0,
       "fail": 0,
       "pass": 34,
-      "sha256": "4f7568fdc0bd632b78992193dfaf2b44a2d04b0a4b7f2abb5530cdb96ed3aea4"
+      "sha256": "9b7fc804e8251c3a89ddc58c0164cb071dfb20079c3a2938c7de2fd843699dbb"
     },
     "check185": {
       "exit": 0,
       "fail": 0,
       "pass": 41,
-      "sha256": "9ed0907e2d351527626b651dfd313f7102cacb36ea27485f43db8291bdd7a4f0"
+      "sha256": "9488dd035e262febb7645e78dd48379de64ff17d350e49f0bf545820ecf56fad"
     },
     "check186": {
       "exit": 0,
       "fail": 0,
       "pass": 33,
-      "sha256": "dc49994d2ddfedb3e3ff9dec54d17f0f08db2efe45ae0bb270b962c106de6138"
+      "sha256": "683c7e40fceafd63ac8e5c96d95a69990fe868402071e53f81fcf13f49ed1898"
     },
     "check187": {
       "exit": 0,
@@ -557,7 +557,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 57,
-      "sha256": "235d95b0df3cb67baec17d84dcc1e5bdea5fe149e903413363cce46e9fc8d606"
+      "sha256": "c51ebaca4fdee6176cc30a0ec80e76da8149c1cbe66a02631066a9fcd0dc06e0"
     },
     "check190b": {
       "exit": 0,
@@ -569,7 +569,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 69,
-      "sha256": "463141e2463c7af5c8649e6a575f874fb66e1864598d30950b7653d745466d8e"
+      "sha256": "041fba81ba4258bf09e0e29c5f31a4c73d767b35113d2aae58b64df883e104a0"
     },
     "check192": {
       "exit": 0,
@@ -587,7 +587,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 23,
-      "sha256": "9242be620e03c1ed5fe1dfe9ecb4957b83a0e981ae5eff88aca7272345912238"
+      "sha256": "fbabab4be522f1a1cbbd868d8679f8e4d1193cbc175f2c511fcb851f7481d053"
     },
     "check196": {
       "exit": 0,
@@ -617,7 +617,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 50,
-      "sha256": "e4e6f033df35b9f1fd9372daa89c3c159a3a77764a4f2dc84704676b3337c8fc"
+      "sha256": "2ba4636d379308122d26dd86f9bfd841eb6523274371d10202163db41dcaf79d"
     },
     "check220": {
       "exit": 0,
@@ -629,13 +629,19 @@
       "exit": 0,
       "fail": 0,
       "pass": 38,
-      "sha256": "7410b2cf7bb8d308dc1186d92ea4ac148848299bc16dc01b2fffbc1c8c0e6e7d"
+      "sha256": "b36ff421816db6383b27c0e37994918d01b40d6357f71213f2466bc6b0079d0d"
     },
     "check223": {
       "exit": 0,
       "fail": 0,
       "pass": 20,
       "sha256": "c4c48380e5309a40e334412b0a2956e78461c8f10d9026b9a2c4ca36b871bc1f"
+    },
+    "check225": {
+      "exit": 0,
+      "fail": 0,
+      "pass": 47,
+      "sha256": "f2b5d40adf2ed3950abe9ba929dc559be09924d6b52c62ff5f4eb06aa063f771"
     },
     "check67": {
       "exit": 0,
@@ -647,7 +653,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 33,
-      "sha256": "50f2174f15ff795129721d3b5f4357dfff4555b2adbd12d9f7184144b5eb76c4"
+      "sha256": "c45ab2d391e1574027114ca5e25a65e3ba2712c45ac7435b53a29103024037d2"
     },
     "check72": {
       "exit": 0,
@@ -832,14 +838,14 @@
     "check_objs121": {
       "exit": 0,
       "fail": 0,
-      "pass": 18,
-      "sha256": "1fb98a939e90f50531abf519b4f43366d8853d90d03330ee83512e30bb22a6cb"
+      "pass": 19,
+      "sha256": "52eac9c1b9e014cb75cbe2966bbfd21411ef6b329de031ab2374f71858c8800c"
     },
     "check_r0_76": {
       "exit": 0,
       "fail": 0,
       "pass": 39,
-      "sha256": "4328e66a20836d9559898280b7525509c600e496ed8d49c4edb016d30048e1ab"
+      "sha256": "b41527f4a35224b13e2c543639bd4e22c3c54e3ab4ae797c80e1a2180ba363b0"
     },
     "check_r4_76": {
       "exit": 0,
@@ -863,7 +869,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 36,
-      "sha256": "5d59a0719f81f01807f2792c64905a3ce0af87f1b8e0bb01eff19c718bd20f56"
+      "sha256": "5c4c88b79dc5a528e1389c3b81064f3f81ce299f36860d72f0806f838dd350c5"
     },
     "companion_round46": {
       "exit": 0,
@@ -892,14 +898,14 @@
     "items_round48": {
       "exit": 0,
       "fail": 0,
-      "pass": 54,
-      "sha256": "4120cd9ea2ed453244955404526b8eb032563db332696606b3653f1c63a21bef"
+      "pass": 55,
+      "sha256": "958b5e0660dd12775da6095091828ce0921fd4858bffaddd7ce634b267ac9dc6"
     },
     "items_round68": {
       "exit": 0,
       "fail": 0,
       "pass": 23,
-      "sha256": "0874754ae9d976ce0d2c95f12e0245508772ba126cb895c139c2aeed8b5df1ce"
+      "sha256": "d657c16fb1bf2ba618b0a44660c3c47151721a7f0ad9f612e1e05c11a646186b"
     },
     "model_conc57": {
       "exit": 0,
@@ -929,7 +935,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 20,
-      "sha256": "0ded84f4d35e165a04ee1148eb9d739936a5223eca9e6035df7fca5e73d73302"
+      "sha256": "92b8f3ad4dee84407546556fac98188f761055bb04e934f0ad06580436cd6b64"
     },
     "pathfind_round45": {
       "exit": 0,
@@ -1036,8 +1042,8 @@
     "round5_smoke": {
       "exit": 0,
       "fail": 0,
-      "pass": 79,
-      "sha256": "d3f3ae54cef118bdb9ca5c762c7b439a12e9df5c9c05983a44f2e78449050cf4"
+      "pass": 80,
+      "sha256": "cd84b510dd44f2b4c4c718998e47fe58b92ab3247c5fc7c23d41b3234f6281dd"
     },
     "round5_verify": {
       "exit": 0,
@@ -1097,7 +1103,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 26,
-      "sha256": "6c9f1cb17bb94eb057ad992658d35d89f032cab03a61741b44c5867bb3a062e8"
+      "sha256": "28551d3a001449343205dc35164be1f5c93dcbe9f5a1173ca367bcc113968063"
     },
     "s1_anim_miss": {
       "exit": 0,
@@ -1138,8 +1144,8 @@
     "scene_route_original": {
       "exit": 0,
       "fail": 0,
-      "pass": 66,
-      "sha256": "4fa2b1081c0adb7374bc16d206dfbcd577fc3254f55047f3fd9185b235ce87be"
+      "pass": 68,
+      "sha256": "250a529937366837ab3342e374550081b93cb5b5cdcc0afaa53210cdab7860a5"
     },
     "scene_routing": {
       "exit": 0,
@@ -1187,7 +1193,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 108,
-      "sha256": "e15e649c32f33563cefd3b0ec6a26aad5a406a8603714a89e06a8feaf9ac2664"
+      "sha256": "487003f43f8631da8d253fecf8235868ffc29f1379aa1173aa6e78c98d8c1710"
     },
     "walk_round47": {
       "exit": 0,

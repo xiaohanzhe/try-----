@@ -75,7 +75,13 @@ def _rows(p):
 ZONE = _json(os.path.join(SCENES, '_zone.ut.rooms.json'))['scenes']
 ROUTES = _json(os.path.join(SCENES, '_routes.json'))
 RL = ROUTES.get('routes') or []
-UT = [r for r in RL if str((r or {}).get('when_scene') or '').startswith('ut.')]
+# ★★★ 第225轮：选择器**收窄**为「ut 内部边」（两端都在 ut）——
+#   第225轮新增 ut→uty 对接（`uty_link`）与 ut→outertale 电梯（`elevator_link`），
+#   它们的 `when_scene` 也以 `ut.` 开头但不是 ut 的门边（priority 9561+ 新段）
+#   ⇒ 不收窄的话 EXPECT_UT=525 / priority 连续 会被顶红。收窄后仍是原来那 525 条。
+UT = [r for r in RL
+      if str((r or {}).get('when_scene') or '').startswith('ut.')
+      and str((r or {}).get('to') or '').startswith('ut.')]
 SHIFT = [r for r in UT if (r.get('_original') or {}).get('kind') == 'ut_door_shift']
 
 CODES = _json(os.path.join(RAW, 'door_codes123.json'))['codes']
