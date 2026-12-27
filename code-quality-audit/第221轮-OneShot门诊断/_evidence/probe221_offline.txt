@@ -1,0 +1,96 @@
+== 0) 启动基线 ==
+scene='desktop' props=4 ['DoorProp:desktop#0', 'NikoHomeDoorProp:desktop#1', 'DoorProp:desktop#2', 'DoorProp:desktop#3']
+bus=locked=False holder=None
+== 1) 桌面 → 推 A 门（OneShot） ==
+desktop door rect keys=['desk_door_deltarune', 'desk_door_niko_home', 'desk_door_oneshot', 'desk_door_ut']
+A rect=(382, 0, 37, 47)
+2026-12-27 10:46:46 [WARNING] ralsei_pet.main — 场景 oneshot.mainline.INIT 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+2026-12-27 10:46:46 [INFO] ralsei_pet.main — 灵魂第一次到场景 oneshot.mainline.INIT ⇒ 按"宠物 + 原作偏移"出生
+2026-12-27 10:46:46 [INFO] ralsei_pet.main — 走动完成 ⇒ oneshot.mainline.INIT（主线 · 家/塔/终局、INIT）
+2026-12-27 10:46:46 [INFO] ralsei_pet.main — 交互 ⇒ 门(obj_doorA)（本场景共 4 件可交互物；桌面门 A（宠物↔门 屏幕间距 0 px））：发生了
+interact_scene_prop -> True scene='oneshot.mainline.INIT' props=0 []
+after tick: locked=False holder=None
+== 2) INIT 里再按一次 Z ==
+2026-12-27 10:46:46 [INFO] ralsei_pet.main — 交互请求：当前场景 oneshot.mainline.INIT 没有可交互物
+interact_scene_prop -> False scene='oneshot.mainline.INIT' props=0
+== 3) 直接去 Start / Livingroom / Bathroom ==
+2026-12-27 10:46:48 [INFO] ralsei_pet.main — 场景过渡开始 ⇒ oneshot.mainline.Start（淡出 267ms / 淡入 417ms）
+2026-12-27 10:46:48 [INFO] ralsei_pet.main — 走动请求已转为**带过渡**执行 ⇒ oneshot.mainline.Start
+2026-12-27 10:46:48 [WARNING] ralsei_pet.main — 场景 oneshot.mainline.Start 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+2026-12-27 10:46:48 [INFO] ralsei_pet.main — 灵魂第一次到场景 oneshot.mainline.Start ⇒ 按"宠物 + 原作偏移"出生
+2026-12-27 10:46:48 [INFO] ralsei_pet.main — 场景过渡换房 ⇒ oneshot.mainline.Start（成功）
+2026-12-27 10:46:48 [INFO] ralsei_pet.main — 走动完成 ⇒ oneshot.mainline.Start（主线 · 家/塔/终局、Start）
+2026-12-27 10:46:50 [INFO] ralsei_pet.main — 交互请求：当前场景 oneshot.mainline.Start 没有可交互物
+oneshot.mainline.Start: travel=True current='oneshot.mainline.Start' props=0 [] | Z->False
+2026-12-27 10:46:51 [INFO] ralsei_pet.main — 场景过渡开始 ⇒ oneshot.mainline.Livingroom（淡出 267ms / 淡入 417ms）
+2026-12-27 10:46:51 [INFO] ralsei_pet.main — 走动请求已转为**带过渡**执行 ⇒ oneshot.mainline.Livingroom
+2026-12-27 10:46:52 [WARNING] ralsei_pet.main — 场景 oneshot.mainline.Livingroom 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+2026-12-27 10:46:52 [INFO] ralsei_pet.modules.item_interact — 门 north door（字母 None）在场景 oneshot.mainline.Livingroom 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:52 [INFO] ralsei_pet.main — 灵魂第一次到场景 oneshot.mainline.Livingroom ⇒ 按"宠物 + 原作偏移"出生
+2026-12-27 10:46:52 [INFO] ralsei_pet.main — 场景过渡换房 ⇒ oneshot.mainline.Livingroom（成功）
+2026-12-27 10:46:52 [INFO] ralsei_pet.main — 走动完成 ⇒ oneshot.mainline.Livingroom（主线 · 家/塔/终局、Livingroom）
+2026-12-27 10:46:53 [INFO] ralsei_pet.main — 交互请求：当前场景 oneshot.mainline.Livingroom 没有可交互物
+oneshot.mainline.Livingroom: travel=True current='oneshot.mainline.Livingroom' props=0 [] | Z->False
+2026-12-27 10:46:55 [INFO] ralsei_pet.main — 场景过渡开始 ⇒ oneshot.mainline.Bathroom（淡出 267ms / 淡入 417ms）
+2026-12-27 10:46:55 [INFO] ralsei_pet.main — 走动请求已转为**带过渡**执行 ⇒ oneshot.mainline.Bathroom
+2026-12-27 10:46:55 [WARNING] ralsei_pet.main — 场景 oneshot.mainline.Bathroom 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+2026-12-27 10:46:55 [INFO] ralsei_pet.main — 灵魂第一次到场景 oneshot.mainline.Bathroom ⇒ 按"宠物 + 原作偏移"出生
+2026-12-27 10:46:55 [INFO] ralsei_pet.main — 场景过渡换房 ⇒ oneshot.mainline.Bathroom（成功）
+2026-12-27 10:46:55 [INFO] ralsei_pet.main — 走动完成 ⇒ oneshot.mainline.Bathroom（主线 · 家/塔/终局、Bathroom）
+2026-12-27 10:46:57 [INFO] ralsei_pet.main — 交互请求：当前场景 oneshot.mainline.Bathroom 没有可交互物
+oneshot.mainline.Bathroom: travel=True current='oneshot.mainline.Bathroom' props=0 [] | Z->False
+== 4) 纯数据面：build_props（真 routes）==
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door left（字母 None）在场景 oneshot.glen.Alula 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door right（字母 None）在场景 oneshot.glen.Alula 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 calamus door（字母 None）在场景 oneshot.glen.Birdhall 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door left（字母 None）在场景 oneshot.glen.Dock_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door left（字母 None）在场景 oneshot.glen.Dock_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door left（字母 None）在场景 oneshot.glen.Dock_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door left（字母 None）在场景 oneshot.glen.Dock_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door left（字母 None）在场景 oneshot.glen.Research_Station 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door left（字母 None）在场景 oneshot.glen.Research_Station 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door left（字母 None）在场景 oneshot.glen.Research_Station 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door left（字母 None）在场景 oneshot.glen.Research_Station 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door left（字母 None）在场景 oneshot.glen.Research_Station 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door left（字母 None）在场景 oneshot.glen.Research_Station 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door left（字母 None）在场景 oneshot.glen.Research_Station_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door left（字母 None）在场景 oneshot.glen.Research_Station_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 elevator door（字母 None）在场景 oneshot.mainline.Elevator 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 elevatordoor（字母 None）在场景 oneshot.mainline.Hallway 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 elevatordoor（字母 None）在场景 oneshot.mainline.Hallway_purp 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 north door（字母 None）在场景 oneshot.mainline.Livingroom 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 north door（字母 None）在场景 oneshot.mainline.Livingroom_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 west door L（字母 None）在场景 oneshot.mainline.Livingroom_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 west door R（字母 None）在场景 oneshot.mainline.Livingroom_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 elevator door（字母 None）在场景 oneshot.mainline.Summit 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 elevator door（字母 None）在场景 oneshot.mainline.Summit_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door（字母 None）在场景 oneshot.mainline.Water2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door GRAPHIC（字母 None）在场景 oneshot.refuge.1st_room 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 elevator doors（字母 None）在场景 oneshot.refuge.Elevator_Deck 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 elevator doors（字母 None）在场景 oneshot.refuge.Elevator_Deck_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 elevator doors（字母 None）在场景 oneshot.refuge.Elevator_Deck_3 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door 3（字母 None）在场景 oneshot.refuge.Hall1 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door 2（字母 None）在场景 oneshot.refuge.Hall1 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door 1（字母 None）在场景 oneshot.refuge.Hall1 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door6（字母 None）在场景 oneshot.refuge.Hall2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 Door5（字母 None）在场景 oneshot.refuge.Hall2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 door4（字母 None）在场景 oneshot.refuge.Hall2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 tower door right（字母 None）在场景 oneshot.refuge.Vendor_Street 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 elevator door left（字母 None）在场景 oneshot.refuge.locked_room 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 tower door right（字母 None）在场景 oneshot.refuge.locked_room 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 elevator door left（字母 None）在场景 oneshot.refuge.locked_room_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 tower door right（字母 None）在场景 oneshot.refuge.locked_room_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 countdown door（字母 None）在场景 oneshot.refuge.stairwell_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 countdown door（字母 None）在场景 oneshot.refuge.stairwell_3 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 elevator doors（字母 None）在场景 oneshot.refuge_ground.Elevator_Street 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 tower door right（字母 None）在场景 oneshot.refuge_ground.Elevator_Street 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 elevator doors（字母 None）在场景 oneshot.refuge_ground.Elevator_Street_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 tower door right（字母 None）在场景 oneshot.refuge_ground.Elevator_Street_2 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 tower door right（字母 None）在场景 oneshot.refuge_ground.Vendor_Street 查不到路由 ⇒ 不建（不造假门）
+2026-12-27 10:46:59 [INFO] ralsei_pet.modules.item_interact — 门 tower door right（字母 None）在场景 oneshot.refuge_ground.Vendor_Street_2 查不到路由 ⇒ 不建（不造假门）
+oneshot scenes=263  build_props 合计=0  有物场景=0
+  oneshot.mainline.INIT objects=0 classified_door=[]
+  oneshot.mainline.Start objects=4 classified_door=[]
+  oneshot.mainline.Livingroom objects=2 classified_door=['north door']
+  oneshot.mainline.Bathroom objects=2 classified_door=[]
+DONE
