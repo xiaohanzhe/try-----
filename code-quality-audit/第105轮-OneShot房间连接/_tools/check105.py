@@ -318,6 +318,31 @@ ok(not _map_bad,
    'B4 ★每条 oneshot 规则的 _original 与证据逐字段一致'
    '（map / 两端房名 / n_events；不符 %d: %s）' % (len(_map_bad), _map_bad[:3]))
 
+# ★★★ 第222轮（X3-A）：`_original.trigger` 回填 —— 逐条 == 证据里该边事件的 trigger。
+#   为什么守它：产品侧按 trigger 分流（0/1/2 建虚拟门、3=autorun 不造门）；填错一位
+#   就会"把自动传送当门"或"把门当自动"，且没有别的检查看这个字段。
+#   回填工具：`code-quality-audit/第222轮-落地X3虚拟门/_tools/backfill_trigger222.py`
+_trig_bad = []
+_trig_dist = {}
+for _r in _OS:
+    _e = _ev_by_pair.get((_r.get('when_scene'), _r.get('to')))
+    _o = _r.get('_original') or {}
+    _ts = set(x.get('trigger') for x in ((_e or {}).get('events') or []))
+    _want = _ts.pop() if len(_ts) == 1 else None
+    _got = _o.get('trigger')
+    _trig_dist[_got] = _trig_dist.get(_got, 0) + 1
+    if not (isinstance(_got, int) and not isinstance(_got, bool) and _got == _want):
+        _trig_bad.append('%s:trigger=%r≠%r' % (_r.get('when_door'), _got, _want))
+ok(not _trig_bad,
+   'B4b ★第222轮：每条 oneshot 规则的 _original.trigger == 证据该边事件的 trigger'
+   '（分布 %r；不符 %d: %s）' % (sorted(_trig_dist.items()), len(_trig_bad), _trig_bad[:3]))
+# —— 负控制：把一条规则的 trigger 改错成 99 ⇒ 同一个比较口径必须判为不符
+_first = _OS[0] if _OS else {}
+_fe = _ev_by_pair.get((_first.get('when_scene'), _first.get('to'))) or {}
+_fts = set(x.get('trigger') for x in (_fe.get('events') or []))
+_fwant = _fts.pop() if len(_fts) == 1 else None
+ok(99 != _fwant, 'B4c 负控制：把 trigger 改成 99 后与证据(%r)不符（有鉴别力）' % (_fwant,))
+
 _orphan = sorted(set(r.get('to') for r in _OS if r.get('to') not in os_scenes))
 ok(not _orphan,
    'B5 每条 oneshot 规则的目标场景都登记在 _index.json（无孤儿）%s'

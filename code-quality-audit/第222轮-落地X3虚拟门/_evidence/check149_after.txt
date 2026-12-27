@@ -1,0 +1,44 @@
+---- [判据点 1] A 显示切换调用点：恰好 4 处（精确集合） ----
+[PASS] A0 分母闸：`main.py` 真被扫到（函数数 ≥ 300，空扫不可能通过）    过闸=True（闸门 ≥300）
+[PASS] A1 显示切换宿主**精确等于**这 4 个（多一处/少一处都红 ⇒ 新增必须回来登记 §109.5）    got=[('_do_scene_transition_swap', ['switch']), ('_item_enter_scene', ['switch']), ('_oneshot_autorun_follow', ['switch']), ('_travel_commit', ['travel_to']), ('go_to_bed', ['switch'])]
+[PASS] A2 每个宿主的**通道**也对（`_travel_commit` 走 `travel_to`，其余走 `switch`）
+[PASS] A3 负控制：塞一个 `_probe_added` 后扫描器必须看得见它（证明 A1 不是写死的四元组）    新增键=['switch'] 原集合里有=False
+---- [判据点 2] B NPC 四模块：零处碰显示（且「不是不存在」） ----
+[PASS] B0 前置闸：四个 NPC 模块文件都在（否则"零命中"是文件不存在造成的）    缺=[]
+[PASS] B1 四个模块 `switch`/`travel_to` **零处**（口径②：NPC 自主移动不切显示）    [('npc_intent.py', False), ('npc_life.py', False), ('npc_placement.py', False), ('npc_roam.py', False)]
+[PASS] B2 正控制：同一扫描器在 NPC 上塞一个切换点**看得见**（证明 B1 不是瞎扫）    {'_probe': ['switch']}
+[PASS] B3 佐证：`npc_roam.step` 在位（NPC 确实会自主移动 ⇒「不切显示但≠不存在」成立）
+[PASS] B4 佐证：`npc_placement.step_bodies` / `target_point` 在位（摆位也在跑）
+---- [判据点 3] C 就寝闸：显示不在家 ⇒ 不切显示 ----
+[PASS] C0 `_bedtime_tick` 在位
+[PASS] C1 闸存在且形状是 `_cur and _cur != _home`    定位到=True
+[PASS] C2 闸在「标记 fired」**之前**（之后 = 今晚再也不试，闸等于失效）    在 fired 之前=True
+[PASS] C3 闸 body 的**最后一句**是 `return False`（只推迟，不往下走去睡）    Return
+[PASS] C4 `_cur` 用 `getattr(self, "current_scene", None)` 取（不走裸属性）
+[PASS] C5 `_home` 用 `getattr(self, "BEDTIME_HOME_SCENE", ...)` 取（同上）
+[PASS] C5b 夹具自检：`_bedtime_fired_date` 的声明点**唯一**（第一版假设它在 `__init__` 里 ⇒ 假红；本项目那块集中在 `init_movement`）    [('RalseiPet', 'init_movement')]
+[PASS] C6 `_bedtime_defer_logged` 的声明点与 `_bedtime_fired_date` **同处**（本项目纪律：状态位集中声明，别靠 getattr 兜底）    defer=[('RalseiPet', 'init_movement')] fired=[('RalseiPet', 'init_movement')]
+[PASS] C7 `go_to_bed` 的调用者**只有** `_bedtime_tick`（否则新路径绕过本闸）    ['_bedtime_tick']
+[PASS] C8 `_bedtime_tick` 的调用者**只有** `update_movement`（自动路径唯一）    ['update_movement']
+[PASS] C9 夹具自检：注入口的时刻确实在窗口内（不是"没到点"被误判成"闸生效"）    在窗口内=True
+2026-12-27 13:03:05 [INFO] ralsei_pet.main — [就寝] 显示在 dark_world（≠ desktop）：不切显示，回桌面再睡
+[PASS] C10 行为级：显示在 `dark_world` ⇒ **不就寝**（`go_to_bed` 未被调用）    r=False calls=[]
+[PASS] C11 只推迟：`_bedtime_fired_date` **仍为空**（标记了就再也不会试）    fired=None
+[PASS] C12 重复 tick 仍不标记（窗口内每 tick 都会重试）    r=False
+2026-12-27 13:03:05 [INFO] ralsei_pet.main — [就寝] 到点（目标 23:03），回房间睡觉
+[PASS] C13 行为级：显示**在家** ⇒ 照旧就寝（闸没把就寝关掉）    r=True calls=['bed'] fired='2026-10-12'
+2026-12-27 13:03:05 [INFO] ralsei_pet.main — [就寝] 到点（目标 23:03），回房间睡觉
+[PASS] C14 兼容老桩：**没有** `current_scene` ⇒ 沿用原逻辑去睡（不抛异常、不误挡）    r=True
+[PASS] C15 鉴别力自证：两桩除 `current_scene` 外完全一致，结果却相反 ⇒ 差异真来自该字段    cfg相等=True away=False home=True
+---- [判据点 4] D 口径③（可派任何角色去别世界办事）：**显式登记缺口** ----
+[PASS] D1 差事**已落地**（第150轮补上；红 = 被回滚）—— `npc_errand.py` 在 + `main.py` 有 errand 函数    模块在=True 有errand函数=True
+[PASS] D2 口径③ 的**现状已落盘登记**（`report149.md` 里同时出现 ③ / "差事" / "缺口"）    ③=True 差事=True 缺口=True
+---- [判据点 5] E 自检 ----
+[PASS] E1 无恒真判据（`check(..., True)` 0 处）    命中=无
+[PASS] E5 判据的 detail **不回显时相量**（无 `%d` 格式化、不引用行号）    命中=无
+[PASS] E2 判据名都是非空字面量（防"名字被拼空"）
+[PASS] E3 无 BOM
+[PASS] E4 零外部盘（只读仓库内文件）
+
+==============================================================================
+check149：PASS=33 FAIL=0

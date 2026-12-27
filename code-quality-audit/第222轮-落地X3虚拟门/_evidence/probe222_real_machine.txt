@@ -1,0 +1,40 @@
+screen 2560x1600
+launched pid 39428
+ready True
+ boot| 2026-12-27 13:03:53 [INFO] ralsei_pet.__main__ — 灵魂就绪：灵魂 (2475, 1488) 24x24 速度上限 180px/s；灵魂场景位置 0 个：
+pet before= (2384, 1374, 2537, 1478)
+pet after move= (1203, 4, 1356, 108)
+fg before= (16388326, 'WorkBuddy')
+force_fg: (True, True, False) fg after= (33691294, 'Ralsei Pet')
+pet after fg= (1203, 20, 1356, 124)
+fg after 0.6s= (33691294, 'Ralsei Pet')
+=== Z#1 新增 ===
+   2026-12-27 13:03:59 [WARNING] ralsei_pet.__main__ — 场景 oneshot.mainline.INIT 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+   2026-12-27 13:03:59 [INFO] ralsei_pet.__main__ — 灵魂第一次到场景 oneshot.mainline.INIT ⇒ 按"宠物 + 原作偏移"出生
+   2026-12-27 13:03:59 [WARNING] ralsei_pet.__main__ — 场景 oneshot.mainline.Start 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+   2026-12-27 13:03:59 [INFO] ralsei_pet.__main__ — 灵魂第一次到场景 oneshot.mainline.Start ⇒ 按"宠物 + 原作偏移"出生
+   2026-12-27 13:03:59 [INFO] ralsei_pet.__main__ — OneShot 纯自动房 oneshot.mainline.INIT：autorun ⇒ oneshot.mainline.Start（候选 5 条，取 priority 最小；成功）
+   2026-12-27 13:03:59 [INFO] ralsei_pet.__main__ — 走动完成 ⇒ oneshot.mainline.Start（主线 · 家/塔/终局、Start）
+   2026-12-27 13:03:59 [INFO] ralsei_pet.__main__ — 交互 ⇒ 门(obj_doorA)（本场景共 4 件可交互物；桌面门 A（宠物↔门 屏幕间距 0 px））：发生了
+=== Z#2 新增 ===
+   2026-12-27 13:04:04 [WARNING] ralsei_pet.__main__ — 场景 oneshot.mainline.Livingroom 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+   2026-12-27 13:04:04 [INFO] ralsei_pet.modules.item_interact — 门 north door（字母 None）在场景 oneshot.mainline.Livingroom 查不到路由 ⇒ 不建（不造假门）
+   2026-12-27 13:04:04 [INFO] ralsei_pet.__main__ — 灵魂第一次到场景 oneshot.mainline.Livingroom ⇒ 按"宠物 + 原作偏移"出生
+   2026-12-27 13:04:04 [INFO] ralsei_pet.__main__ — 走动完成 ⇒ oneshot.mainline.Livingroom（主线 · 家/塔/终局、Livingroom）
+   2026-12-27 13:04:04 [INFO] ralsei_pet.__main__ — 交互 ⇒ 门(south door)（本场景共 2 件可交互物；按灵魂位置选最近那件（距离 324 逻辑单位））：发生了
+   2026-12-27 13:04:06 [INFO] ralsei_pet.LocalAI — 本地 AI 流式请求失败（忽略）: HTTPConnectionPool(host='localhost', port=11434): Max retries exceeded with url: /v1/chat/completions (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x00000221E020CDD0>: Failed to estab
+=== Z#3 新增 ===
+   2026-12-27 13:04:08 [WARNING] ralsei_pet.__main__ — 场景 oneshot.mainline.Start 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+   2026-12-27 13:04:08 [INFO] ralsei_pet.__main__ — 灵魂回到场景 oneshot.mainline.Start 的原位置 (1295, 132)
+   2026-12-27 13:04:08 [INFO] ralsei_pet.__main__ — 走动完成 ⇒ oneshot.mainline.Start（主线 · 家/塔/终局、Start）
+   2026-12-27 13:04:08 [INFO] ralsei_pet.__main__ — 交互 ⇒ 门(north door)（本场景共 2 件可交互物；按灵魂位置选最近那件（距离 133 逻辑单位））：发生了
+   2026-12-27 13:04:10 [INFO] ralsei_pet.LocalAI — 本地 AI 流式请求失败（忽略）: HTTPConnectionPool(host='localhost', port=11434): Max retries exceeded with url: /v1/chat/completions (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x00000221E0295110>: Failed to estab
+=== Z#4 新增 ===
+   2026-12-27 13:04:11 [WARNING] ralsei_pet.__main__ — 场景 oneshot.mainline.Livingroom 判不出明/暗世界 ⇒ 道具域保持不变（当前=light）
+   2026-12-27 13:04:11 [INFO] ralsei_pet.modules.item_interact — 门 north door（字母 None）在场景 oneshot.mainline.Livingroom 查不到路由 ⇒ 不建（不造假门）
+   2026-12-27 13:04:11 [INFO] ralsei_pet.__main__ — 灵魂回到场景 oneshot.mainline.Livingroom 的原位置 (1295, 132)
+   2026-12-27 13:04:11 [INFO] ralsei_pet.__main__ — 走动完成 ⇒ oneshot.mainline.Livingroom（主线 · 家/塔/终局、Livingroom）
+   2026-12-27 13:04:11 [INFO] ralsei_pet.__main__ — 交互 ⇒ 门(south door)（本场景共 2 件可交互物；按灵魂位置选最近那件（距离 324 逻辑单位））：发生了
+final fg= (33691294, 'Ralsei Pet')
+exit 1
+DONE

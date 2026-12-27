@@ -129,6 +129,10 @@ EXPECT_SHAPE = {
     '_item_enter_scene': ['switch'],             # 走门进场景
     '_travel_commit': ['travel_to'],             # 多跳旅程落点
     'go_to_bed': ['switch'],                     # 就寝回桌面
+    # ★ 第222轮（X3-A）登记：OneShot 纯自动房（INIT 等）到达即 autorun 续走 ——
+    #   发生在 `_item_enter_scene` 推门成功之后，仍是**灵魂那一步推门**带出来的切换，
+    #   不是 NPC 自主移动；最多 2 跳、见环即停（见 main.py `_oneshot_autorun_follow`）。
+    '_oneshot_autorun_follow': ['switch'],      # 第222轮：OneShot autorun 续走
 }
 
 _n_fn = len([n for n in ast.walk(TREE) if isinstance(n, ast.FunctionDef)])

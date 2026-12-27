@@ -6255,6 +6255,36 @@ SUITES = [
                 '假宿主）：返回句柄真值、顶掉失效、气泡弹不出时如实判假 · '
                 'E **守卫**：句柄读的 dialogue_ui 字段真在盘（防改名漂移）· F 自检。',
     },
+    # ---------------------------------------------------------------- check221
+    # 第222轮：**落地 X3 —— OneShot 出口虚拟门 + trigger 回填 + INIT autorun 续走**（方案/口径见第221轮）。
+    # ① `_routes.json` 420 条 oneshot `_original` 补 `"trigger"`；② `build_oneshot_doors` 按事件格造
+    # DoorProp（trigger=3 不造门）；③ `main._prop_room_pos` 两路取位 + `_oneshot_autorun_follow`。
+    {
+        'id': 'check221',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第222轮-落地X3虚拟门', '_tools', 'check221.py'),
+        # ★ 行为级段 import main / item_interact / companion（不构造 RalseiPet、不建窗口）。
+        'offscreen': True,
+        'desc': '第222轮：**落地 X3（OneShot 虚拟门 + trigger 回填 + INIT autorun 续走）**—— '
+                'A **数据面**：420 条 oneshot 边每条 `_original.trigger` 为 int 且逐条 == 证据事件 trigger；'
+                '分布 {0:82, 1:321, 2:1, 3:16}；其余字段与证据一致、未偷加 `when_src`；边集合==证据 420、'
+                '非 oneshot 段 2423 条未变；desktop A 仍→INIT（check111 C2b 口径未动）· '
+                'F **可导入**（main / item_interact / companion）· '
+                'B **构建**（真 `build_props`）：INIT 0 门（5 条 init 全 trigger=3）· '
+                'Start 恰好 2 门 south_door→Livingroom(304,352) / west_door→Bathroom(176,288) · '
+                'Livingroom 2 门 · Bathroom 1 门 · 全 263 场景 404 门 / 189 场景 · key=`<sid>#route:<when_door>` '
+                '且 pos==事件格×16、无 trigger3 门 · 负控制（改 3 / 缺 trigger / 不给 routes）· '
+                'Deltarune 零回归（town_mid 11 件 4 门逐件同）· '
+                'C **选门与锁**：`_prop_room_pos` 老路 / 虚拟门路 / 无路 ⇒ None · 假宿主 + **空 objects** 下'
+                '按灵魂世界位选中 south_door / 换位选中 west_door / 无 pos 假 prop 不被选 · '
+                '真 DoorProp+真 InteractBus：interact 持锁→release→下一门仍成（无僵尸锁）· '
+                'on_enter 返 False ⇒ 交互 False 且锁已放 · '
+                'D **接线 AST + 行为**：`build_props` 调 `build_oneshot_doors` · `DoorProp.__init__` 收 pos · '
+                '`_item_enter_scene` 调 `_oneshot_autorun_follow` · 两选门函数走 `_prop_room_pos` · '
+                '`_oneshot_autorun_follow` 有 `range(2)`/`seen`/`any(t != 3`/`priority` · '
+                '互指环 a↔b 只跳一次 · 多候选取 priority 最小且下间有 trigger=1 不续走 · 混合房不跳 · '
+                '无路由原样返回 · E 自检（无恒真判据 / 条数记账）。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

@@ -579,6 +579,91 @@ def build_props(scene, chapter, world, present=None, heal_all=None,
             #   `cutscene`—— 演出触发器，不是玩家点的物件
             #   `pickup`  —— 有自己的分支；**没有落点表就如实不建物**（见 PickupProp docstring）
             continue
+    # ★★★ 第222轮（X3-A）：OneShot 传送边（事件格）→ **虚拟门**（trigger 0/1/2 建门；
+    #   trigger=3 进房自动不建门，由宿主在"纯自动房"到达时续走）。
+    #   只认 `_original.kind == 'oneshot_transfer'` 的边 ⇒ Deltarune 场景**零影响**。
+    out.extend(build_oneshot_doors(scene, routes, on_enter=on_enter,
+                                   present=present, bus=bus))
+    return out
+
+
+#: ★★★ 第222轮（X3-A）：OneShot 事件格 → 房间像素的换算。
+#   实证：第81轮 `_room_geometry` 的 oneshot 尺寸是"格数×16"（`oneshot:2` Start
+#   800×480 = 50×30 格）；Livingroom 事件格 [21,9]×16=(336,144) 与场景对象
+#   `north door` 的 pos=[336,128] 同列（对象 pos 是 sprite 顶、事件格在下方）。
+ONESHOT_TILE_PX = 16
+
+
+def _oneshot_transfer_edges(routes, scene_id):
+    """取 `routes` 里属 `scene_id` 的 OneShot 传送边（`_original.kind == 'oneshot_transfer'`）。
+
+    按 `priority` 升序（同 `route_for_door` 的"priority 最小"口径；非 int 排最后）。
+    """
+    items = routes.get('routes') if isinstance(routes, dict) else routes
+    if not isinstance(items, (list, tuple)):
+        return []
+    out = []
+    for r in items:
+        if not isinstance(r, dict) or r.get('when_scene') != scene_id:
+            continue
+        o = r.get('_original')
+        if isinstance(o, dict) and o.get('kind') == 'oneshot_transfer':
+            out.append(r)
+    out.sort(key=lambda r: (r.get('priority') if isinstance(r.get('priority'), int)
+                            and not isinstance(r.get('priority'), bool) else 10 ** 6,
+                            str(r.get('when_door') or '')))
+    return out
+
+
+def build_oneshot_doors(scene, routes, on_enter=None, present=None, bus=None):
+    """★★★ 第222轮（X3-A）：OneShot 的**虚拟门** —— 门 = 原作事件格（trigger 0/1/2）。
+
+    原作侧（第105轮证据 / 第221轮诊断）：OneShot 的出口是 RPG Maker 事件格，420 条
+    `oneshot_transfer` 边按 trigger 分：0 动作键 82 / 1 踩格 321 / 2 事件碰触 1 /
+    3 进房自动 16。`build_props` 的对象循环只认 `scene['objects']`（全是可见 sprite 格）
+    与 `obj_door<A~F>` 字母门 ⇒ 263 个 OneShot 场景 0 件可交互物（第221轮实测）。
+
+    口径（与 Deltarune 门同款：**查得到目标才建，不造假门**）：
+      · 每条 `when_scene == sid` 的 `oneshot_transfer` 边 **trigger ∈ {0,1,2}** ⇒ 建一扇
+        `DoorProp`：`target = to`（目标只从路由表来），`pos = event_xy × 16`（原作事件格
+        的房间坐标；宿主选门时用它，因为 key 不是 `<sid>#<下标>`）；
+      · `trigger == 3`（autorun）⇒ **不建门**（原作不是玩家推的；由宿主在到达"纯自动房"
+        时续走，见 `main._oneshot_autorun_follow`）；
+      · `trigger` 缺失 / 非 int / `event_xy` 缺失或非法 / `to` 空 ⇒ 跳过并记日志（不猜）。
+    """
+    if isinstance(scene, dict):
+        sid = scene.get('scene_id')
+    else:
+        sid = getattr(scene, 'scene_id', None)
+    if not isinstance(sid, str) or not sid:
+        return []
+    out = []
+    for r in _oneshot_transfer_edges(routes, sid):
+        o = r.get('_original') or {}
+        when_door = r.get('when_door')
+        to = r.get('to')
+        trig = o.get('trigger')
+        if isinstance(trig, bool) or not isinstance(trig, int):
+            _log.info('OneShot 传送边 %s（%s）缺 trigger ⇒ 不建门（不猜）', sid, when_door)
+            continue
+        if trig == 3:
+            continue                       # 进房自动：不造门
+        if trig not in (0, 1, 2):
+            _log.info('OneShot 传送边 %s（%s）trigger=%r 不认识 ⇒ 不建门', sid, when_door, trig)
+            continue
+        if not isinstance(when_door, str) or not when_door or not isinstance(to, str) or not to:
+            _log.info('OneShot 传送边 %s 缺 when_door/to ⇒ 不建门（不造假门）', sid)
+            continue
+        xy = o.get('event_xy')
+        if not (isinstance(xy, (list, tuple)) and len(xy) == 2
+                and all(isinstance(v, int) and not isinstance(v, bool) for v in xy)):
+            _log.info('OneShot 传送边 %s（%s）缺事件格坐标 ⇒ 不建门（不猜）', sid, when_door)
+            continue
+        out.append(DoorProp('%s#route:%s' % (sid, when_door),
+                            src=(o.get('event') or 'oneshot_transfer'),
+                            door_letter=None, target_scene=to,
+                            on_enter=on_enter, present=present, bus=bus,
+                            pos=(xy[0] * ONESHOT_TILE_PX, xy[1] * ONESHOT_TILE_PX)))
     return out
 
 
@@ -604,13 +689,18 @@ class DoorProp(PropInteractable):
     """
 
     def __init__(self, key, src, door_letter=None, target_scene=None,
-                 routes=None, on_enter=None, present=None, bus=None):
+                 routes=None, on_enter=None, present=None, bus=None, pos=None):
         PropInteractable.__init__(self, key, src, 'door', bus=bus)
         self.door_letter = door_letter
         self.target_scene = target_scene      #: 由 build_props 查表填好
         self.routes = routes                  #: 备用（未查到时现查）
         self.on_enter = on_enter              #: 与暗之泉共用 `_item_enter_scene`
         self.present = present
+        #: ★★★ 第222轮（X3-A）：房间坐标 `(x, y)`（仅 OneShot **虚拟门**带；Deltarune 门
+        #:   为 None）。虚拟门的 key 是 `<sid>#route:<when_door>`（不是 `<sid>#<objects
+        #:   下标>`）⇒ 宿主选门时取不到 `objects[i].pos`，回退用这个字段
+        #:   （`main.RalseiPet._prop_room_pos`）。
+        self.pos = pos
 
     def on_interact(self, actor=None):
         target = self.target_scene

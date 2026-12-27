@@ -211,6 +211,27 @@ for _a in ARCH_183:
     _i = next((i for i, r in enumerate(_BASE_WITH_183)
                if r.get('priority') == 7121), None)
     _BASE_WITH_183.insert(_i + 1 if _i is not None else len(_BASE_WITH_183), _a)
+#: ★ 第222轮（X3-A）：420 条 oneshot 规则的 `_original` 各**新增**一个字段 `trigger`
+#:   （int：0 动作键 / 1 踩格 / 2 事件碰触 / 3 进房 autorun；逐条取第105轮证据，
+#:   由 `check105 B4b` 与 `check221 A1` 守）。本轮没有增删边、没改其它任何字段 ——
+#:   B5 守的是「除留档 42 条外其余内容逐条相同」，所以比较前把这一侧新加的
+#:   `_original.trigger` 剥掉（改前副本本来就没有这个键；其余字节照原样比）。
+def _strip_trigger_222(rows):
+    out = []
+    for r in rows:
+        o = r.get('_original')
+        if isinstance(o, dict) and 'trigger' in o:
+            r2 = dict(r)
+            o2 = dict(o)
+            o2.pop('trigger', None)
+            r2['_original'] = o2
+            out.append(r2)
+        else:
+            out.append(r)
+    return out
+
+
+_BASE_WITH_183_222 = _strip_trigger_222(_BASE_WITH_183)
 VIA_ROWS = [r for r in RL if r.get('when_src') == VIA]
 VAR_ROWS = [r for r in RL if r.get('when_src') in VAR_SRC]
 
@@ -348,14 +369,15 @@ check(u'B4 ★★ 第174轮的变体边**一条没少**：%d 条（Horz %d + Ver
 #:   指纹必须与**现在磁盘上的表**逐条相同。这是"别的一条没动"的硬证明 ——
 #:   不是拿我自己的快照跟自己比，改前副本来自 git。
 check(u'B5 ★★★ 除这 %d 条外**其余逐条相同**：现状**减去第181轮那 %d 条、'
-      u'减去第185/186轮那 %d 条手工边、把第183轮留档那条按原位插回**后的规范化 sha1'
+      u'减去第185/186轮那 %d 条手工边、把第183轮留档那条按原位插回、'
+      u'剥掉第222轮新加的 `_original.trigger`**后的规范化 sha1'
       u' == 改前副本摘掉留档后的 sha1'
       % (EXPECT_RM, len(RL_181), len(RL_185)),
-      canon(_BASE_WITH_183) == BEFORE['rest_sha1']
-      and len(_BASE_WITH_183) == BEFORE['rest_n'],
-      u'现状−181段+183留档=%s 期望=%s n=%d/%d'
-      % (canon(_BASE_WITH_183)[:12], BEFORE['rest_sha1'][:12],
-         len(_BASE_WITH_183), BEFORE['rest_n']))
+      canon(_BASE_WITH_183_222) == BEFORE['rest_sha1']
+      and len(_BASE_WITH_183_222) == BEFORE['rest_n'],
+      u'现状−181段+183留档−trigger=%s 期望=%s n=%d/%d'
+      % (canon(_BASE_WITH_183_222)[:12], BEFORE['rest_sha1'][:12],
+         len(_BASE_WITH_183_222), BEFORE['rest_n']))
 
 #: 负控制：随便改一条现存边的 `to`，B5 的指纹**必须**变（否则 B5 恒真）
 if RL:

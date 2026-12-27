@@ -2357,6 +2357,32 @@ class RalseiPet(QMainWindow):
             return None
         return int(num)
 
+    @staticmethod
+    def _prop_room_pos(prop, objs):
+        """★ 第222轮（X3-A）：一件可交互物在**房间坐标**里的位置 `(x, y)`；认不出 ⇒ `None`。
+
+        ★ 两路、**老路优先**（保证 Deltarune 全部既有 prop 逐字同源）：
+          ① `key` 是 `<scene>#<objects下标>`（`_soul_prop_index` 认得出）⇒ 取
+             `objects[i]['pos']`（第55轮起一直用的那份坐标）；
+          ② 认不出（第222轮 OneShot **虚拟门**的 key 是 `<sid>#route:<when_door>`，
+             不是对象下标）⇒ 回退 `getattr(prop, 'pos', None)`（虚拟门自带，
+             来自原作事件格 `event_xy × 16`）；
+        ★ 两路都没有 / 坐标非法 ⇒ `None`（不拿 (0,0) 顶替 —— 第55轮同款"不伪造"）。
+        """
+        try:
+            i = RalseiPet._soul_prop_index(getattr(prop, 'key', None))
+        except Exception:
+            i = None
+        if i is not None and isinstance(objs, (list, tuple)) and i < len(objs):
+            o = objs[i]
+            pos = o.get('pos') if isinstance(o, dict) else None
+            if isinstance(pos, (list, tuple)) and len(pos) == 2:
+                return (pos[0], pos[1])
+        pos = getattr(prop, 'pos', None)
+        if isinstance(pos, (list, tuple)) and len(pos) == 2:
+            return (pos[0], pos[1])
+        return None
+
     def _soul_room_rect(self):
         """当前房间的世界矩形 `(0, 0, w, h)`（**逻辑坐标**）；不知道 ⇒ `None`。
 
@@ -2419,7 +2445,12 @@ class RalseiPet(QMainWindow):
             return (None, '灵魂未显示 ⇒ 无从比较位置')
         state = self.__dict__.get('_scene_state')
         objs = getattr(state, 'objects', None)
-        if not isinstance(objs, (list, tuple)) or not objs:
+        # ★ 第222轮（X3-A）：不再一律因 objects 为空提前退出 —— OneShot 不少房间没有
+        #   可见物件、但虚拟门自带 `pos`（`_prop_room_pos` 第②路）⇒ 照常参与比较。
+        #   只有"既没有 objects、也没有任何自带 pos 的 prop"才保持原提示（老行为）。
+        _has_obj = isinstance(objs, (list, tuple)) and len(objs) > 0
+        _virtual_ok = any(getattr(p, 'pos', None) is not None for p in (props or ()))
+        if not _has_obj and not _virtual_ok:
             return (None, '拿不到当前场景的 objects（无场景 / 空场景）')
         pt = soul_entity_mod.screen_to_room(
             soul.state.center()[0], soul.state.center()[1],
@@ -2428,12 +2459,8 @@ class RalseiPet(QMainWindow):
             return (None, '算不出灵魂的房间坐标（无房间几何 / 屏幕尺寸）')
         targets = []
         for p in props:
-            i = self._soul_prop_index(getattr(p, 'key', None))
-            if i is None or i >= len(objs):
-                continue
-            o = objs[i]
-            pos = o.get('pos') if isinstance(o, dict) else None
-            if not (isinstance(pos, (list, tuple)) and len(pos) == 2):
+            pos = self._prop_room_pos(p, objs)
+            if pos is None:
                 continue
             targets.append((getattr(p, 'key', None), pos[0], pos[1]))
         if not targets:
@@ -7931,6 +7958,11 @@ class RalseiPet(QMainWindow):
                 target = scene_id
             ok = bool(self.scene.switch(target))
             if ok:
+                # ★★★ 第222轮（X3-A）：落到 OneShot「纯自动房」（如 INIT）⇒ 按原作 autorun 续走。
+                try:
+                    self._oneshot_autorun_follow(target)
+                except Exception:
+                    _log.exception('门/暗之泉：OneShot autorun 续走异常（已忽略）')
                 try:
                     self._travel_feedback_done()
                 except Exception:
@@ -7939,6 +7971,68 @@ class RalseiPet(QMainWindow):
         except Exception:
             _log.exception('暗之泉切场景失败：%s', scene_id)
             return False
+
+    def _oneshot_autorun_follow(self, scene_id):
+        """★★★ 第222轮（X3-A）：到达 OneShot「纯自动房」时按原作 autorun 续走。
+
+        原作侧：OneShot 的 `code 201` 事件里 trigger=3（Autorun）是"进房即执行"的传送
+        （不是玩家推的门）。第105轮只收 page0 且无条件的 ⇒ 这些边没有开关条件可读：
+          · 每条 trigger=3 的边都是进房必发（未接条件）⇒ 进房就续走；
+          · 但如果该房间还有**玩家可触发的边（trigger 0/1/2）**，那它已是"有门的正常房"，
+            不续走（保守：别把能逛的房自动跳走）⇒ 只处理"纯自动房"；
+          · 纯自动房里有多个候选（INIT 有 5 条 `init`：Start / DEBUG / Last_room /
+            Memory / language_debug）⇒ 取 `priority` 最小（与 `route_for_door` 同口径）= Start；
+            日志明说"取 priority 最小"，不假装解出了原作条件。
+        边界：最多 2 跳；visited 防环；`scene.switch` 失败 ⇒ 停（不再跳）。
+
+        :return: 最终停下的 scene_id（没续走 ⇒ 原样返回 scene_id）。
+        """
+        cur = scene_id
+        try:
+            scene = getattr(self, 'scene', None)
+            if scene is None or not isinstance(cur, str) or not cur:
+                return cur
+            seen = {cur}
+            for _hop in range(2):
+                routes = self.__dict__.get('_scene_routes')
+                items = routes.get('routes') if isinstance(routes, dict) else None
+                if not isinstance(items, (list, tuple)) or not items:
+                    return cur
+                edges = []
+                for r in items:
+                    if not isinstance(r, dict) or r.get('when_scene') != cur:
+                        continue
+                    o = r.get('_original')
+                    if not isinstance(o, dict) or o.get('kind') != 'oneshot_transfer':
+                        continue
+                    trig = o.get('trigger')
+                    if isinstance(trig, int) and not isinstance(trig, bool):
+                        edges.append((r, trig))
+                if not edges:
+                    return cur
+                if any(t != 3 for _r, t in edges):
+                    return cur          # 有玩家可触发的边（虚拟门会建出来）⇒ 不是纯自动房
+                edges.sort(key=lambda it: (
+                    it[0].get('priority') if isinstance(it[0].get('priority'), int)
+                    and not isinstance(it[0].get('priority'), bool) else 10 ** 6,
+                    str(it[0].get('when_door') or '')))
+                best = edges[0][0]
+                to = best.get('to')
+                if not isinstance(to, str) or not to or to in seen:
+                    _log.info('OneShot 纯自动房 %s：autorun 目标非法/成环（to=%r）⇒ 停在原地',
+                              cur, to)
+                    return cur
+                ok = bool(scene.switch(to))
+                _log.info('OneShot 纯自动房 %s：autorun ⇒ %s（候选 %d 条，取 priority 最小；%s）',
+                          cur, to, len(edges), '成功' if ok else '失败，停在原地')
+                if not ok:
+                    return cur
+                seen.add(to)
+                cur = to
+            return cur
+        except Exception:
+            _log.exception('OneShot autorun 续走异常（已忽略，停在 %s）', cur)
+            return cur
 
     # ---------------------------------------------------------------- #47 Niko 的家彩蛋（第111轮）
     def _niko_home_gate(self, actor):
@@ -8452,7 +8546,8 @@ class RalseiPet(QMainWindow):
     def _npc_interact_pick_prop(self, props):
         """射线选一件场景物件。返回 `(prop, 说明)`；没命中 ⇒ `None`。
 
-        ★ 复用 `_soul_pick_prop` 的**坐标取法**（objects 下标 + `pos`），
+        ★ 复用 `_soul_pick_prop` 的**坐标取法**（`_prop_room_pos`：objects 下标 + `pos`，
+          第222轮起 OneShot 虚拟门回退用它自带的 `pos`），
           只是把"选最近的"换成"命中的"。**绝不**另建一套坐标来源。
         """
         actor = self._npc_interact_actor_room_xy()
@@ -8460,18 +8555,14 @@ class RalseiPet(QMainWindow):
             return None
         state = self.__dict__.get('_scene_state')
         objs = getattr(state, 'objects', None)
-        if not isinstance(objs, (list, tuple)) or not objs:
-            return None
+        # ★ 第222轮（X3-A）：不再因 objects 为空提前返回 —— 虚拟门自带 `pos`
+        #   （`_prop_room_pos` 第②路），照常进射线候选。
         cands = {}
         by_key = {}
         for p in props:
             key = getattr(p, 'key', None)
-            i = self._soul_prop_index(key)
-            if i is None or i >= len(objs):
-                continue
-            o = objs[i]
-            pos = o.get('pos') if isinstance(o, dict) else None
-            if not (isinstance(pos, (list, tuple)) and len(pos) == 2):
+            pos = self._prop_room_pos(p, objs)
+            if pos is None:
                 continue
             cands[key] = (float(pos[0]), float(pos[1]))
             by_key[key] = p

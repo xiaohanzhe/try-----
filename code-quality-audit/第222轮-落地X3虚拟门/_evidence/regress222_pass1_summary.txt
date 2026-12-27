@@ -1,0 +1,39 @@
+第222轮 全量回归首遍（未刷基线） D:/_tmp/regress222_1.txt
+==== 非 IDENTICAL 套件（只留 stat 行，去掉 DESC） ====
+suite exit PASS FAIL 比对
+check81    exit=1 PASS=51 FAIL=1 DIFF
+check105   exit=0 PASS=52 FAIL=0 DIFF
+check125   exit=0 PASS=30 FAIL=0 DIFF
+check126   exit=0 PASS=35 FAIL=0 DIFF
+check149   exit=1 PASS=32 FAIL=1 DIFF
+check168   exit=0 PASS=42 FAIL=0 DIFF
+check172   exit=0 PASS=34 FAIL=0 DIFF
+check176   exit=1 PASS=31 FAIL=1 DIFF
+check182   exit=0 PASS=32 FAIL=0 DIFF
+check185   exit=0 PASS=41 FAIL=0 DIFF
+check186   exit=0 PASS=33 FAIL=0 DIFF
+check190   exit=0 PASS=57 FAIL=0 DIFF
+check191   exit=0 PASS=69 FAIL=0 DIFF
+check221   exit=0 PASS=38 FAIL=0 BASELINE
+==== 尾部汇总 ====
+check221         0      38     0      BASELINE 第222轮：**落地 X3（OneShot 虚拟门 + trigger 回填 + INIT autorun 续走）**—— A **数据面**：420 条 oneshot 边每条 `_original.trigger` 为 int 且逐条 == 证据事件 trigger；分布 {0:82, 1:321, 2:1, 3:16}；其余字段与证据一致、未偷加 `when_src`；边集合==证据 420、非 oneshot 段 2423 条未变；desktop A 仍→INIT（check111 C2b 口径未动）· F **可导入**（main / item_interact / companion）· B **构建**（真 `build_props`）：INIT 0 门（5 条 init 全 trigger=3）· Start 恰好 2 门 south_door→Livingroom(304,352) / west_door→Bathroom(176,288) · Livingroom 2 门 · Bathroom 1 门 · 全 263 场景 404 门 / 189 场景 · key=`<sid>#route:<when_door>` 且 pos==事件格×16、无 trigger3 门 · 负控制（改 3 / 缺 trigger / 不给 routes）· Deltarune 零回归（town_mid 11 件 4 门逐件同）· C **选门与锁**：`_prop_room_pos` 老路 / 虚拟门路 / 无路 ⇒ None · 假宿主 + **空 objects** 下按灵魂世界位选中 south_door / 换位选中 west_door / 无 pos 假 prop 不被选 · 真 DoorProp+真 InteractBus：interact 持锁→release→下一门仍成（无僵尸锁）· on_enter 返 False ⇒ 交互 False 且锁已放 · D **接线 AST + 行为**：`build_props` 调 `build_oneshot_doors` · `DoorProp.__init__` 收 pos · `_item_enter_scene` 调 `_oneshot_autorun_follow` · 两选门函数走 `_prop_room_pos` · `_oneshot_autorun_follow` 有 `range(2)`/`seen`/`any(t != 3`/`priority` · 互指环 a↔b 只跳一次 · 多候选取 priority 最小且下间有 trigger=1 不续走 · 混合房不跳 · 无路由原样返回 · E 自检（无恒真判据 / 条数记账）。
+
+合计：PASS=8720 FAIL=3  套件=200
+
+【问题】
+  - check81: 输出与基线不一致（计数/退出码变化），C:\Users\23002\Desktop\项目文件夹\try - 副本\code-quality-audit\regress\_out\check81.diff.txt
+  - check81: 套件自身 FAIL（exit=1, fail=1）
+  - check105: 输出与基线不一致（计数/退出码变化），C:\Users\23002\Desktop\项目文件夹\try - 副本\code-quality-audit\regress\_out\check105.diff.txt
+  - check125: 输出与基线不一致（计数/退出码变化），C:\Users\23002\Desktop\项目文件夹\try - 副本\code-quality-audit\regress\_out\check125.diff.txt
+  - check126: 输出与基线不一致（计数/退出码变化），C:\Users\23002\Desktop\项目文件夹\try - 副本\code-quality-audit\regress\_out\check126.diff.txt
+  - check149: 输出与基线不一致（计数/退出码变化），C:\Users\23002\Desktop\项目文件夹\try - 副本\code-quality-audit\regress\_out\check149.diff.txt
+  - check149: 套件自身 FAIL（exit=1, fail=1）
+  - check168: 输出与基线不一致（计数/退出码变化），C:\Users\23002\Desktop\项目文件夹\try - 副本\code-quality-audit\regress\_out\check168.diff.txt
+  - check172: 输出与基线不一致（计数/退出码变化），C:\Users\23002\Desktop\项目文件夹\try - 副本\code-quality-audit\regress\_out\check172.diff.txt
+  - check176: 输出与基线不一致（计数/退出码变化），C:\Users\23002\Desktop\项目文件夹\try - 副本\code-quality-audit\regress\_out\check176.diff.txt
+  - check176: 套件自身 FAIL（exit=1, fail=1）
+  - check182: 输出与基线不一致（计数/退出码变化），C:\Users\23002\Desktop\项目文件夹\try - 副本\code-quality-audit\regress\_out\check182.diff.txt
+  - check185: 输出与基线不一致（计数/退出码变化），C:\Users\23002\Desktop\项目文件夹\try - 副本\code-quality-audit\regress\_out\check185.diff.txt
+  - check186: 输出与基线不一致（计数/退出码变化），C:\Users\23002\Desktop\项目文件夹\try - 副本\code-quality-audit\regress\_out\check186.diff.txt
+  - check190: 输出与基线不一致（计数/退出码变化），C:\Users\23002\Desktop\项目文件夹\try - 副本\code-quality-audit\regress\_out\check190.diff.txt
+  - check191: 输出与基线不一致（计数/退出码变化），C:\Users\23002\Desktop\项目文件夹\try - 副本\code-quality-audit\regress\_out\check191.diff.txt
