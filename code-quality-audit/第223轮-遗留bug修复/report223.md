@@ -53,7 +53,7 @@
 
 - 改前基线（`_evidence/regress_before.txt`）：`PASS=8723 FAIL=0 套件=200`；
   唯一 DIFF 是 `check73`（运行中的桌宠占着全局热键，属环境噪声，停掉桌宠后 IDENTICAL）。
-- 改后全量（`_evidence/regress_after.txt`）：`PASS=8742 FAIL=0 套件=201`，**201/201 IDENTICAL**。
+- 改后全量（`_evidence/regress_after.txt`）：`PASS=8743 FAIL=0 套件=201`，**201/201 IDENTICAL**。
   （中间一次全量里 `round10_graph` 出现一次 `[WinError 5] 拒绝访问` 的临时文件写失败，
   单套件复跑 98 PASS / IDENTICAL，属环境抖动，非本轮改动。）
 
