@@ -120,13 +120,37 @@ check('B ★★★ 类别表无 KIND_DIRECT 成员（实得 %r）' % _DIRECT_MEM
       _DIRECT_MEMBERS == [], star=True)
 check('B ★★ 表非空（不是把所有条目删光来"达标"）',
       len(P.POSSESSION_KINDS) >= 3, star=True)
-for _nid in ('kris', 'ut_frisk', 'os_niko'):
+# ★★★ 第224轮扩表（2026-12-27 用户口述裁定）：Deltarune 主角团 + 各章主线 Boss（10）
+#     + UT 系列 40 + OneShot Niko（1）= 51；全部 KIND_CONSENT（第84轮「所有人先问」不变）。
+_EXPECT_224 = sorted([
+    'kris', 'susie', 'ralsei', 'king', 'queen', 'spamton', 'tenna', 'mike',
+    'flowery', 'knight',
+    'ut_toriel', 'ut_sans', 'ut_papyrus', 'ut_undyne', 'ut_alphys', 'ut_mettaton',
+    'ut_muffet', 'ut_napstablook', 'ut_monster_kid', 'ut_asgore', 'ut_flowey',
+    'ut_frisk', 'ut_chara', 'ut_gaster',
+    'hy_ace', 'hy_axis', 'hy_bowll', 'hy_ceroba_ketsukane', 'hy_chujin_ketsukane',
+    'hy_clover', 'hy_dalv', 'hy_ed', 'hy_flowey', 'hy_guardener', 'hy_martlet',
+    'hy_mooch', 'hy_moray', 'hy_sousborg', 'hy_starlo',
+    'ot_alphys', 'ot_asgore', 'ot_asriel_twinkly', 'ot_kidd', 'ot_mettaton',
+    'ot_muffet', 'ot_napstablook', 'ot_papyrus', 'ot_sans', 'ot_toriel', 'ot_undyne',
+    'os_niko',
+])
+check('B ★★ 类别表恰 51 个（第224轮扩表；实得 %d 个）' % len(P.POSSESSION_KINDS),
+      sorted(P.POSSESSION_KINDS) == _EXPECT_224, star=True)
+for _nid in ('kris', 'ut_frisk', 'os_niko', 'susie', 'king', 'ut_sans',
+             'hy_clover', 'ot_sans'):
     check('B ★ %s 需征求同意' % _nid, P.needs_consent(_nid), star=True)
 # 负控制：编造的 id 必须不可附身
 check('B 负控制：编造 id ⇒ KIND_FORBIDDEN',
       P.kind_of('__fake84__') == P.KIND_FORBIDDEN)
-check('B 负控制：susie 不可附身（未登记）',
-      P.kind_of('susie') == P.KIND_FORBIDDEN)
+# 负控制：名单外角色不可附身（第224轮：susie 已入表 ⇒ 换成边界候选 berdly / rouxls
+#   与 OneShot 非 Niko 的 os_the_world_machine）
+check('B 负控制：berdly 不可附身（第224轮边界候选未入表）',
+      P.kind_of('berdly') == P.KIND_FORBIDDEN)
+check('B 负控制：rouxls 不可附身（第224轮边界候选未入表）',
+      P.kind_of('rouxls') == P.KIND_FORBIDDEN)
+check('B 负控制：os_the_world_machine 不可附身（OneShot 只有 Niko）',
+      P.kind_of('os_the_world_machine') == P.KIND_FORBIDDEN)
 # ★ 判据鉴别力：假表必须能报红（证明上面那条不是恒真）
 _FAKE = {'__x__': P.KIND_DIRECT}
 check('B ★ 负控制：假表含 DIRECT ⇒ 该判据会报红（有鉴别力）',
@@ -142,13 +166,14 @@ if os.path.exists(_REG):
           not _missing, star=True)
     _ts = P.build_targets(_reg)
     _tids = sorted(t.npc_id for t in _ts)
-    check('B ★ build_targets 恰挑出 3 个（实得 %r）' % _tids,
-          _tids == ['kris', 'os_niko', 'ut_frisk'], star=True)
+    check('B ★ build_targets 恰挑出 51 个（实得 %d 个）' % len(_tids),
+          _tids == _EXPECT_224, star=True)
 else:
     check('B ★★ 登记表在盘', False, star=True)
 
 # 行为：真目标请求 ⇒ 必须先问（用真表的 kind）
-for _nid in ('kris', 'ut_frisk', 'os_niko'):
+for _nid in ('kris', 'ut_frisk', 'os_niko', 'susie', 'king', 'ut_sans',
+             'hy_clover', 'ot_sans'):
     _st = P.PossessionState()
     _t = P.target_from_registry(_nid, {'id': _nid, 'name_cn': 'X'}, scene='s')
     check('B ★★ 行为：%s 请求 ⇒ MODE_ASKING（先问）' % _nid,

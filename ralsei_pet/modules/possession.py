@@ -8,8 +8,10 @@
 （**第84轮新口径，推翻上一条**）「**所有人附身都要经过同意哦**，
 附身后要和原作的效果一样就是了，对了，**原作该有的互动技能这类的都得有哦**」
 
-⇒ **现行实现**：`POSSESSION_KINDS` 里 kris / ut_frisk / os_niko **全部 = `KIND_CONSENT`**
+⇒ **现行实现**：`POSSESSION_KINDS` 里 51 个可附身角色 **全部 = `KIND_CONSENT`**
 （即：谁都先问；问过同意了才附身）。`KIND_DIRECT` 保留但**当前无成员**（供将来扩展）。
+★ 第224轮扩表（2026-12-27 用户口述裁定）：Deltarune 主角团 + 各章主线 Boss（10）
+  + UT 系列 40 + OneShot Niko（1）= 51；名单见 `POSSESSION_KINDS`。
 
 ★★★ 原作依据（第82轮 UTMT 反编译取证，物证全文见
      `code-quality-audit/第82轮-灵魂附身R5/_evidence/`）
@@ -337,18 +339,81 @@ _ALL_KINDS = (KIND_DIRECT, KIND_CONSENT, KIND_FORBIDDEN)
 
 #: ★★★ 用户口径的**唯一真源**。
 #:
-#: 口径演进（两代，别混）：
+#: 口径演进（三代，别混）：
 #:   * 第76轮：「交互键用Z（**对 kris 和 firsk**，**niko 用**可以在征求他们同意的情况下附身
 #:     （特效用原作的），也就是达到原作操控的功能）」⇒ 当时 kris/frisk = DIRECT、niko = CONSENT。
-#:   * **第84轮（现行）**：「**所有人附身都要经过同意哦**」⇒ **全部改 CONSENT**。
+#:   * **第84轮**：「**所有人附身都要经过同意哦**」⇒ **全部改 CONSENT**。
 #:     ★ 这是**用户明确推翻**前一条的措辞，两个名字（kris / ut_frisk）从 DIRECT 迁到 CONSENT。
+#:   * **第224轮（现行，2026-12-27 用户口述裁定）**：范围扩大 ——
+#:     1. Deltarune：**每一章的主线 boss + 主角团**可附身
+#:        ⇒ 主角团 kris / susie / ralsei + 各章 Boss king / queen / spamton / tenna /
+#:          mike / flowery / knight（10）
+#:     2. UT 系列（undertale / undertale_yellow / outertale）：**除了小怪基本都可**
+#:        ⇒ 登记表里 UT 系列 40 条全是有名有姓的角色（无小怪条目）⇒ 40 条全收
+#:     3. OneShot：**只有 Niko**（其余 20 条一律不可）
+#:     ⇒ 合计 51 条，全部 `KIND_CONSENT`（第84轮「所有人先问」口径不变）。
+#:     ★ 边界候选 lancer / berdly / rouxls 未列入（待用户拍板；加则 54）。
 #:
 #: 其它一律不可附身（原作里也只有主角一人可操控 —— `obj_herokris`）。
 #: ⚠️ 这张表是**数据**，`check82` / `check84` 会拿它跟 `_registry.json` 对账
 #:    （证明这些 id 真存在于登记表里，而不是凭空写的）。
 POSSESSION_KINDS = {
+    # --- Deltarune：主角团（3）
     'kris': KIND_CONSENT,
+    'susie': KIND_CONSENT,
+    'ralsei': KIND_CONSENT,
+    # --- Deltarune：各章主线 Boss（7）
+    'king': KIND_CONSENT,
+    'queen': KIND_CONSENT,
+    'spamton': KIND_CONSENT,
+    'tenna': KIND_CONSENT,
+    'mike': KIND_CONSENT,
+    'flowery': KIND_CONSENT,
+    'knight': KIND_CONSENT,
+    # --- UT 系列：undertale（14）
+    'ut_toriel': KIND_CONSENT,
+    'ut_sans': KIND_CONSENT,
+    'ut_papyrus': KIND_CONSENT,
+    'ut_undyne': KIND_CONSENT,
+    'ut_alphys': KIND_CONSENT,
+    'ut_mettaton': KIND_CONSENT,
+    'ut_muffet': KIND_CONSENT,
+    'ut_napstablook': KIND_CONSENT,
+    'ut_monster_kid': KIND_CONSENT,
+    'ut_asgore': KIND_CONSENT,
+    'ut_flowey': KIND_CONSENT,
     'ut_frisk': KIND_CONSENT,
+    'ut_chara': KIND_CONSENT,
+    'ut_gaster': KIND_CONSENT,
+    # --- UT 系列：undertale_yellow（15）
+    'hy_ace': KIND_CONSENT,
+    'hy_axis': KIND_CONSENT,
+    'hy_bowll': KIND_CONSENT,
+    'hy_ceroba_ketsukane': KIND_CONSENT,
+    'hy_chujin_ketsukane': KIND_CONSENT,
+    'hy_clover': KIND_CONSENT,
+    'hy_dalv': KIND_CONSENT,
+    'hy_ed': KIND_CONSENT,
+    'hy_flowey': KIND_CONSENT,
+    'hy_guardener': KIND_CONSENT,
+    'hy_martlet': KIND_CONSENT,
+    'hy_mooch': KIND_CONSENT,
+    'hy_moray': KIND_CONSENT,
+    'hy_sousborg': KIND_CONSENT,
+    'hy_starlo': KIND_CONSENT,
+    # --- UT 系列：outertale（11）
+    'ot_alphys': KIND_CONSENT,
+    'ot_asgore': KIND_CONSENT,
+    'ot_asriel_twinkly': KIND_CONSENT,
+    'ot_kidd': KIND_CONSENT,
+    'ot_mettaton': KIND_CONSENT,
+    'ot_muffet': KIND_CONSENT,
+    'ot_napstablook': KIND_CONSENT,
+    'ot_papyrus': KIND_CONSENT,
+    'ot_sans': KIND_CONSENT,
+    'ot_toriel': KIND_CONSENT,
+    'ot_undyne': KIND_CONSENT,
+    # --- OneShot：只有 Niko（1）
     'os_niko': KIND_CONSENT,
 }
 
@@ -510,7 +575,7 @@ class PossessionState(object):
              但仍保留这条分支：一旦将来有角色要"免问"，只需改数据不动逻辑）；
           5. `KIND_CONSENT` ⇒ 同意过（`True`）才进 `MODE_POSSESSED`，
              否则进 `MODE_ASKING`（等 `grant` / `refuse`）。
-             ★ **第84轮现行口径**：kris / ut_frisk / os_niko **全走这一条**。
+             ★ **第84轮现行口径**：`POSSESSION_KINDS` 全体（第224轮起 51 个）**全走这一条**。
         """
         if not isinstance(target, PossessionTarget):
             self.reason = '非法目标（%r）' % (target,)

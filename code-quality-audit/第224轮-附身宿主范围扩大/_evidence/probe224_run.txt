@@ -1,0 +1,47 @@
+== 1. POSSESSION_KINDS ==
+len = 51
+values = ['consent']
+[PASS] 类别表恰 51 个
+[PASS] 全部 KIND_CONSENT
+[PASS] 表内 id 全在登记表
+== 2. build_targets ==
+targets = 51
+[PASS] build_targets 恰 51 个
+[PASS] build_targets 与表一致
+== 3. 新成员（抽样）==
+[PASS] susie ⇒ KIND_CONSENT / needs_consent
+[PASS] ralsei ⇒ KIND_CONSENT / needs_consent
+[PASS] king ⇒ KIND_CONSENT / needs_consent
+[PASS] queen ⇒ KIND_CONSENT / needs_consent
+[PASS] spamton ⇒ KIND_CONSENT / needs_consent
+[PASS] tenna ⇒ KIND_CONSENT / needs_consent
+[PASS] mike ⇒ KIND_CONSENT / needs_consent
+[PASS] flowery ⇒ KIND_CONSENT / needs_consent
+[PASS] knight ⇒ KIND_CONSENT / needs_consent
+[PASS] ut_sans ⇒ KIND_CONSENT / needs_consent
+[PASS] ut_toriel ⇒ KIND_CONSENT / needs_consent
+[PASS] hy_clover ⇒ KIND_CONSENT / needs_consent
+[PASS] ot_sans ⇒ KIND_CONSENT / needs_consent
+[PASS] os_niko ⇒ KIND_CONSENT / needs_consent
+== 4. 名单外（负控制）==
+[PASS] lancer ⇒ KIND_FORBIDDEN
+[PASS] berdly ⇒ KIND_FORBIDDEN
+[PASS] rouxls ⇒ KIND_FORBIDDEN
+[PASS] toriel ⇒ KIND_FORBIDDEN
+[PASS] asgore ⇒ KIND_FORBIDDEN
+[PASS] noelle ⇒ KIND_FORBIDDEN
+[PASS] gerson ⇒ KIND_FORBIDDEN
+[PASS] os_the_world_machine ⇒ KIND_FORBIDDEN
+[PASS] os_the_author ⇒ KIND_FORBIDDEN
+[PASS] os_rue ⇒ KIND_FORBIDDEN
+[PASS] hammerguy ⇒ KIND_FORBIDDEN
+[PASS] __nope__ ⇒ KIND_FORBIDDEN
+== 5. 行为：真目标请求 ⇒ MODE_ASKING ==
+[PASS] kris 请求 ⇒ MODE_ASKING
+[PASS] susie 请求 ⇒ MODE_ASKING
+[PASS] king 请求 ⇒ MODE_ASKING
+[PASS] ut_sans 请求 ⇒ MODE_ASKING
+[PASS] hy_clover 请求 ⇒ MODE_ASKING
+[PASS] ot_sans 请求 ⇒ MODE_ASKING
+[PASS] os_niko 请求 ⇒ MODE_ASKING
+=== 第224轮探针：PASS=38 FAIL=0 ===

@@ -15,7 +15,8 @@
   A ★★ 零依赖纪律（`possession.py` 顶层 import ⊆ {logging, math} + 零函数内 import
       + 不 import 任何项目内模块）
   B ★★★ 附身类别表 = **单一真源**（`POSSESSION_KINDS` 与 `_registry.json` 对账：
-      第84轮口径 ⇒ **kris/ut_frisk/os_niko 全需同意**（表里不许有 KIND_DIRECT 成员）· 其余一律不可）
+      第84轮口径 ⇒ **全体需同意**（表里不许有 KIND_DIRECT 成员）· 第224轮扩表 51 个 ·
+      其余一律不可）
   C ★★★ 行为（真跑 `PossessionState`）：直接附身 / 征求同意三态 / 拒绝 / 解除 /
       **方向键步进 3 px** / **回头 2 px** / 未附身不驱动
   D ★★ 产品接线（AST + 真源码）：`main.py` 有 Z 键分支 · 方向键**附身优先** ·
@@ -151,6 +152,29 @@ check('B ★ kris 需征求同意（第84轮口径）',
 check('B ★ ut_frisk 需征求同意（第84轮口径）',
       P.kind_of('ut_frisk') == P.KIND_CONSENT, star=True)
 check('B ★ os_niko 需征求同意', P.kind_of('os_niko') == P.KIND_CONSENT, star=True)
+# ★★★ 第224轮扩表（2026-12-27 用户口述裁定）：Deltarune 主角团 + 各章主线 Boss（10）
+#     + UT 系列 40 + OneShot Niko（1）= 51；全部 KIND_CONSENT（第84轮「所有人先问」不变）。
+_EXPECT_224 = sorted([
+    'kris', 'susie', 'ralsei', 'king', 'queen', 'spamton', 'tenna', 'mike',
+    'flowery', 'knight',
+    'ut_toriel', 'ut_sans', 'ut_papyrus', 'ut_undyne', 'ut_alphys', 'ut_mettaton',
+    'ut_muffet', 'ut_napstablook', 'ut_monster_kid', 'ut_asgore', 'ut_flowey',
+    'ut_frisk', 'ut_chara', 'ut_gaster',
+    'hy_ace', 'hy_axis', 'hy_bowll', 'hy_ceroba_ketsukane', 'hy_chujin_ketsukane',
+    'hy_clover', 'hy_dalv', 'hy_ed', 'hy_flowey', 'hy_guardener', 'hy_martlet',
+    'hy_mooch', 'hy_moray', 'hy_sousborg', 'hy_starlo',
+    'ot_alphys', 'ot_asgore', 'ot_asriel_twinkly', 'ot_kidd', 'ot_mettaton',
+    'ot_muffet', 'ot_napstablook', 'ot_papyrus', 'ot_sans', 'ot_toriel', 'ot_undyne',
+    'os_niko',
+])
+check('B ★★ 类别表恰 51 个（第224轮扩表；实得 %d 个）' % len(P.POSSESSION_KINDS),
+      sorted(P.POSSESSION_KINDS) == _EXPECT_224, star=True)
+check('B ★★ 类别表成员全 = KIND_CONSENT（实得 %r）'
+      % sorted(set(P.POSSESSION_KINDS.values())),
+      all(v == P.KIND_CONSENT for v in P.POSSESSION_KINDS.values()), star=True)
+for _nid in ('susie', 'ralsei', 'king', 'ut_sans', 'hy_clover', 'ot_sans'):
+    check('B ★ 第224轮新成员 %s 需征求同意' % _nid,
+          P.kind_of(_nid) == P.KIND_CONSENT, star=True)
 # ★★★ 第84轮口径「所有人附身都要经过同意」的**结构判据**（不是逐个数 id）：
 #   表里**不许再有 KIND_DIRECT 成员** —— 这样将来新增角色若被写成 DIRECT 会被立刻抓到。
 _DIRECT_MEMBERS = sorted(k for k, v in P.POSSESSION_KINDS.items()
@@ -161,9 +185,16 @@ check('B ★★ 表里无 KIND_DIRECT 成员（"所有人先问"；实得 %r）'
 _FAKE = {'__x__': P.KIND_DIRECT}
 check('B 负控制：假表含 DIRECT ⇒ 该判据会报红（有鉴别力）',
       sorted(k for k, v in _FAKE.items() if v == P.KIND_DIRECT) != [])
-# 负控制：别的角色一律不可附身
-check('B 负控制：susie 不可附身', P.kind_of('susie') == P.KIND_FORBIDDEN)
-check('B 负控制：toriel 不可附身', P.kind_of('toriel') == P.KIND_FORBIDDEN)
+# 负控制：名单外角色一律不可附身（第224轮：susie 已入表 ⇒ 换成边界候选 berdly / rouxls
+#   与 OneShot 非 Niko 的 os_the_world_machine；Deltarune 的 toriel 不在名单内仍不可）
+check('B 负控制：berdly 不可附身（第224轮边界候选未入表）',
+      P.kind_of('berdly') == P.KIND_FORBIDDEN)
+check('B 负控制：rouxls 不可附身（第224轮边界候选未入表）',
+      P.kind_of('rouxls') == P.KIND_FORBIDDEN)
+check('B 负控制：os_the_world_machine 不可附身（OneShot 只有 Niko）',
+      P.kind_of('os_the_world_machine') == P.KIND_FORBIDDEN)
+check('B 负控制：toriel 不可附身（Deltarune 的 toriel 不在名单内）',
+      P.kind_of('toriel') == P.KIND_FORBIDDEN)
 check('B 负控制：乱写的 id 不可附身', P.kind_of('__nope__') == P.KIND_FORBIDDEN)
 check('B 负控制：非字符串不可附身', P.kind_of(None) == P.KIND_FORBIDDEN)
 check('B needs_consent(os_niko) 为真', P.needs_consent('os_niko'))
@@ -182,11 +213,11 @@ if os.path.exists(_REG):
     # 负控制：编造一个 id 必须对不上（证明这条判据真有鉴别力）
     check('B 负控制：编造 id 不在登记表（判据有鉴别力）',
           '__fake_82__' not in _ids)
-    # build_targets 真能挑出这 3 个
+    # build_targets 真能挑出这 51 个（第224轮扩表）
     _ts = P.build_targets(_reg)
     _tids = sorted(t.npc_id for t in _ts)
-    check('B build_targets 恰挑出 3 个可附身目标（实得 %r）' % _tids,
-          _tids == ['kris', 'os_niko', 'ut_frisk'])
+    check('B build_targets 恰挑出 51 个可附身目标（实得 %d 个）' % len(_tids),
+          _tids == _EXPECT_224)
 else:
     check('B ★★ 登记表在盘（缺失 ⇒ 无法对账）', False, star=True)
 
@@ -202,8 +233,8 @@ if os.path.exists(_NS):
         import npc_system as _nsmod
         _robj = _nsmod.load_registry(PET)
         _to = sorted(t.npc_id for t in P.build_targets(_robj))
-        check('B2 ★★ build_targets 吃 NpcRegistry 对象（实得 %r）' % _to,
-              _to == ['kris', 'os_niko', 'ut_frisk'], star=True)
+        check('B2 ★★ build_targets 吃 NpcRegistry 对象（实得 %d 个）' % len(_to),
+              _to == _EXPECT_224, star=True)
         # A/B 锚点：对象形状 == dict 形状（逐字）
         _raw = {'npcs': [{'id': n.id, 'name': n.name, 'name_cn': n.name_cn}
                          for n in _robj.all()]}
@@ -325,7 +356,8 @@ check('C scene=None 一侧 ⇒ 不因场景被拒',
 # --- C4b ★★★ 第84轮口径：**用真表**（不是显式 kind）验证"所有人都要先问" --------------
 # 这条是"产品口径"的行为判据：拿 `build_targets` 造出的真目标（kind 来自表），
 # 请求之 ⇒ 必须是 ASKING，不许直接 POSSESSED。负控制：显式 DIRECT 的会直接进。
-for _nid in ('kris', 'ut_frisk', 'os_niko'):
+for _nid in ('kris', 'ut_frisk', 'os_niko', 'susie', 'king', 'ut_sans',
+             'hy_clover', 'ot_sans'):
     _st = P.PossessionState()
     _t = P.target_from_registry(_nid, {'id': _nid, 'name_cn': 'X'}, scene='scene_a')
     _mm = _st.request(_t, scene='scene_a')

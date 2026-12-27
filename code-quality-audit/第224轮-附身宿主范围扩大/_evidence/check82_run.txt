@@ -1,0 +1,131 @@
+[PASS]  A possession.py 顶层 import ⊆ {logging, math}（实得 ['logging', 'math']）
+[PASS]★ A ★ 零函数内 import（函数体里一处 import 都没有）
+#   [no-op] 函数内 import 命中：[]
+[PASS]  A 负控制：possession.py 不 import 任何项目内模块
+[PASS]  E 证据文件在盘：obj_mainchara_Step_0.gml
+[PASS]  E obj_mainchara_Step_0.gml 含关键原文（缺 []）
+[PASS]  E 证据文件在盘：obj_mainchara_Other_12.gml
+[PASS]  E obj_mainchara_Other_12.gml 含关键原文（缺 []）
+[PASS]  E 证据文件在盘：obj_heart_Step_0.gml
+[PASS]  E obj_heart_Step_0.gml 含关键原文（缺 []）
+[PASS]  E 证据文件在盘：obj_heart_Create_0.gml
+[PASS]  E obj_heart_Create_0.gml 含关键原文（缺 []）
+[PASS]  E 证据文件在盘：gml_Object_obj_time_Create_0.gml
+[PASS]  E gml_Object_obj_time_Create_0.gml 含关键原文（缺 []）
+[PASS]★ E ★★ 原作主角步进 = 3 px（`x -= 3` / `y += 3` 都在）
+[PASS]★ E ★★ 原作回头步 = 2 px（`x += 2` / `x -= 2` 都在）
+[PASS]★ B ★ kris 需征求同意（第84轮口径）
+[PASS]★ B ★ ut_frisk 需征求同意（第84轮口径）
+[PASS]★ B ★ os_niko 需征求同意
+[PASS]★ B ★★ 类别表恰 51 个（第224轮扩表；实得 51 个）
+[PASS]★ B ★★ 类别表成员全 = KIND_CONSENT（实得 ['consent']）
+[PASS]★ B ★ 第224轮新成员 susie 需征求同意
+[PASS]★ B ★ 第224轮新成员 ralsei 需征求同意
+[PASS]★ B ★ 第224轮新成员 king 需征求同意
+[PASS]★ B ★ 第224轮新成员 ut_sans 需征求同意
+[PASS]★ B ★ 第224轮新成员 hy_clover 需征求同意
+[PASS]★ B ★ 第224轮新成员 ot_sans 需征求同意
+[PASS]★ B ★★ 表里无 KIND_DIRECT 成员（"所有人先问"；实得 []）
+[PASS]  B 负控制：假表含 DIRECT ⇒ 该判据会报红（有鉴别力）
+[PASS]  B 负控制：berdly 不可附身（第224轮边界候选未入表）
+[PASS]  B 负控制：rouxls 不可附身（第224轮边界候选未入表）
+[PASS]  B 负控制：os_the_world_machine 不可附身（OneShot 只有 Niko）
+[PASS]  B 负控制：toriel 不可附身（Deltarune 的 toriel 不在名单内）
+[PASS]  B 负控制：乱写的 id 不可附身
+[PASS]  B 负控制：非字符串不可附身
+[PASS]  B needs_consent(os_niko) 为真
+[PASS]★ B ★ needs_consent(kris) 为真（第84轮口径）
+[PASS]★ B ★ needs_consent(ut_frisk) 为真（第84轮口径）
+[PASS]★ B ★★ 类别表里的 id 全在 `_registry.json`（缺 []）
+[PASS]  B 负控制：编造 id 不在登记表（判据有鉴别力）
+[PASS]  B build_targets 恰挑出 51 个可附身目标（实得 51 个）
+[PASS]★ B2 ★★ build_targets 吃 NpcRegistry 对象（实得 51 个）
+[PASS]★ B2 ★★ 对象形状与 dict 形状结果逐字相等（['flowery', 'hy_ace', 'hy_axis', 'hy_bowll', 'hy_ceroba_ketsukane', 'hy_chujin_ketsukane', 'hy_clover', 'hy_dalv', 'hy_ed', 'hy_flowey', 'hy_guardener', 'hy_martlet', 'hy_mooch', 'hy_moray', 'hy_sousborg', 'hy_starlo', 'king', 'knight', 'kris', 'mike', 'os_niko', 'ot_alphys', 'ot_asgore', 'ot_asriel_twinkly', 'ot_kidd', 'ot_mettaton', 'ot_muffet', 'ot_napstablook', 'ot_papyrus', 'ot_sans', 'ot_toriel', 'ot_undyne', 'queen', 'ralsei', 'spamton', 'susie', 'tenna', 'ut_alphys', 'ut_asgore', 'ut_chara', 'ut_flowey', 'ut_frisk', 'ut_gaster', 'ut_mettaton', 'ut_monster_kid', 'ut_muffet', 'ut_napstablook', 'ut_papyrus', 'ut_sans', 'ut_toriel', 'ut_undyne'] vs ['flowery', 'hy_ace', 'hy_axis', 'hy_bowll', 'hy_ceroba_ketsukane', 'hy_chujin_ketsukane', 'hy_clover', 'hy_dalv', 'hy_ed', 'hy_flowey', 'hy_guardener', 'hy_martlet', 'hy_mooch', 'hy_moray', 'hy_sousborg', 'hy_starlo', 'king', 'knight', 'kris', 'mike', 'os_niko', 'ot_alphys', 'ot_asgore', 'ot_asriel_twinkly', 'ot_kidd', 'ot_mettaton', 'ot_muffet', 'ot_napstablook', 'ot_papyrus', 'ot_sans', 'ot_toriel', 'ot_undyne', 'queen', 'ralsei', 'spamton', 'susie', 'tenna', 'ut_alphys', 'ut_asgore', 'ut_chara', 'ut_flowey', 'ut_frisk', 'ut_gaster', 'ut_mettaton', 'ut_monster_kid', 'ut_muffet', 'ut_napstablook', 'ut_papyrus', 'ut_sans', 'ut_toriel', 'ut_undyne']）
+[PASS]★ B2 ★ 名字来自登记表（kris ⇒ '克里斯'，不是回落 id）
+[PASS]  B2 ★ 对象形状也认 scene_of 注入（kris ⇒ desktop）
+[PASS]  B2 负控制：无 all()/无 npcs 的输入 ⇒ 空表
+[PASS]  B2 负控制：元素 id 乱造 ⇒ 空表
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身开始：克里斯（直接附身（克里斯：可直接操控））
+[PASS]★ C ★ 显式 DIRECT 目标 ⇒ MODE_POSSESSED（分支仍工作）
+[PASS]  C possessed_id == kris
+[PASS]  C is_possessing 为真
+[PASS]★ C ★★ 附身后按左一帧 ⇒ 位移 -3 px（原作 3 px/帧）
+#   一帧位移 = (-3.0, 0.0)
+[PASS]★ C ★★ 回头一帧 ⇒ 位移 +2 px（原作的回头步）
+#   回头位移 = (2.0, 0.0)
+[PASS]★ C ★ 分轴独立：上+右 ⇒ 两轴各 3 px（对角线不归一化）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身结束：克里斯（用户解除）
+[PASS]  C stop() ⇒ MODE_FREE
+[PASS]  C 解除后 possessed_id 为 None
+[PASS]  C 负控制：未附身时 press 不收录（返回 False）
+[PASS]  C 负控制：未附身时 drive 恒 (0,0)
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身：向 Niko 征求意见
+[PASS]★ C ★ niko 未征求 ⇒ MODE_ASKING
+[PASS]  C 征求中 is_asking 为真
+[PASS]  C 征求中不许驱动（未附身）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身开始：Niko（Niko 同意了）
+[PASS]★ C ★ ★ grant ⇒ MODE_POSSESSED（同意后附身）
+[PASS]  C grant 后 possessed_id == os_niko
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身：向 Niko 征求意见
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身：Niko 拒绝了
+[PASS]★ C ★ refuse ⇒ MODE_REFUSED
+[PASS]  C 拒绝后不附身
+[PASS]  C 拒绝过 ⇒ 再请求仍 MODE_REFUSED（不静默放行）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身：向 Niko 征求意见
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身开始：Niko（Niko 同意了）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身结束：Niko（用户解除）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身开始：Niko（已获同意后附身（Niko））
+[PASS]★ C ★ 已同意过 ⇒ 再请求直接 MODE_POSSESSED（不必重问）
+[PASS]★ C ★ 不可附身目标 ⇒ MODE_REFUSED
+[PASS]  C 非法目标（非 Target）⇒ 状态不变
+[PASS]★ C ★ 跨场景附身 ⇒ MODE_REFUSED
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身开始：kris（直接附身（kris：可直接操控））
+[PASS]  C scene=None 一侧 ⇒ 不因场景被拒
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身：向 X 征求意见
+[PASS]★ C ★★ 真表口径：kris 请求 ⇒ MODE_ASKING（先问）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身：向 X 征求意见
+[PASS]★ C ★★ 真表口径：ut_frisk 请求 ⇒ MODE_ASKING（先问）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身：向 X 征求意见
+[PASS]★ C ★★ 真表口径：os_niko 请求 ⇒ MODE_ASKING（先问）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身：向 X 征求意见
+[PASS]★ C ★★ 真表口径：susie 请求 ⇒ MODE_ASKING（先问）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身：向 X 征求意见
+[PASS]★ C ★★ 真表口径：king 请求 ⇒ MODE_ASKING（先问）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身：向 X 征求意见
+[PASS]★ C ★★ 真表口径：ut_sans 请求 ⇒ MODE_ASKING（先问）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身：向 X 征求意见
+[PASS]★ C ★★ 真表口径：hy_clover 请求 ⇒ MODE_ASKING（先问）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身：向 X 征求意见
+[PASS]★ C ★★ 真表口径：ot_sans 请求 ⇒ MODE_ASKING（先问）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身开始：kris（直接附身（kris：可直接操控））
+[PASS]  C 负控制：显式 DIRECT ⇒ 直接 POSSESSED（非恒 ASKING）
+2026-12-27 18:43:47 [INFO] ralsei_pet.possession — 附身开始：克里斯（直接附身（克里斯：可直接操控））
+[PASS]★ C ★ dt 巨大 ⇒ 钳到 MAX_DT（一帧不超过 HERO_SPEED*FRAME_HZ*MAX_DT）
+[PASS]  C dt 非法（None）⇒ 不抛、位移 0
+[PASS]★ D ★ keyPressEvent 有 _Qt.Key_Z 分支
+[PASS]  D keyPressEvent 的 Z 分支调 toggle_possession
+[PASS]  D Z 分支里 toggle_possession 在 Z 判定之后
+[PASS]★ D ★ keyPressEvent 里方向键先判 is_possessing（附身优先于灵魂）
+[PASS]  D 方向键：is_possessing 分支在 _soul_press 之前（顺序即优先级）
+[PASS]★ D ★ keyReleaseEvent 放开被附身角色的键（release_key）
+[PASS]  D focusOutEvent 放开被附身角色的键
+[PASS]★ D ★★ 附身开始时清灵魂残留键（原作 control_clear(2)，AST 真调用 ['soul.release_all()']）
+[PASS]★ D ★ 负控制：不误用不存在的 soul.clear_keys（SoulOverlay 只有 release_all，实得 []）
+[PASS]  D 清键调在魂身上（soul.release_all() 形态）
+[PASS]★ D ★ 正控制：SoulState 真定义 clear_keys（`clear_keys` 这个名字本身合法）
+[PASS]★ D ★ 正控制：SoulState 确无 release_all
+[PASS]★ D ★ 正控制：SoulOverlay 有 release_all、无 clear_keys（⇒ self.soul 只能用 release_all）
+[PASS]  D init_possession 定义存在
+[PASS]  D init_possession 从 NPC 登记表收集目标（build_targets）
+[PASS]★ D ★ 启动顺序：init_npc_systems 在 init_possession 之前（先者已找到=True，后者已找到=True，顺序正确=True）
+[PASS]★ D ★ update_movement 里调 _possession_tick
+[PASS]  D _possession_tick 紧邻 _soul_tick（同属早退分支之前）
+[PASS]  D _possession_tick 真调 poss.drive
+[PASS]★ D ★ main.py import possession（模块引用）
+[PASS]  F 判据自身体检：★ 标记打印点存在（51 个）
+[PASS]  F 记账守恒（PASS + FAIL == 已打印判据数）
+[PASS]  F 被测文件在盘：possession.py
+[PASS]  F 被测文件在盘：main.py
+[PASS]  F 负控制：记账器有鉴别力（真 ⇒ PASS+1；假 ⇒ FAIL+1）
+[PASS]  F 负控制：本套件 check 的语义与探针一致（PASS/FAIL 互斥且和为正）
+=== 第82轮 R5 附身：PASS=106 FAIL=0 ===

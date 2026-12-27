@@ -641,7 +641,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 152,
-      "sha256": "f21457b8bb54a39291a32b456129522d7b993948574094bdc9706c961743329d"
+      "sha256": "ea136f60df2666dc86677d321e29db30dd0feb326c3cc4c494d10a860c8f79e4"
     },
     "check71": {
       "exit": 0,
@@ -659,7 +659,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 91,
-      "sha256": "cdc8b28aa2b3963572953b5c29a8eaa48f0322bb8cd803a5471a1e4640f6f7d9"
+      "sha256": "2613871bbdc8c485e58401808aabf25f6367548d6a2f2c669f3f3227d65b54fa"
     },
     "check75": {
       "exit": 0,
@@ -718,8 +718,8 @@
     "check82": {
       "exit": 0,
       "fail": 0,
-      "pass": 91,
-      "sha256": "7d1a9d9c140bc330e251ebcfa222c06d0282aa13c3756a85fc62aa2e9e53e27a"
+      "pass": 106,
+      "sha256": "89348aa72d0ce7edb24db3b0c1e3118de4dd2ea8b0c8e2b272451815f364adc7"
     },
     "check83": {
       "exit": 0,
@@ -730,8 +730,8 @@
     "check84": {
       "exit": 0,
       "fail": 0,
-      "pass": 103,
-      "sha256": "fbf31944597ec3331161a4623991247e48eb511cacdd1058d301dc2e475a9a09"
+      "pass": 116,
+      "sha256": "0faf5b2667b6391282f277bf64f7a3d7bf306f88776a46064983a3ad3e6e36ba"
     },
     "check85": {
       "exit": 0,
@@ -761,7 +761,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 80,
-      "sha256": "0f42381186f51a50be28a55003d6515ef41ee13f13cab0bcd867ae199b3962ce"
+      "sha256": "c2513570536e475fb9e3158644adf3c85454d80ff94b831ff152b9f5306b148e"
     },
     "check90": {
       "exit": 0,
@@ -821,7 +821,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 36,
-      "sha256": "8e2c1339ab11783736372183e9693ec58dbbddfa79428ff97058c554ee0f4c28"
+      "sha256": "e0fbca62f9a699f31dd7c9eccfadba17fa8c6faf89fa2af20f7adbe93f58c6be"
     },
     "check_bg120": {
       "exit": 0,
@@ -911,13 +911,13 @@
       "exit": 0,
       "fail": 0,
       "pass": 151,
-      "sha256": "cc0571116b823f956cb488736a4459e71bbbcfb2dead903d104b487e6ff72058"
+      "sha256": "fae3f5f6d1bebc06bbeb035fbfdee43b9563e0cede59b74476d2e42b1916280d"
     },
     "npc_place56": {
       "exit": 0,
       "fail": 0,
       "pass": 139,
-      "sha256": "ae76884590cdf00b5e3f7589edf641bf6fbbe32f1772c783fda1e2cb20026ad6"
+      "sha256": "c9f23c7bb62fcc26e8ee25e0eba416dd8d88708f3e145eef9f59c07c53497fd5"
     },
     "npc_round49": {
       "exit": 0,
@@ -1061,7 +1061,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 29,
-      "sha256": "1b67c37c668badf3fc2bf2cfca26d7b992bfa8d4a84f5b06d781aa17313a03db"
+      "sha256": "f6f7381283f723a6e5d5201b8512cddcaddfe546e33d990f527868ed8d6b00ba"
     },
     "round8_dialogue": {
       "exit": 0,
@@ -1157,7 +1157,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 44,
-      "sha256": "92f4a5eb54de469ac29e64356099d7e767b0d421ee204aad694e5dc00e5ae237"
+      "sha256": "ef04cc638587390f93b718051eee3290358e6175065ab530f4f6bd9a28535650"
     },
     "test_evalpick113s": {
       "exit": 0,

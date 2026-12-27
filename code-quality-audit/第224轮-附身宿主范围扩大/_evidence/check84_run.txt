@@ -1,0 +1,126 @@
+# ===== A. 反编译产物在盘且真非空 =====
+[PASS]  A 取证产物在盘且非空：dr_objects.json
+[PASS]★ A 取证产物在盘且非空：dr_code.json
+[PASS]  A 取证产物在盘且非空：dr_scripts.json
+[PASS]  A 取证产物在盘且非空：dr84_objects_all.tsv
+[PASS]  A 取证产物在盘且非空：dr84_code_dump.txt
+[PASS]  A 取证产物在盘且非空：dr84_scripts_all.txt
+[PASS]  A 取证产物在盘且非空：dr84_interact_codes.txt
+[PASS]  A 取证产物在盘且非空：dr84_scripts_cat.md
+[PASS]★ A ★★ 对象 > 50（实得 97）
+[PASS]★ A ★★ 代码段 > 200（实得 274）
+[PASS]★ A ★★ 脚本 > 100（实得 131）
+[PASS]★ A ★★★ 产物含真 GML 语法（`if (` 与 `global.` 都在）
+[PASS]★ A ★★ 负控制：产物**不是**字节码汇编（无 `pushi.e`）
+[PASS]  A ★ 负控制：确实包含 `scr_interact`（不是拿别的段凑数）
+[PASS]  A ★ 负控制：确实包含 `obj_mainchara`（主角行为）
+# ===== B. 所有人附身都要经过同意 =====
+[PASS]★ B ★★★ 类别表无 KIND_DIRECT 成员（实得 []）
+[PASS]★ B ★★ 表非空（不是把所有条目删光来"达标"）
+[PASS]★ B ★★ 类别表恰 51 个（第224轮扩表；实得 51 个）
+[PASS]★ B ★ kris 需征求同意
+[PASS]★ B ★ ut_frisk 需征求同意
+[PASS]★ B ★ os_niko 需征求同意
+[PASS]★ B ★ susie 需征求同意
+[PASS]★ B ★ king 需征求同意
+[PASS]★ B ★ ut_sans 需征求同意
+[PASS]★ B ★ hy_clover 需征求同意
+[PASS]★ B ★ ot_sans 需征求同意
+[PASS]  B 负控制：编造 id ⇒ KIND_FORBIDDEN
+[PASS]  B 负控制：berdly 不可附身（第224轮边界候选未入表）
+[PASS]  B 负控制：rouxls 不可附身（第224轮边界候选未入表）
+[PASS]  B 负控制：os_the_world_machine 不可附身（OneShot 只有 Niko）
+[PASS]  B ★ 负控制：假表含 DIRECT ⇒ 该判据会报红（有鉴别力）
+[PASS]★ B ★★ 表里 id 全在 `_registry.json`（缺 []）
+[PASS]★ B ★ build_targets 恰挑出 51 个（实得 51 个）
+[PASS]★ B ★★ 行为：kris 请求 ⇒ MODE_ASKING（先问）
+[PASS]★ B ★★ 行为：ut_frisk 请求 ⇒ MODE_ASKING（先问）
+[PASS]★ B ★★ 行为：os_niko 请求 ⇒ MODE_ASKING（先问）
+[PASS]★ B ★★ 行为：susie 请求 ⇒ MODE_ASKING（先问）
+[PASS]★ B ★★ 行为：king 请求 ⇒ MODE_ASKING（先问）
+[PASS]★ B ★★ 行为：ut_sans 请求 ⇒ MODE_ASKING（先问）
+[PASS]★ B ★★ 行为：hy_clover 请求 ⇒ MODE_ASKING（先问）
+[PASS]★ B ★★ 行为：ot_sans 请求 ⇒ MODE_ASKING（先问）
+[PASS]★ B ★★ 负控制：表若含 DIRECT ⇒ 请求直接 POSSESSED（非恒 ASKING）
+# ===== C. 附身效果照原作 =====
+[PASS]★ C ★★ 附身成立调 `_possession_play_squeak`（原作 `snd_play(snd_squeak)`）
+[PASS]★ C ★★ 附身成立收起灵魂（`hide_soul`，操控权转移）
+[PASS]★ C ★★★ 附身成立清灵魂残留键（原作 `control_clear(2)`，AST 形态 ['soul.release_all()']）
+[PASS]  C ★ 清键调在魂身上（`soul.release_all()` 形态）
+[PASS]★ C ★ 负控制：不误用 `soul.clear_keys`（SoulOverlay 只有 release_all）
+[PASS]★ C ★ 正控制：SoulState 真定义 clear_keys
+[PASS]★ C ★ 正控制：SoulState 确无 release_all
+[PASS]★ C ★★ 征求同意走既有对话通道（`_item_menu_message`）
+[PASS]  C ★ 征求同意台词取 `target.name`（不写死某个角色名）
+[PASS]★ C ★ R5/R6 互斥：附身接管时解除带路
+[PASS]★ C ★ R5/R6 互斥：带路接管时解除附身（对偶裁决）
+[PASS]★ C ★★★ 失焦时清灵魂按键 `soul.state.clear_keys()`（AST 级，1 处）
+[PASS]  C 负控制：`poss.release_all()` 合法且与上面并存（两侧方法名刻意不同）
+[PASS]★ C ★ 正控制：SoulState 有 `clear_keys`
+[PASS]★ C ★ 正控制：SoulState **无** `release_all`（这正是初版误判的根）
+[PASS]★ C ★ 正控制：SoulOverlay 有 `release_all`
+[PASS]★ C ★ 正控制：PossessionState 有 `clear_keys`
+[PASS]  C ★ 正控制：`PossessionState.release_all` 与 `clear_keys` 同源（别名）
+[PASS]  C ★ 正控制：`SoulOverlay.release_all` 转调 `self.state.clear_keys()`
+# ===== D. 原作互动机制照抄锚点 =====
+[PASS]  D ★★ `scr_interact` 正文非空（判据有对象）
+[PASS]★ D ★★★ 交互 = 置 `myinteract = 1`（照抄锚点）
+[PASS]★ D ★★★ 交互 = 转交 `event_user(0)`（不越权代说）
+[PASS]  D ★★ `obj_interactablesolid_Other_10` 正文非空
+[PASS]★ D ★★ 被交互者进"对话中"态 `myinteract = 3`
+[PASS]★ D ★★ 对话时锁全局闸 `global.interact = 1`
+[PASS]★ D ★★ 对话出口 = 生成 `obj_dialoguer`
+[PASS]★ D ★★ 对话结束回收：`global.interact = 0` + `myinteract = 0`
+[PASS]★ D ★★ 对话结束给主角 **5 帧输入缓冲**（`onebuffer = 5`）
+[PASS]  D ★★ `obj_mainchara_Step_0` 正文非空（15952 字符）
+[PASS]★ D ★★★ 交互射线按朝向分段（四个 `collision_rectangle` 全在）
+[PASS]★ D ★★ 射线长度按暗世界放大（`d = global.darkzone + 1`）
+[PASS]★ D ★★★ 被交互者**转向主角**（`facing = 3` / `= 1` / `= 2` / `= 0` 各朝向都有）
+[PASS]★ D ★★ 确认键 = `button1_p()`
+[PASS]★ D ★★ 开菜单 = `button3_p()` + `global.interact = 5`
+[PASS]★ D ★★ 门触发 = `event_user(9)`（`obj_doorparent`）
+[PASS]★ D ★★★ 毛毛虫 `parent = obj_mainchara`（R6 的原作出处）
+[PASS]★ D ★★★ 毛毛虫轨迹长度 **25**（与本项目 TRACE_LEN 同值）
+[PASS]★ D ★★★ 队伍槽位 `target = 12 + (arg3 * 12)`（12/24/36）
+[PASS]★ D ★★ 采样 = 头插当前位置（`remx[0] = obj_mainchara.x`）
+# ===== D5. 按键账本类 API 方法表对账（self.soul 是 SoulOverlay！） =====
+[PASS]★ D5 ★ 三个类都采到方法表（判据有对象）
+[PASS]★ D5 ★★★ `SoulState` 有 `clear_keys`、无 `release_all`
+[PASS]★ D5 ★★★ `SoulOverlay` 有 `release_all`、**无** `clear_keys`（⇒ 对 `self.soul` 只能调 `release_all`）
+[PASS]★ D5 ★★ `PossessionState` 两者都有（`release_all` 是别名）
+[PASS]★ D5 ★★★ 附身入口**不**对 `self.soul` 调 `clear_keys`（会静默 AttributeError）
+[PASS]★ D5 ★★★ 附身入口对 `self.soul` 调 `release_all`（1 处）
+[PASS]★ D5 ★★ 失焦处**不**对 `self.soul` 调 `release_all`（走 state 更直白）
+# ===== E. 原作速度表与本项目常量对账 =====
+[PASS]★ E ★★ 走路速度 `wspeed = 3`（光世界）
+[PASS]★ E ★★★ 暗世界速度 `bwspeed = 4`（**与光世界不同**）
+[PASS]★ E ★★ 跑动三段加速（`bwspeed + 1` / `+ 2` / `+ 3` 都在）
+[PASS]★ E ★ 跑 = 按住 `button2_h()`
+[PASS]★ E ★★ 本项目 `HERO_SPEED_PX == 3.0`（== 原作光世界走路）
+[PASS]★ E ★ 本项目帧率 `FRAME_HZ == 30`（== 原作 GMS2FPS）
+[PASS]★ E ★★ 如实登记：本项目**尚未**支持暗世界 4 / 跑动（当前只有光世界 3）
+# ===== F. 本轮未做的互动技能（诚实登记） =====
+[PASS]★ F ★★ 对账文档在盘
+[PASS]  F ★ 未做清单含 I1（缺 ⇒ 本轮有技能被默默略过）
+[PASS]  F ★ 未做清单含 I2（缺 ⇒ 本轮有技能被默默略过）
+[PASS]  F ★ 未做清单含 I3（缺 ⇒ 本轮有技能被默默略过）
+[PASS]  F ★ 未做清单含 I4（缺 ⇒ 本轮有技能被默默略过）
+[PASS]  F ★ 未做清单含 I5（缺 ⇒ 本轮有技能被默默略过）
+[PASS]  F ★ 未做清单含 I6（缺 ⇒ 本轮有技能被默默略过）
+[PASS]  F ★ 未做清单含 I7（缺 ⇒ 本轮有技能被默默略过）
+[PASS]  F ★ 未做清单含 I8（缺 ⇒ 本轮有技能被默默略过）
+[PASS]  F ★ 未做清单含 I9（缺 ⇒ 本轮有技能被默默略过）
+[PASS]  F ★ 未做清单含 I10（缺 ⇒ 本轮有技能被默默略过）
+[PASS]★ F ★★ 文档显式记录"原有实现缺口"（HERO_SPEED 只覆盖 8 格中的 1 格）
+[PASS]★ F ★★ 文档显式记录 R6 原作出处（`obj_caterpillarchara`）
+# ===== G. 判据自身体检 =====
+[PASS]  G ★ 标记打印点存在（76 个）
+[PASS]  G 记账守恒（PASS + FAIL == 已打印判据数）
+[PASS]  G 负控制：记账器有鉴别力（真 ⇒ PASS+1）
+[PASS]  G 负控制：FAIL 记账真有副作用（手工模拟后 +1 再撤回）
+[PASS]  G 负控制：上一条已撤回（FAIL 计数未被污染）
+[PASS]  G 被测文件在盘：possession.py
+[PASS]  G 被测文件在盘：main.py
+[PASS]  G 被测文件在盘：soul_entity.py
+
+=== 第84轮（附身全体先问 + 原作互动技能取证）：PASS=116 FAIL=0 ===
