@@ -65,9 +65,33 @@ class MemorySystem:
     ASSOC_PER_KEY = 12             # 每个词最多保留多少个联想邻居
     FRAGMENT_TEXT_MAX = 160        # 单条片段正文上限（控制文件体积）
     FORGET_STRENGTH_FLOOR = 0.08   # 强度低于此值的片段才允许被忘掉
-    DIGEST_AFTER_DAYS = 2          # 超过 2 天的日子压缩成"日摘要"
+    # ★ 第227轮：2 → 1.0 —— 四类记忆里"瞬时/短期"的片段会在 24 小时后开始淡出，
+    #   必须**先压成日摘要再忘**（否则细节没了、梗概也没留下）。保护期 24h 与
+    #   压缩阈值同为 1 天，且压缩（②）排在遗忘（③）之前 ⇒ 顺序有保证。
+    DIGEST_AFTER_DAYS = 1.0        # 超过 1 天的日子压缩成"日摘要"
     KEEP_FULL_DAYS = 1.0           # 最近 1 天内不压缩、不遗忘
     RECALL_REINFORCE = 0.25        # 被想起一次，可回忆度提升的比例
+
+    # ---- 第227轮：四类记忆（用户口径：生物书的瞬时 / 短期 / 长期 / 终身 + 遗忘曲线 + 侧重点）----
+    #   · 瞬时（instant）：刚听到的、还没经过复述 —— τ 最短，不复述就淡掉；
+    #   · 短期（short）：复述过 / 中等显著 —— 撑过当天；
+    #   · 长期（long）：反复复述 / 很显著 —— 撑过几周；
+    #   · 终身（permanent）：复述够多（或关键记忆）—— **不衰减、不遗忘**。
+    #   遗忘曲线：strength(t) = strength0 · exp(-t / (τ · (0.5 + salience)))；
+    #   括号里那个因子就是"侧重点"—— 越显著的事忘得越慢。
+    MEMORY_TIERS = ('instant', 'short', 'long', 'permanent')
+    TIER_TAU = {'instant': 2 * 3600.0, 'short': 24 * 3600.0,
+                'long': 14 * 86400.0, 'permanent': None}
+    TIER_FLOOR = {'instant': 0.05, 'short': 0.08, 'long': 0.08, 'permanent': 0.0}
+    TIER_PROMOTE_REHEARSALS = {'instant': 2, 'short': 4, 'long': 8}
+    TIER_LONG_SALIENCE = 0.85      # 初始显著度 ≥ 此值 ⇒ 直接进"长期"
+    TIER_SHORT_SALIENCE = 0.50     # 初始显著度 ≥ 此值 ⇒ 直接进"短期"
+    # ---- 第227轮：回溯型问句（217 F1）—— "你还记得我们之前聊过什么吗" 这类问句
+    #   抽不出任何具体话题词，`_probe` 与摘要零重叠 ⇒ 放行最近 1 条日摘要。
+    RECOLLECT_CUES = ('记得', '之前', '上次', '聊过', '说过', '以前', '回忆')
+    # ---- 第227轮：关键记忆自动登记（重要的话要"终身"记住）----
+    KEY_MEMORY_RE = re.compile(
+        u'(记住|别忘了|别忘记|不要忘记|我叫|我的名字|我喜欢|我最喜欢|我讨厌|我的生日|我住在|我养了)')
     DEDUP_WINDOW = 2 * 3600.0      # 2 小时内重复出现的话 → 记"又说了一次"而不是新片段
     SAVE_THROTTLE = 2.0            # 自动落盘节流（秒），避免高频磁盘写
 
@@ -1171,6 +1195,52 @@ class MemorySystem:
             base += 0.05
         return round(max(0.05, min(1.0, base)), 4)
 
+    # ------------------------------------------------------ 第227轮：四类记忆
+    @classmethod
+    def _initial_tier(cls, salience):
+        """新片段的初始档位：越显著，起点越高（侧重点）。"""
+        try:
+            s = float(salience)
+        except Exception:
+            s = 0.4
+        if s >= cls.TIER_LONG_SALIENCE:
+            return 'long'
+        if s >= cls.TIER_SHORT_SALIENCE:
+            return 'short'
+        return 'instant'
+
+    @classmethod
+    def tier_of(cls, frag):
+        """片段的记忆档位（瞬时 / 短期 / 长期 / 终身）。
+
+        老数据（第227轮之前落盘的片段）没有 `tier` 字段 ⇒ 按显著度**派生**
+        （与 `_initial_tier` 同一把尺），不写回、不改历史数据。
+        """
+        try:
+            t = str(frag.get('tier') or '')
+            if t in cls.MEMORY_TIERS:
+                return t
+            return cls._initial_tier(frag.get('salience', 0.4))
+        except Exception:
+            return 'instant'
+
+    @classmethod
+    def looks_important(cls, text):
+        """这句话像不像"要记住的事"（用户口径：重要的事要终身记住）。"""
+        try:
+            return bool(cls.KEY_MEMORY_RE.search(str(text or '')))
+        except Exception:
+            return False
+
+    @classmethod
+    def is_recollect_cue(cls, cue):
+        """这句问话是不是"回溯型"（你还记得… / 之前聊过什么 / 上次说过…）。"""
+        try:
+            s = str(cue or '')
+            return any(w in s for w in cls.RECOLLECT_CUES)
+        except Exception:
+            return False
+
     # ------------------------------------------------------------ 索引
     def _build_index(self):
         self._index = {}
@@ -1224,12 +1294,18 @@ class MemorySystem:
                 'salience': sal,
                 # 初始可回忆度：越显著越清晰
                 'strength': round(0.35 + 0.55 * sal, 4),
+                # ★ 第227轮：四类记忆的档位（瞬时 / 短期 / 长期 / 终身）
+                'tier': self._initial_tier(sal),
                 'rehearsals': 1, 'hits': 0, 'seen': now, 'norm': norm,
             }
             self._next_id += 1
             self.fragments.append(frag)
             self._index_add(frag, len(self.fragments) - 1)
             self.add_assoc(kw)
+            # ★ 第227轮：重要的话自动升成"关键记忆"（终身不遗忘）——
+            #   `remember_key` 原来全仓零调用 ⇒ 关键记忆恒 0 条。
+            if who == 'user' and self.looks_important(s):
+                self.remember_key('user_told', s, importance=0.95)
             if len(self.fragments) > self.MAX_FRAGMENTS:
                 self.forget_cycle(now=now)
             self.autosave()
@@ -1364,6 +1440,13 @@ class MemorySystem:
             frag['strength'] = round(max(0.0, min(1.0, f1)), 4)
             frag['rehearsals'] = int(frag.get('rehearsals', 0)) + 1
             frag['seen'] = float(now)
+            # ★ 第227轮：复述够多 ⇒ 升一档（瞬时→短期→长期→终身）。
+            #   终身记忆不再衰减、不再被忘（`TIER_TAU['permanent'] is None`）。
+            _t = self.tier_of(frag)
+            if _t != 'permanent':
+                _need = self.TIER_PROMOTE_REHEARSALS.get(_t)
+                if _need and int(frag.get('rehearsals', 0)) >= _need:
+                    frag['tier'] = self.MEMORY_TIERS[self.MEMORY_TIERS.index(_t) + 1]
         except Exception as e:
             _log.debug("memory_system 强化失败（已忽略）: %s", e)
 
@@ -1527,6 +1610,23 @@ class MemorySystem:
                         out.append({'kind': 'digest', 'who': 'self', 'text': d,
                                     'when': day, 'day': day, 'tod': '', 'score': 0.3,
                                     'is_digest': True})
+
+            # ★ 第227轮（217 F1）：**回溯型问句兜底** —— "你还记得我们之前聊过什么吗"
+            #   这类问句抽不出任何具体话题词（`_probe` 只有"记得/之前/聊过"），
+            #   与日摘要零重叠 ⇒ 上面那段永远 0 命中。用户口径：这类问句要能答上来。
+            #   ⇒ 一条都没想起来、而问句带回溯标记时，放行**最近 1 条**日摘要；
+            #     连摘要都没有（新库）就放行最近 1 条片段。
+            if not out and self.is_recollect_cue(cue):
+                _days = sorted(self.digests.keys(), reverse=True)
+                if _days:
+                    _day = _days[0]
+                    out.append({'kind': 'digest', 'who': 'self',
+                                'text': str(self.digests.get(_day) or ''),
+                                'when': _day, 'day': _day, 'tod': '', 'score': 0.2,
+                                'is_digest': True})
+                elif self.fragments:
+                    _f = max(self.fragments, key=lambda x: float(x.get('t', 0) or 0))
+                    out.append(self._digest_item(_f, 0.2, now, direct=True))
 
             # ④ 重排去重降冗余（MMR 式：说的是同一件事的只留一条；同日限 N 条）
             from memory_graph import MemoryGraph as _MG
@@ -1778,7 +1878,14 @@ class MemorySystem:
             _log.debug("memory_system 召回失败（已忽略）: %s", e)
             return ""
         if not items:
+            self._last_recall_token = None
             return ""
+        # ★ 第227轮：把这次召回的 token 记在实例上 —— `recall_feedback()` 原来
+        #   全仓零调用（反馈学习恒 0）；调用方（main.chat_with_ai）拿它回填。
+        try:
+            self._last_recall_token = items[0].get('recall_token')
+        except Exception:
+            self._last_recall_token = None
         lines = ["【零星的回忆（可以自然提一句，别生硬复述）】"]
         for it in items:
             # 第二十轮：`who` 从「主人」改为「你」—— 用户与 Ralsei 是**平级**关系，
@@ -1871,14 +1978,18 @@ class MemorySystem:
             now = float(now if now is not None else time.time())
             today = self._day_of(now)
 
-            # ① 强度衰减（艾宾浩斯式）：显著度高 → 遗忘慢
+            # ① 强度衰减（艾宾浩斯式）：按**记忆档位**取时间常数，显著度做"侧重点"加权
             for f in self.fragments:
                 try:
+                    _tier = self.tier_of(f)
+                    _tau = self.TIER_TAU.get(_tier)
+                    if not _tau:
+                        continue          # 终身记忆：不衰减
                     st = float(f.get('strength', 0.4))
                     sal = float(f.get('salience', 0.4))
                     last = float(f.get('seen') or f.get('t') or now)
                     dt = max(0.0, now - last)
-                    tau = 86400.0 * (2.0 + 6.0 * sal)
+                    tau = _tau * (0.5 + sal)
                     f['strength'] = round(max(0.0, st * math.exp(-dt / tau)), 4)
                 except Exception:
                     continue
@@ -1896,8 +2007,9 @@ class MemorySystem:
                 self.digests[day] = self._make_digest(frags)
                 stats['digests_new'] += 1
 
-            # ③ 遗忘：只忘"又弱又老又不关键"的
+            # ③ 遗忘：只忘"又弱又老又不关键"的（门槛按档位：终身记忆永不删）
             kept = []
+            dropped = []
             for f in self.fragments:
                 try:
                     age = now - float(f.get('t', now))
@@ -1905,10 +2017,24 @@ class MemorySystem:
                     age = 0.0
                 protected = (age < self.KEEP_FULL_DAYS * 86400.0
                              or str(f.get('kind')) in self.PROTECTED_KINDS)
-                if not protected and float(f.get('strength', 0.0)) < self.FORGET_STRENGTH_FLOOR:
+                _floor = self.TIER_FLOOR.get(self.tier_of(f), self.FORGET_STRENGTH_FLOOR)
+                if not protected and float(f.get('strength', 0.0)) < _floor:
                     stats['forgotten'] += 1
+                    dropped.append(f)
                     continue
                 kept.append(f)
+            # ★ 第227轮：细节忘了，梗概留下 —— 被忘掉的片段如果那天还没有日摘要，
+            #   先把那天的印象压出来（否则"瞬时/短期"的片段一淡出就什么都不剩）。
+            if dropped:
+                _by_day = {}
+                for f in dropped:
+                    _by_day.setdefault(str(f.get('day') or ''), []).append(f)
+                for _day, _df in _by_day.items():
+                    if not _day or _day == today or _day in self.digests:
+                        continue
+                    _same = [f for f in kept if str(f.get('day') or '') == _day] + _df
+                    self.digests[_day] = self._make_digest(_same)
+                    stats['digests_new'] += 1
 
             # ④ 硬上限兜底：还不够就按"强度×显著度"留最强的
             if len(kept) > self.MAX_FRAGMENTS:

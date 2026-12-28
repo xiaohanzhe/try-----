@@ -18608,12 +18608,18 @@ class RalseiPet(QMainWindow):
         # 记忆（第九轮）：由主人这句话联想"零星的记忆片段"，让 Ralsei 自然地想起来。
         # 要求："在需要的时候脑子里会根据一些零星的记忆片段自动重构当时的场景"。
         # 只在真想起东西时才拼进提示词（recall_text 无命中返回空串），不会硬编。
+        _recall_token = None
+        _ms = None
         try:
             _ms = getattr(self, 'memory_system', None)
             # lean：recall_text 会跑记忆图检索（比其它几项都贵），事件也用不上
             _recall = (_ms.recall_text(text, limit=3)
                        if not lean and _ms is not None
                        and callable(getattr(_ms, 'recall_text', None)) else "")
+            # ★ 第227轮：记下这次召回的 token —— 回复真出来以后回填 `recall_feedback`
+            #   （反馈学习边权原来全仓零调用）。
+            if _recall:
+                _recall_token = getattr(_ms, '_last_recall_token', None)
         except Exception as e:  # 修复：原先静默吞噬
             _log.debug("main 防御性异常（已忽略）: %s", e)
             _recall = ""
@@ -18814,6 +18820,12 @@ class RalseiPet(QMainWindow):
                                    (reply or '')[:40], (cleaned or '')[:40])
                     except Exception as e:
                         _log.debug("main 防御性异常（已忽略）: %s", e)
+                # ★ 第227轮：这轮回复真的说出来了 ⇒ 那次回忆算"用上了"（反馈学习）。
+                if cleaned and _recall_token is not None and _ms is not None:
+                    try:
+                        _ms.recall_feedback(_recall_token, success=True, used=1)
+                    except Exception as e:
+                        _log.debug("main 召回反馈异常（已忽略）: %s", e)
                 self._api_result.emit(cleaned, on_reply)
             except Exception as e:
                 _log.warning(f"[本地AI] 对话请求异常: {e}")
