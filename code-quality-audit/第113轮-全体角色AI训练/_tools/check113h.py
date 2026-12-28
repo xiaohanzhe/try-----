@@ -165,11 +165,15 @@ check('A6 机段里**不含任何极端词**（同 113g 的写法红线：描述
       bool(_EXTREME) and not _bad_m,
       '极端词表 %d 个；命中 %r' % (len(_EXTREME), _bad_m))
 
-# 结构性断言：两档 prompt 的差异**只在 tone 段**（长度差恰好等于两段长度差）
+# 结构性断言：两档 prompt 的差异**只在 tone 段 + 口语覆盖句**（第228轮）
+# ★ 第228轮：human 档多一段 `COLLOQUIAL_RULE`（语体登记表 default=colloquial），
+#   machine 档**不**加（机器人不要活人感）⇒ human == machine 换回人段 + 空行 + 覆盖句。
 _p_h = NPmod.build_system_prompt('X', '人设正文', npc_id='mike', kind='human')
 _p_m = NPmod.build_system_prompt('X', '人设正文', npc_id='mike', kind='machine')
-check('A7 两档 prompt 只差 tone 段（长度差 == 两段长度差，别处一字不动）',
-      len(_p_h) - len(_p_m) == len(NPmod.PERSONA_TONE_HUMAN) - len(NPmod.PERSONA_TONE_MACHINE),
+_want_h = (_p_m.replace(NPmod.PERSONA_TONE_MACHINE, NPmod.PERSONA_TONE_HUMAN)
+           + '\n\n' + NPmod.COLLOQUIAL_RULE)
+check('A7 两档 prompt 只差 tone 段 + 口语覆盖句（human 有、machine 没有，别处一字不动）',
+      _p_h == _want_h and NPmod.COLLOQUIAL_RULE not in _p_m,
       'human=%d machine=%d' % (len(_p_h), len(_p_m)))
 
 check('A8 负控制：被制御的机器人 `os_silver` 必须仍是 human'

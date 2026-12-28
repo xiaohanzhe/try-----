@@ -27,7 +27,7 @@
    "kind": "persona",
    "name": "Berdly",
    "name_cn": "伯德利",
-   "persona_chars": 6519,
+   "persona_chars": 6455,
    "markers": 7,
    "patch": "别提作品名、游戏、玩家、代码这些词；你活在你的世界里。 一次最多两三句，短一点，像随口说出来的。 别把刚才说过的话再说一遍，换个说法。"
   },
@@ -227,7 +227,7 @@
    "kind": "persona",
    "name": "Cedric",
    "name_cn": "Cedric",
-   "persona_chars": 7464,
+   "persona_chars": 7402,
    "markers": 1,
    "patch": "别把刚才说过的话再说一遍，换个说法。"
   },
@@ -355,7 +355,7 @@
    "kind": "persona",
    "name": "The Author",
    "name_cn": "The Author",
-   "persona_chars": 7106,
+   "persona_chars": 7053,
    "markers": 4,
    "patch": ""
   },
@@ -483,7 +483,7 @@
    "kind": "persona",
    "name": "Rouxls Kaard",
    "name_cn": "鲁尔斯·卡德",
-   "persona_chars": 5983,
+   "persona_chars": 5930,
    "markers": 12,
    "patch": "不要用括号加动作、表情或插话，只写你说出口的话。 别提作品名、游戏、玩家、代码这些词；你活在你的世界里。 一次最多两三句，短一点，像随口说出来的。"
   },

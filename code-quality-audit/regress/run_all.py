@@ -6356,6 +6356,28 @@ SUITES = [
                 '★ H 自检 4：无 BOM · 判据名无重复 · 条数固定 38 · 零外部盘。'
                 '零网络、零外部盘；不 import main、不建 QApplication。',
     },
+    {
+        'id': 'check228',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第228轮-口语化按角色特色', '_tools', 'check228.py'),
+        'offscreen': False,
+        'desc': '第228轮：**口语化按角色特色（语体登记表 + 口语覆盖句 + 正式角色撤口语正例）**。'
+                '用户口径（2026-12-28）：「1里面有些人本身特色就是不怎么口语」。'
+                '★ A 登记表 8：`_register.json` 可读 · default=colloquial · 值都在 REGISTERS · '
+                'formal 名单锁死 6 人（rouxls / os_cedric / os_the_author / hy_guardener / '
+                'berdly / os_the_world_machine）· 每人有 why · ⊆ 76 份人设 · '
+                '依据关键词真在人设正文里 · 负控制（ut_sans / susie / queen 不在名单）。'
+                '★ B 查询 6：formal / 口语 / 未知 / None / 读不到文件 / 坏 JSON 都按保守默认。'
+                '★ C 注入 7：口语角色带 COLLOQUIAL_RULE · formal 不带 · machine 不带 · '
+                '位置在 SPEAK_RULES 之后 · formal prompt 逐字等于旧版结构 · '
+                '口语角色只多这一段 · 空人设仍返回空串。'
+                '★ D 规则自身 6：带中性正例 · 无极端词 · 无括号 · 无英文 · 无禁令词 · ≤120 字。'
+                '★ E 落盘 5：4 份 formal 的口语正例已撤 · 口语角色仍有 2 条 · '
+                '索引 _personas.json 与磁盘同源 · 节结构没变 · 经典台词仍在。'
+                '★ F 回归锁 4：SPEAK_RULES 未动 · machine 名单 6 个未变 · 76 份全覆盖 · 两轴正交。'
+                '★ G 自检 4：无 BOM · 判据名无重复 · 条数固定 40 · 零外部盘。'
+                '零网络、零 Qt、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

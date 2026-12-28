@@ -16,7 +16,7 @@
 它守什么
 --------
 A 改动面    —— 15 处、每条都是"绝对频率/行为描述"而不是"新禁令"；正例池不含口癖
-B 落盘结果  —— 64 份各 2 条、12 份 0 条；行数只许 0/+2；无拼接事故；尾块未动
+B 落盘结果  —— 60 份各 2 条、16 份 0 条（第228轮把 4 份 formal 也列进排除名单）；行数只许 0/+2；无拼接事故；尾块未动
 C 内容不丢  —— 被改人设的英文台词**一个不删**（check113g C3 的同一条命）；节结构不变
 D 幂等      —— 施工脚本第二遍必须 0 改动；正例选取可复现
 E 自检      —— 判据条数、判据名不带计数标记、无恒真判据 + 负控制
@@ -115,7 +115,7 @@ _ex_mk = [i for i, x in enumerate(A.EX_POOL) if S.markers_of(x)]
 check('A4 正例池 6 条不含任何口癖候选（否则等于换个口癖加进去）', not _ex_mk,
       '命中=%s' % (_ex_mk or '无'))
 
-check('A5 排除名单 12 份且每份都有理由', len(A.SKIP_EX) == 12
+check('A5 排除名单 16 份且每份都有理由', len(A.SKIP_EX) == 16
       and all(bool(v.strip()) for v in A.SKIP_EX.values()),
       'n=%d' % len(A.SKIP_EX))
 
@@ -149,9 +149,9 @@ _cnt = {}
 for _n2 in NAMES:
     _s = txt(os.path.join(PER, _n2))
     _cnt[_n2] = sum(1 for x in A.EX_POOL if x in _s)
-check('B5 正例：64 份各 2 条、12 份 0 条、没有别的数',
-      sum(1 for v in _cnt.values() if v == 2) == 64
-      and sum(1 for v in _cnt.values() if v == 0) == 12
+check('B5 正例：60 份各 2 条、16 份 0 条、没有别的数',
+      sum(1 for v in _cnt.values() if v == 2) == 60
+      and sum(1 for v in _cnt.values() if v == 0) == 16
       and all(v in (0, 2) for v in _cnt.values()),
       '2条=%d 0条=%d' % (sum(1 for v in _cnt.values() if v == 2),
                          sum(1 for v in _cnt.values() if v == 0)))

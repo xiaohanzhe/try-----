@@ -1,0 +1,28 @@
+{
+ "schema_version": 1,
+ "note": "语体登记表（第228轮）。与 _kinds.json 的 kinds（machine=不要活人感）/ caps（显示层全大写）正交的第三条轴：register = 这个角色本身是不是口语。改这里等于改登记角色的 system prompt，改完跑 check228 与全量回归。",
+ "why_this_exists": "用户口径（2026-12-28）：「1里面有些人本身特色就是不怎么口语」。第191.3 的「全员口语化」因此不能无差别做：文言（rouxls）、书面笔记（os_the_author）、正式（os_cedric / hy_guardener）、学术腔（berdly）、系统弹窗（os_the_world_machine）是角色本身的味道，硬口语化等于把角色抹平。",
+ "how_to_add": [
+  "1) 先读该角色人设【语言风格】节，找**明写**的语体依据（书面 / 文言 / 正式 / 学术化 / 不用口语）；",
+  "2) registers 加 <id>: formal，why 里引一句人设原文；",
+  "3) 跑 check228 与全量回归；",
+  "禁止：按语料书面词率批量刷进来（语料是 2026-10-29 的，早于第199轮人设改动；且「再次」这类词会误报）。"
+ ],
+ "default": "colloquial",
+ "registers": {
+  "rouxls": "formal",
+  "os_cedric": "formal",
+  "os_the_author": "formal",
+  "hy_guardener": "formal",
+  "berdly": "formal",
+  "os_the_world_machine": "formal"
+ },
+ "why": {
+  "rouxls": "人设【语言风格】：『以“吾”作为自称，以“汝”或“尔等”称呼对方…你会用“文白混用”的方式说话』",
+  "os_cedric": "人设【语言风格】：『你的说话方式正式、礼貌、经过思考。你不会使用随意的口语或缩写』；【禁忌】：『不要表现得随意、口语化或过于活泼』",
+  "os_the_author": "人设【语言风格】：『你的回复应该以书面的、笔记式的语言呈现…你的语气应该是写下来的，而不是说出来的』",
+  "hy_guardener": "人设【语言风格】：『你在故障前是礼貌而正式的…你的正式是你作为防御机器人的尊严』（且 _kinds.json = machine）",
+  "berdly": "人设【语言风格】：『你喜欢使用夸张的、学术化的词汇』；第189轮实测 27.1% 书面词 —— 爱用大词是他的性格",
+  "os_the_world_machine": "人设【语言风格】：『你喜欢正式但疏离的称呼』；每句话单独一条弹窗（格式型）"
+ }
+}

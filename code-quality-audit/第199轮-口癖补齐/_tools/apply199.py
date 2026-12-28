@@ -152,6 +152,13 @@ SKIP_EX = {
     'os_prophetbot.txt': u'_kinds.json = machine',
     'os_kelvin.txt': u'_kinds.json = machine',
     'lancer.txt': u'189b 已单独补过措辞不同的中性正例，不重复加',
+    # ★ 第228轮：语体登记表 `_register.json` = formal 的 4 份（文言 / 书面 / 正式 / 学术腔）。
+    #   用户口径（2026-12-28）：「1里面有些人本身特色就是不怎么口语」——
+    #   口语正例对它们等于推翻人设（os_cedric 人设明写「不要表现得随意、口语化或过于活泼」）。
+    'rouxls.txt': u'第228轮：_register.json = formal（文言 / 文白混用是设定）',
+    'os_cedric.txt': u'第228轮：_register.json = formal（人设明写「不会使用随意的口语」）',
+    'os_the_author.txt': u'第228轮：_register.json = formal（人设明写「书面的、笔记式的语言」）',
+    'berdly.txt': u'第228轮：_register.json = formal（爱用学术化大词是他的性格）',
 }
 
 

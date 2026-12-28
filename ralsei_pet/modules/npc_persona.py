@@ -715,6 +715,80 @@ CAPS_RULE = (
 )
 
 
+# ---------------------------------------------------------------- 语体档位（第228轮）
+#: 用户口径（2026-12-28）：「1里面有些人本身特色就是不怎么口语」。
+#: 第191.3 的「全员口语化」因此不能无差别做：文言（rouxls）、书面笔记（os_the_author）、
+#: 正式（os_cedric / hy_guardener）、学术腔（berdly）、系统弹窗（os_the_world_machine）
+#: 是角色本身的味道，硬口语化等于把角色抹平。
+#: ★ 与 `_kinds.json` 的 kinds / caps **正交**：机器档（不要活人感）与语体（口语 / 书面）
+#:   是两件事 —— `hy_guardener` 两条都占，`os_kelvin` 只占机器档。
+#: ★ 缺省 `colloquial`：没登记的角色按口语处理（与第199轮给 64 份人设补口语正例同向）。
+REGISTER_FILENAME = '_register.json'
+REGISTERS = ('colloquial', 'formal')
+
+#: 口语档的覆盖句（只对 `colloquial` 且非 machine 的角色注入）。
+#: ★ 写法守 113g 那条硬约束：只描述「正常是什么样」，不描述「违规长什么样」，
+#:   不带极端词、不带括号、不带英文、不含禁令词（check228 D 段逐条守着）。
+#: ★ 为什么另起一段而不是改 `SPEAK_RULES`：`SPEAK_RULES` 全员共享且被 check113g 按 AST 钉；
+#:   语体是**逐角色**的，写进共享段等于又回到「全员口语化」。
+COLLOQUIAL_RULE = (
+    "【说话的样子】你说话就是平时跟人聊天的口语：用日常的词，短句，"
+    "想到哪说到哪，一句话一口气说完。比如「这事儿我也说不好，先试试呗」这样。"
+)
+
+
+def register_path(root=None, assets_dir=None):
+    """语体登记表路径（与 `_kinds.json` 同目录）。"""
+    base = assets_dir
+    if base is None:
+        if root is None:
+            here = os.path.dirname(os.path.abspath(__file__))
+            base = os.path.join(here, '..', 'assets')
+        else:
+            base = os.path.join(root, 'assets')
+    return os.path.abspath(os.path.join(base, 'npc', REGISTER_FILENAME))
+
+
+_REGISTER_CACHE = {}
+
+
+def load_registers(root=None, assets_dir=None):
+    """读 `assets/npc/_register.json` → `{id: register}`。读不到 ⇒ `{}`（不抛）。
+
+    ★ 文件**不存在**时静默当全 colloquial（语体是增强，不是运行前提）；
+      文件在但格式坏，必须 warning —— 静默把文言角色当口语演是最难查的一类错。
+    """
+    path = register_path(root, assets_dir)
+    cached = _REGISTER_CACHE.get(path)
+    if cached is not None:
+        return cached
+    out = {}
+    try:
+        with open(path, 'rb') as fh:
+            data = json.loads(fh.read().decode('utf-8'))
+        regs = data.get('registers') if isinstance(data, dict) else None
+        if isinstance(regs, dict):
+            out = {k: v for k, v in regs.items()
+                   if isinstance(k, str) and k and v in REGISTERS}
+            bad = [k for k, v in regs.items()
+                   if isinstance(k, str) and v not in REGISTERS]
+            if bad:
+                _log.warning('_register.json 里有非法语体值（已忽略）：%s', bad[:8])
+    except FileNotFoundError:
+        pass
+    except Exception as e:
+        _log.warning('_register.json 读不出来（%s）：%s ⇒ 全部按 colloquial 处理', path, e)
+    _REGISTER_CACHE[path] = out
+    return out
+
+
+def register_of(npc_id, root=None, assets_dir=None):
+    """角色语体：`'formal'` 或 `'colloquial'`。未知 id / 读不到登记 ⇒ `'colloquial'`（保守）。"""
+    if not isinstance(npc_id, str) or not npc_id:
+        return 'colloquial'
+    return load_registers(root, assets_dir).get(npc_id, 'colloquial')
+
+
 def kinds_path(root=None, assets_dir=None):
     """档位登记表路径（与 `_personas.json` 同目录）。"""
     base = assets_dir
@@ -1124,6 +1198,7 @@ def build_system_prompt(npc_name, persona, entries=None, npc_id=None, context=''
       ③ `【训练纠正】`（`patch`，第113轮：**只有实测出过毛病的人**才有）；
       ④ `【你和其他人的关系】`（`relation`，第113轮：从关系总纲摘的原句）；
       ⑤ 说话方式硬约束（`speak_rules_for()`，按 `_kinds.json` 分 human / machine 两档）；
+      ⑤b 语体覆盖句（`COLLOQUIAL_RULE`，第228轮：只给 `colloquial` 且非 machine 的角色）；
       ⑥ 他自己的记忆（`history_block`）；
       ⑦ 此刻状态（`context`，由宿主提供）；
       ⑧ **自由生活块**（`life`，第73轮：场景特质 + 他认识谁）。
@@ -1160,6 +1235,12 @@ def build_system_prompt(npc_name, persona, entries=None, npc_id=None, context=''
     #   未登记的角色**一字不加**（`check113h` C2 守着这条，否则等于给所有人造设定）。
     if caps_of(npc_id):
         parts.append(CAPS_RULE)
+    # ★★ 第228轮：语体覆盖句。只给「口语 + 非机器」的角色 ——
+    #   `formal`（文言 / 书面 / 正式 / 学术腔）与 machine（不要活人感）都不加。
+    #   档位解析与 `speak_rules_for` 同一条路（显式 kind 优先，否则查登记）。
+    _k = kind if kind in KIND_VALUES else kind_of(npc_id)
+    if _k != 'machine' and register_of(npc_id) != 'formal':
+        parts.append(COLLOQUIAL_RULE)
     hb = history_block(entries, npc_id=npc_id)
     if hb:
         parts.append(hb)
