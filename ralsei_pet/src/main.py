@@ -998,6 +998,47 @@ def _errand_given_up_of(owner, npc_id, now=None):
     return out
 
 
+def _npc_nearest_visible_point(scene_id, entry, box):
+    """★ 第230轮：无 marker 时的落点 —— 从房间中心向外找**最近的可站点**。
+
+    用户口径（审计第 13 条）：「无 marker 回退最近可见点」。
+    ★ 判据 = `scene_walk.blocks_at`（与主角走路**同一套**障碍表
+      `assets/scenes/_obstacles.ch*.json`）：中心点被家具 / 墙挡住 ⇒
+      螺旋向外（步长 16px，半径 0..12 圈）找第一个不被挡的点；
+      找不到 / 读不到障碍表 / 非房间场景 ⇒ 原样回几何中心（能力降级，
+      不编坐标）。
+    """
+    if box is None:
+        return (0.0, 0.0)
+    cx, cy = box.w / 2.0, box.h / 2.0
+    try:
+        ch = entry.get('chapter_id') if isinstance(entry, dict) else None
+        rid = entry.get('original_room_id') if isinstance(entry, dict) else None
+        if not isinstance(ch, str) or not ch.startswith('ch') or rid is None:
+            return cx, cy
+        from modules import scene_walk as _sw
+        obs = _sw.room_obstacles(int(ch[2:]), rid)
+        if not obs:
+            return cx, cy
+        step = 16.0
+        for r in range(0, 13):
+            if r == 0:
+                ring = [(0, 0)]
+            else:
+                ring = [(dx, dy) for dx in range(-r, r + 1) for dy in (-r, r)]
+                ring += [(dx, dy) for dy in range(-r + 1, r) for dx in (-r, r)]
+            for dx, dy in ring:
+                px = cx + dx * step
+                py = cy + dy * step
+                if not (box.x0 <= px <= box.x1 and box.y0 <= py <= box.y1):
+                    continue
+                if not _sw.blocks_at(obs, px, py):
+                    return px, py
+    except Exception as e:
+        _log.debug('无 marker 落点：最近可站点查找失败（回几何中心）: %s', e)
+    return cx, cy
+
+
 def _errand_outsource_pick(owner, npc_id, dest_scene):
     u"""挑一个能接外包的人（第229轮）。没有 ⇒ `None`。
 
@@ -3830,6 +3871,10 @@ class RalseiPet(QMainWindow):
         self._npc_invited = []          # 说上过话的 NPC（换场景时才有资格被问"跟不跟"）
         self._npc_follow_pending = []   # 纯 NPC 的"想跟但等你点头"
         self._npc_talking = None        # 最近一次在跟谁说话
+        #: ★ 第230轮（I9）：转向**保持**倒计时（npc_id → 剩余秒数）。
+        #:   `_npc_face_actor` 成功时写 `NPC_FACE_HOLD`；`npc_placement_tick`
+        #:   递减，到期把 `Body.facing` 回落 `home_facing`。
+        self._npc_face_hold = {}
         # ★★★ 第112轮：Niko 的家问答护栏的**计数器**（用户口径「继续追问」）。
         #   第 1 次问 ⇒ 人设线（按原作正常回答）；第 2 次及以后 ⇒ 「内容以屏蔽」。
         #   只在"这一轮确实在问 Niko 的家"时推进（见 `_niko_home_guard`）。
@@ -4538,6 +4583,13 @@ class RalseiPet(QMainWindow):
     #:   `ralsei` 的城堡卧室是 1000×1000，而桌面只有 ~1920×1080 的图标区）。
     DESKTOP_PARTY_OFFSETS = (0.0, -44.0, 44.0)
 
+    #: ★ 第230轮（I9）：**转向保持**多久（秒）—— 说完话 / 交互完，过这么久
+    #:   回到默认朝向（`Body.home_facing`）。
+    #: ★ 原作是 `if (myinteract == 0) facing = dfacing;`（对话结束立刻回落）；
+    #:   本项目的对话是**异步气泡**（没有明确的「结束」回调）⇒ 用「保持 N 秒」
+    #:   近似「说完再站一会儿才回头」。6 秒 = 一句话说完 + 余韵。
+    NPC_FACE_HOLD = 6.0
+
     def _npc_carried_ids(self):
         """谁正被装进球里（**只查状态**，不改状态 —— 见 `_on_scene_switched_npc`）。"""
         try:
@@ -4705,7 +4757,9 @@ class RalseiPet(QMainWindow):
           他家尺寸写的（例：ralsei `pos [500,620]` 放进 320×240 的
           `ch2.kris_room.kris_s_room`）⇒ 站到房间外/被钳到角落。
         落点规则（按原作）：目标场景的 `obj_marker*` 排序后按 npc_id 稳定取一个；
-          没有 marker ⇒ 房间几何中心；两样都没有 ⇒ 不重定位（保留原身体，不编坐标）。
+          没有 marker ⇒ ★ 第230轮：**离中心最近的可站点**
+          （`_npc_nearest_visible_point`，读不到障碍表才回几何中心）；
+          两样都没有 ⇒ 不重定位（保留原身体，不编坐标）。
         身体模式固定 `stand`（访客是"来这儿站一会儿"，不复制原房间的巡逻/pace 参数）。
         """
         book = getattr(self, 'npc_placement', None)
@@ -4732,7 +4786,9 @@ class RalseiPet(QMainWindow):
                 idx = sum((i + 1) * ord(ch) for i, ch in enumerate(nid)) % len(markers)
                 x, y = markers[idx]
             else:
-                x, y = box.w / 2.0, box.h / 2.0
+                # ★ 第230轮：没有 marker ⇒ 不再一律落在几何中心（可能正好在墙里 /
+                #   家具上），改成**离中心最近的可站点**。
+                x, y = _npc_nearest_visible_point(scene_id, entry, box)
             bodies[nid] = npc_placement_mod.Body(
                 nid, scene=scene_id, x=x, y=y,
                 facing=npc_placement_mod.FACE_DOWN,
@@ -4819,6 +4875,31 @@ class RalseiPet(QMainWindow):
                     ba.facing, bb.facing = r['facing_a'], r['facing_b']
             except Exception as e:
                 _log.debug('NPC 结对推进异常（本帧跳过）: %s', e)
+        # ---- ★ 第230轮（I9）：转向保持到期 ⇒ 回落默认朝向（`home_facing`）----
+        #   ★ 排在结对**之后**：结对每帧都会把朝向设成「看着对方」
+        #     （`bond.resolve`），先回落再结对 = 白回落；排在后面 ⇒ 只有
+        #     **没被结对接管**的人才会回头。
+        try:
+            hold = getattr(self, '_npc_face_hold', None)
+            if isinstance(hold, dict) and hold:
+                try:
+                    dt_h = float(dt)
+                except Exception:
+                    dt_h = 0.0
+                if dt_h != dt_h or dt_h < 0.0:
+                    dt_h = 0.0
+                dt_h = min(dt_h, npc_placement_mod.MAX_DT)
+                for nid in list(hold.keys()):
+                    left = float(hold.get(nid) or 0.0) - dt_h
+                    if left > 0.0:
+                        hold[nid] = left
+                        continue
+                    hold.pop(nid, None)
+                    b = bodies.get(nid)
+                    if b is not None and b.reset_facing():
+                        moved.append(nid)
+        except Exception as e:
+            _log.debug('NPC 转向回落异常（本帧跳过）: %s', e)
         self._npc_bodies_moved = sorted(set(moved))
         return self._npc_bodies_moved
 
@@ -5890,6 +5971,12 @@ class RalseiPet(QMainWindow):
             _log.debug('NPC %s 自主台词落记忆异常（已忽略）: %s', speaker, e)
         # ---- 传话给同场的另一位（★ 显式、带署名；不违反"一角色一份物理分开"）----
         others = [n for n in ids if n != speaker]
+        if others:
+            # ★ 第230轮（I3）：**说话时看向对方**（不是一直看着主角）。
+            try:
+                self._npc_face_pair(speaker, others[0])
+            except Exception as e:
+                _log.debug('NPC 说话转向异常（已忽略）: %s', e)
         if others and self.npc_memory is not None:
             try:
                 npc_life_mod.transmit(self.npc_memory, speaker, others[0])
@@ -5952,6 +6039,12 @@ class RalseiPet(QMainWindow):
             return []
         self._npc_main_last = now
         others = [n for n in ids if n != speaker]
+        if others:
+            # ★ 第230轮（I3）：**说话时看向对方**（不是一直看着主角）。
+            try:
+                self._npc_face_pair(speaker, others[0])
+            except Exception as e:
+                _log.debug('NPC 说话转向异常（已忽略）: %s', e)
         if others and self.npc_memory is not None:
             try:
                 npc_life_mod.transmit(self.npc_memory, speaker, others[0])
@@ -8717,10 +8810,48 @@ class RalseiPet(QMainWindow):
             return False
         try:
             body.facing = face
+            # ★ 第230轮（I9）：记下「保持到什么时候」—— 过 `NPC_FACE_HOLD` 秒回落。
+            try:
+                hold = getattr(self, '_npc_face_hold', None)
+                if not isinstance(hold, dict):
+                    hold = {}
+                    self._npc_face_hold = hold
+                hold[npc_id] = float(getattr(RalseiPet, 'NPC_FACE_HOLD', 6.0))
+            except Exception:
+                pass
             return True
         except Exception as e:
             _log.debug('NPC %s 转向失败: %s', npc_id, e)
             return False
+
+    def _npc_face_pair(self, a, b):
+        """★ 第230轮（I3 用户纠正）：**说话时看向对方** —— 两个在场的人互相转头。
+
+        用户口径（逐字）：「他们只是在说话的时候会看向对方而不是说一直看着
+        主角，那样太诡异了一点吧」。
+        ★ 只改运行时 `Body.facing`（不写回 `_placement.json`）；两人不在场 /
+          重合 ⇒ 不动（不编朝向）。
+        """
+        if a == b:
+            return False
+        bodies = getattr(self, 'npc_bodies', None) or {}
+        ba, bb = bodies.get(a), bodies.get(b)
+        if ba is None or bb is None:
+            return False
+        try:
+            dx = float(bb.x) - float(ba.x)
+            dy = float(bb.y) - float(ba.y)
+        except Exception:
+            return False
+        if dx == 0.0 and dy == 0.0:
+            return False
+        fa = npc_interact_mod.facing_toward(0.0, 0.0, dx, dy)
+        fb = npc_interact_mod.facing_toward(0.0, 0.0, -dx, -dy)
+        ok = False
+        for nid, face in ((a, fa), (b, fb)):
+            if face:
+                ok = self._npc_face_actor(nid, face) or ok
+        return ok
 
     def _npc_interact_speak(self, npc_id):
         """被交互的 NPC 搭话（第88轮；**复用** `npc_speak` 这条唯一生成路径）。

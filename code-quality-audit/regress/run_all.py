@@ -6401,6 +6401,35 @@ SUITES = [
                 '★ E 自检 4：无 BOM · 判据名无重复 · 条数固定 38 · 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check230',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第230轮-NPC行为补全', '_tools', 'check230.py'),
+        'offscreen': False,
+        'desc': '第230轮：**NPC 行为补全**（I3 说话时看向对方 / I9 待机朝向回落 / '
+                'stand 低频踱步 / 无 marker 回退最近可见点）。'
+                '用户口径（2026-12-28）：「5，你看着办」「I3这个不是这意思，他们只是在说话的时候会'
+                '看向对方而不是说一直看着主角，那样太诡异了一点吧」「13，你看着办」。'
+                '★ A 常量 6：STAND_SHUFFLE_PERIOD 24s · STAND_SHUFFLE_PX 14px · '
+                'STAND_SHUFFLE_SPEED 18px/s · NPC_FACE_HOLD 6s · 三参数都在低频量级 · '
+                'Body.__slots__ 含 home_facing/shuffle_t/shuffle_target/shuffle_dir。'
+                '★ B stand 低频踱步 15：单帧不动 · 23.9s 内不动 · 24s 才触发 · 触发帧真动 · '
+                '朝右 · 7 帧未到点 · 第 8 帧精确落 xstart+14 · 到点归 None · 到点后再 step 不动 · '
+                '左右交替回 xstart · 贴右墙只往左 · 贴左墙只往右 · 无 box 也能踱步 · '
+                '非法 dt 仍 False · 按 dt 累加不用墙钟。'
+                '★ C 默认朝向 5：home_facing == 初始 facing · 同向 reset False · '
+                '改向后 reset True 且回落 · 踱步不改 home_facing · patrol/pace 同。'
+                '★ D 宿主接线 14：face_actor 写 hold · 无 body 不写 · 水平互看 · 竖直互看 · '
+                '重合不编朝向 · 缺一人 False · 两人都写 hold · tick 递减 · 到期回落且进 moved · '
+                '到期删表项 · 回落排在结对之后 · AST 两条说话路径都调 _npc_face_pair · '
+                'AST face_actor 写 hold · AST tick 调 reset_facing。'
+                '★ E 无 marker 回退 13：模块级函数 · entry None 回中心 · desktop 回中心 · '
+                '无该房间回中心 · 真实数据 383 间有障碍（77 间中心被挡）· 中心被挡 ⇒ 换点 · '
+                '换的点不被挡 · 在活动盒内 · 中心没被挡 ⇒ 原样 · 全挡回中心 · '
+                '全量 77 间 0 失败 · AST else 分支真调 · AST 不再直接落 box.w/2。'
+                '★ F 自检 4：无 BOM · 判据名无重复 · 条数固定 57 · 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

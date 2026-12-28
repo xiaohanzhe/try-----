@@ -144,6 +144,13 @@ WANDER_MARGIN = 24.0
 PACE_ACCEL = 30.0
 #: `pace` 的 y 起伏速度（px/s）。照原作"每帧 4"折算（4*30）。
 PACE_Y_SPEED = 120.0
+#: ★ 第230轮：`stand` 的**低频踱步**（用户裁定「5，你看着办」）。
+#: 站着的人不是雕像：隔一阵子挪一小步，然后继续站着。
+#: 三个数都是「低频」的量级 —— 24 秒才动一次、一步最多 14px、
+#: 速度 18px/s（比巡逻慢一档：原作 maus 型 2px/帧 × 30fps = 60px/s）。
+STAND_SHUFFLE_PERIOD = 24.0
+STAND_SHUFFLE_PX = 14.0
+STAND_SHUFFLE_SPEED = 18.0
 #: 编队各槽位的**错开量**（px）——**本项目微调**：只为了让"团长站着不动"时三人的
 #: 显示像素不完全重叠（原作靠 `halign/valign` 也是几像素级的微调）。
 #: ⚠️ 它加在 **y** 上（见 `PartyRig.place`），不是 x —— x 上的差值必须**纯粹**是
@@ -390,7 +397,8 @@ class Body(object):
     __slots__ = ('npc_id', 'scene', 'x', 'y', 'facing', 'mode',
                  'xstart', 'ystart', 'target', 'alt', 'speed', 'max_speed',
                  'cur_speed', 'accel', 'y_target', 'clamp_x', 'box', 'scale',
-                 'offset', 'end')
+                 'offset', 'end', 'home_facing', 'shuffle_t', 'shuffle_target',
+                 'shuffle_dir')
 
     def __init__(self, npc_id, scene=None, x=0.0, y=0.0, facing=FACE_DOWN,
                  mode=MODE_STAND, speed=0.0, box=None, scale=1.0,
@@ -400,6 +408,14 @@ class Body(object):
         self.x = float(x)
         self.y = float(y)
         self.facing = facing if facing in FACINGS else FACE_DOWN
+        #: ★ 第230轮（I9）：**默认朝向**（原作 `dfacing`）—— 说完话 / 待机时
+        #:   回落的目标。构造时就是初始 `facing`，之后不随走动改写。
+        self.home_facing = self.facing
+        #: ★ 第230轮：`stand` 低频踱步的计时与落点（`None` = 正站着）。
+        self.shuffle_t = 0.0
+        self.shuffle_target = None
+        #: ★ 第230轮：下一次踱步的方向（+1 右 / -1 左）—— 每走一步取反 ⇒ 左右交替。
+        self.shuffle_dir = 1.0
         self.mode = mode if mode in MODE_KINDS else MODE_STAND
         self.xstart = float(x)
         self.ystart = float(y)
@@ -476,11 +492,70 @@ class Body(object):
     def step(self, dt):
         """推进一帧。返回 `True` = 位置或朝向有变化。"""
         dt = _safe_dt(dt)
-        if dt <= 0.0 or self.mode == MODE_STAND:
+        if dt <= 0.0:
             return False
+        if self.mode == MODE_STAND:
+            return self._step_stand(dt)
         if self.mode == MODE_PATROL:
             return self._step_patrol(dt)
         return self._step_pace(dt)
+
+    # -- 第230轮：待机朝向回落 + stand 低频踱步
+    def reset_facing(self):
+        """★ 第230轮（I9）：回到**默认朝向**（`home_facing`）。返回是否真的改了。"""
+        if self.facing == self.home_facing:
+            return False
+        self.facing = self.home_facing
+        return True
+
+    def _pick_shuffle_target(self):
+        """低频踱步的落点：**左右交替**挪 `STAND_SHUFFLE_PX`，钳在 `box` 里。
+
+        ★ 先试 `shuffle_dir` 那一侧；那一侧被 `box` 压平（贴墙）⇒ 换另一侧。
+          走成一步就把方向取反 ⇒ 原地来回，不会一路漂到房间另一头。
+        """
+        for sign in (self.shuffle_dir, -self.shuffle_dir):
+            cand = self.x + sign * STAND_SHUFFLE_PX
+            if self.box is not None:
+                cand = _clamp(cand, self.box.x0, self.box.x1)
+            if cand != self.x:
+                self.shuffle_dir = -sign
+                return cand
+        return None
+
+    def _step_stand(self, dt):
+        """★ 第230轮：`stand` 的**低频踱步** —— 绝大多数帧什么都不做。
+
+        每 `STAND_SHUFFLE_PERIOD` 秒（按 `dt` 累加，**不用墙钟** ⇒ 可判据）
+        挪一小步：左右交替、最多 `STAND_SHUFFLE_PX`、速度 `STAND_SHUFFLE_SPEED`；
+        到了就继续站着（`shuffle_target` 归 `None`）。
+        ★ 为什么不是「一直站着」：用户口径「5，你看着办」+ 原作 `stand` 的
+          `image_speed = 0` 只是「不播走路帧」，不是「永远不动」；
+          24 秒才动 14px ⇒ 观感上仍是「站着」，但不会像雕像一样钉死。
+        """
+        if self.shuffle_target is None:
+            self.shuffle_t += dt
+            if self.shuffle_t < STAND_SHUFFLE_PERIOD:
+                return False
+            self.shuffle_t = 0.0
+            self.shuffle_target = self._pick_shuffle_target()
+            if self.shuffle_target is None:
+                return False
+            self._flip(self.shuffle_target)
+        step = STAND_SHUFFLE_SPEED * dt * self.scale
+        new_x = _movetowards(self.x, self.shuffle_target, step)
+        if new_x == self.x:
+            self.shuffle_target = None
+            return False
+        f = _facing_for(new_x - self.x)
+        if f is not None:
+            self.facing = f
+        self.x = new_x
+        if self.box is not None:
+            self.x, self.y = self.box.clamp(self.x, self.y)
+        if self.x == self.shuffle_target:
+            self.shuffle_target = None
+        return True
 
     def _step_patrol(self, dt):
         if self.target is None:
