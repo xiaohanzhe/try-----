@@ -479,8 +479,12 @@ def _c1_main_imports_module():
             if 'pet_interaction' in node.module:
                 for a in node.names:
                     imported.add(a.name)
-    want = {'PetInteractionTracker', 'kind_for', 'RESPONSE_SPEC',
-            'STROKE_EMOTIONS', 'STROKE_POOL'}
+    # ★★★ 第226轮（用户口径）：「把那个对各部位的互动删掉，就比如什么摸头这类的删掉就好，
+    #   只有点击他这样的能察觉到就是了（当然，只是察觉到，不是对部位的特殊互动）」
+    #   ⇒ 主窗口只认 `Gesture.PUSH` → 通用 `poke_default`；`kind_for` / `STROKE_EMOTIONS` /
+    #     `STROKE_POOL` 不再被产品消费 ⇒ 从导入清单里移除（不是放宽：tracker 与
+    #     `RESPONSE_SPEC` 仍必须导入，C2/C3/C4 照旧守接线）。
+    want = {'PetInteractionTracker', 'RESPONSE_SPEC'}
     check('C1 main.py 真从 pet_interaction 导入了接线件（缺 %s）'
           % (sorted(want - imported) or '无'), not (want - imported))
 
@@ -810,8 +814,11 @@ def _c12_double_click_does_not_use_tracker_gesture():
     for n in ast.walk(fn):
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute):
             calls.add(n.func.attr)
-    check('C12b 双击里只调 classify（取部位），**不**调 handle_release/handle_press',
-          'classify' in calls and 'handle_release' not in calls
+    # ★★★ 第226轮：双击**不再**按部位给 `double_*` 反应（用户口径：删掉对各部位的互动）
+    #   ⇒ 双击里既不调 `classify`（不取部位）也不调 `handle_release/handle_press`；
+    #     只保留"双击精灵外区域 → 显示/隐藏对话框"。
+    check('C12b 第226轮：双击不取部位（不调 classify）也不走手势机（不调 handle_release/handle_press）',
+          'classify' not in calls and 'handle_release' not in calls
           and 'handle_press' not in calls)
 
 

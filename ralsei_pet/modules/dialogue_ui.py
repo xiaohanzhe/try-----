@@ -505,7 +505,7 @@ class DialogueUI(QWidget):
     #     精力/饥饿都注进 system 了。
     _HARD_CMDS = frozenset({
         "你去睡觉吧", "睡觉", "休眠", "暂停", "醒醒", "醒来",
-        "喂食", "喂我", "吃东西", "抚摸", "摸摸头", "摸我",
+        "喂食", "喂我", "吃东西",
         "石头剪刀布", "猜数字", "猜一个数", "躲猫猫", "捉迷藏",
     })
 
@@ -3215,16 +3215,9 @@ class DialogueUI(QWidget):
                     "啊呜~ 真好吃！谢谢你~", "happy")),
             ("吃东西", (lambda: self.parent.emotion_system.add_emotion("happy", 35),
                     "啊呜~ 真好吃！", "happy")),
-            ("抚摸", (lambda: self.parent.emotion_system.add_emotion("happy", 30),
-                      "嘿嘿~ 好舒服呀！", "happy")),
-            ("摸摸头", (lambda: [
-                self.parent.emotion_system.add_emotion("happy", 25),
-                self.parent.emotion_system.add_emotion("shy", 15)],
-                "好呀好呀~ 最喜欢被摸头了！", "shy")),
-            ("摸我", (lambda: [
-                self.parent.emotion_system.add_emotion("happy", 25),
-                self.parent.emotion_system.add_emotion("shy", 15)],
-                "好呀好呀！", "shy")),
+            # ★★★ 第226轮（用户口径）：「把那个对各部位的互动删掉，就比如什么摸头这类的
+            #   删掉就好，只有点击他这样的能察觉到就是了」⇒ 抚摸 / 摸摸头 / 摸我 三条
+            #   罐头动作整条移除（连同 `_HARD_CMDS` 里的三个关键词）。
             ("游戏", (lambda: self.parent.emotion_system.add_emotion("excited", 35),
                       "我最喜欢玩游戏了！想玩什么呢？", "happy")),
             ("跳舞", (lambda: [

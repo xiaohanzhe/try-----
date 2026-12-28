@@ -230,7 +230,23 @@ for n in ast.walk(TREE):
     if (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
             and n.func.attr == '_desktop_floor_y'):
         _floor_owners.append(_owner.get(id(n), '?'))
-check(u'C5 三处落点都调 `_desktop_ground_y`', _ground_calls >= 3, u'n=%d' % (_ground_calls,))
+# ★★★ 第226轮（用户口径：「偏俯视 2D 的坠落效果一直不行，总是掉到屏幕底下」
+#   「是偏俯视，但只是针对于桌面」）：`handle_fall`（挪窗 / 甩飞 / 绊倒）与
+#   `_update_bounce`（轻甩小跳）的落点从 `_desktop_ground_y()`（任务栏上沿 = 屏幕底）
+#   改成**偏俯视投影** `_fall_ground_y(起点 y)`（= 起点 + `_fall_projection_px`，
+#   与 `handle_gravity_fall` 同一把尺）⇒ `_desktop_ground_y` 的调用点 3 → 2：
+#   甩飞那条死分支（`_is_thrown`，全仓无 True 调用方）+ `_fall_ground_y` 的兜底。
+#   ★ 不是放宽：`_desktop_ground_y` 仍在位（C1~C4 照旧），且 `_fall_ground_y` 自己
+#   必须真调 `_fall_projection_px`（C5b 正面守）。
+check(u'C5 落点调 `_desktop_ground_y` 的处数 == 2（第226轮：另两处改走偏俯视投影）',
+      _ground_calls == 2, u'n=%d' % (_ground_calls,))
+_fgy = [x for x in ast.walk(TREE) if isinstance(x, ast.FunctionDef)
+        and x.name == '_fall_ground_y']
+_fgy_proj = bool(_fgy) and any(
+    isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+    and n.func.id == '_fall_projection_px' for n in ast.walk(_fgy[0]))
+check(u'C5b ★★ 第226轮：`_fall_ground_y` 在位且真调 `_fall_projection_px`（偏俯视落点的唯一出处）',
+      _fgy_proj, u'found=%r proj=%r' % (bool(_fgy), _fgy_proj))
 check(u'C6 `_desktop_floor_y` 只剩两处**回落**（`_desktop_ground_y` / `_taskbar_top_y`），落点里没有',
       sorted(_floor_owners) == ['_desktop_ground_y', '_taskbar_top_y'],
       u'owners=%r' % (_floor_owners,))

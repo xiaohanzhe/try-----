@@ -443,6 +443,11 @@ def make_fall_stub(launch_y=500, floor_y=700):
     #   这里让桩的地面**仍等于 `_desktop_floor_y`**：本套件考的是抛物线/落地语义，
     #   "用哪条地面"由 `check162` C 段单独守 ⇒ 老断言的数值一个都不用改。
     o._desktop_ground_y = o._desktop_floor_y
+    # ★★★ 第226轮（用户口径：「偏俯视 2D 的坠落效果一直不行，总是掉到屏幕底下」）：
+    #   `handle_fall` 的落点从 `_desktop_ground_y()` 改成偏俯视投影 `_fall_ground_y(起点 y)`
+    #   （= 起点 + `_fall_projection_px`）。桩给"落差 0 ⇒ 兜底 32px"这一档
+    #   （`FALL_PROJ_MIN_PX`），与产品同值。
+    o._fall_ground_y = lambda y: int(y) + 32
     o._clamp_pos_to_desktop = lambda x, y: (int(x), max(0, min(int(y), floor_y)))
     o._anims = []
     o._once = []
@@ -496,8 +501,10 @@ for i in range(120):   # 4 秒
         phase_at_1s = f2._fall_phase
 check("D6a 飞行 1 秒时**不再**强行切 splat（说明不是空中摔扁）",
       phase_at_1s == "flying", "phase@1s=%s" % phase_at_1s)
-check("D6b 最终精确落回起跳高度（落点吸附，无离散多冲）并进入 splat 之后",
-      ys2[-1] == 500 and f2._fall_phase in ("splat", "dazed", "recovering"),
+# ★★★ 第226轮：偏俯视落点 = 起跳高度 + 投影（32px）⇒ 500 + 32 = 532
+#   （改前是"回到起跳高度 500 就算落地"—— 那样投影落点永远用不上）。
+check("D6b 最终精确落在偏俯视落点（起跳 500 + 投影 32 = 532，落点吸附无离散多冲）并进入 splat 之后",
+      ys2[-1] == 532 and f2._fall_phase in ("splat", "dazed", "recovering"),
       "final_y=%d phase=%s" % (ys2[-1], f2._fall_phase))
 
 check("D6c 落地前的最高点确实高于起跳高度（真抛物线）",
@@ -517,8 +524,10 @@ check("E2 摔倒恢复分支用 play_animation_once('land', restore_to='idle')",
 check("E3 跳跃落地也用一次性 land（不再 change_animation 循环重播）",
       MAIN_SRC.count('play_animation_once("land", restore_to="idle")') >= 3)
 
-check("E4 update_bounce 地面改用 _desktop_ground_y（第162轮：工作区底，任务栏/多显示器都对）",
-      _calls_in_func(MAIN_SRC, "update_bounce", "_desktop_ground_y"))
+# ★★★ 第226轮：`update_bounce` 的触地线也改走偏俯视投影 `_fall_ground_y`
+#   （第162轮那条 `_desktop_ground_y` 的账由 `check162` C 段守）。
+check("E4 update_bounce 触地线改用 _fall_ground_y（第226轮：偏俯视落点）",
+      _calls_in_func(MAIN_SRC, "update_bounce", "_fall_ground_y"))
 
 # ============================================================
 print("=== F. 帧率与多显示器夹紧 ===")

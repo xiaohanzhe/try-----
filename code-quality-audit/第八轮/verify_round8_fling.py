@@ -115,6 +115,10 @@ def make_fall_stub(launch_y=500, floor_y=969, gravity=2000.0):
     #   桩上让它仍等于 `_desktop_floor_y`：本套件考的是抛物线形状与落点吸附，
     #   "地面取哪条线"由 `check162` C 段单独守 ⇒ 老断言数值一个都不用动。
     o._desktop_ground_y = o._desktop_floor_y
+    # ★ 第226轮：桌面世界的落点改成**偏俯视**（起点 y + 落差投影，`_fall_ground_y`）。
+    #   桩给固定投影 32px（= 产品 `FALL_PROJ_MIN_PX`，与第六轮 D6b 同口径）：
+    #   本套件考的是抛物线形状与落点吸附，"投影取多少"由 check98/check162 守。
+    o._fall_ground_y = lambda y: int(y) + 32
     o._clamp_pos_to_desktop = lambda x, y: (int(x), max(0, min(int(y), int(floor_y))))
     return o
 
@@ -142,8 +146,11 @@ def t1_no_forced_upward():
     check("F1.2 改为等比缩放 + 按矢量和限幅（不掰弯方向）",
           "_LAUNCH_SCALE" in MAIN_SRC and "_MAX_LAUNCH_SPEED" in MAIN_SRC
           and "_k = _MAX_LAUNCH_SPEED / _v_mag" in MAIN_SRC)
-    check("F1.3 落点判定要求初速朝上才用[回到起跳高度]",
-          "_hit_launch = (_vy0_launch < 0 and _vy > 0 and _ny >= _launch_y)" in MAIN_SRC)
+    # ★ 第226轮：偏俯视下**只有一块地面**（起点 + 投影）—— 上抛也要一路落回那块地面，
+    #   "回到起跳高度就算落地"（`_hit_launch`）已删除，否则投影落点永远用不上。
+    check("F1.3 落点判定只有一块地面（偏俯视落点 = 起点 + 投影），不再[回到起跳高度]",
+          "_hit_launch" not in "\n".join(code_lines)
+          and "_floor_y = self._fall_ground_y(_launch_y)" in MAIN_SRC)
 
 
 def t2_horizontal_throw_falls_not_rises():
@@ -164,30 +171,35 @@ def t3_downward_throw_descends_to_floor():
     o._fall_vx = 0.0
     o._fall_vy = 700.0
     xs, ys = fly(o)
-    check("F3.1 下甩不会原地秒落地（至少飞了多帧）", len(ys) > 3, "frames=%d" % len(ys))
-    check("F3.2 最终落到屏幕底边（而不是悬停在松手高度）",
-          ys and ys[-1] == o._desktop_floor_y(), "final_y=%s floor_y=%s" % (ys[-1], o._desktop_floor_y()))
+    # 偏俯视落点 = 起点 + 32px ⇒ 700px/s 的下甩第 1 帧还在半空、第 2 帧才落地
+    # （改前的病是"第 1 帧原地落地"）。
+    check("F3.1 下甩不会原地秒落地（第 1 帧不落地，至少飞 2 帧）", len(ys) >= 2,
+          "frames=%d" % len(ys))
+    # 落地后 `_fall_launch_y` 已被 `_FALL_VELOCITY_ATTRS` 清掉 ⇒ 用字面量 200。
+    check("F3.2 最终落到偏俯视落点（而不是悬停在松手高度）",
+          ys and ys[-1] == o._fall_ground_y(200),
+          "final_y=%s floor_y=%s" % (ys[-1], o._fall_ground_y(200)))
 
 
 def t4_upward_throw_keeps_round6_behaviour():
-    """向上甩出 → 仍是上抛并精确落回起跳高度（保留第六轮已验证语义）。"""
+    """向上甩出 → 仍是上抛并精确落到偏俯视落点（第226轮：不再"回到起跳高度"）。"""
     o = make_fall_stub(launch_y=500)
     o._fall_vx = 400.0
     o._fall_vy = -350.0
     xs, ys = fly(o)
-    check("F4.1 上抛：先升（y 先减小）再落回起跳高度",
-          ys and min(ys) < 500 and ys[-1] == 500,
+    check("F4.1 上抛：先升（y 先减小）再落到偏俯视落点",
+          ys and min(ys) < 500 and ys[-1] == o._fall_ground_y(500),
           "min_y=%s final_y=%s" % (min(ys) if ys else None, ys[-1] if ys else None))
 
 
 def t5_pure_vertical_up_lands_at_launch_height():
-    """纯竖直上抛：精确吸附回起跳高度（第六轮 D6b 的等价复核）。"""
+    """纯竖直上抛：精确吸附到偏俯视落点（第六轮 D6b 的等价复核）。"""
     o = make_fall_stub(launch_y=500)
     o._fall_vx = 0.0
     o._fall_vy = -600.0
     xs, ys = fly(o)
-    check("F5 纯竖直上抛精确落回起跳高度并进入 splat 之后",
-          ys and ys[-1] == 500 and o._fall_phase in ("splat", "dazed", "recovering"),
+    check("F5 纯竖直上抛精确落到偏俯视落点并进入 splat 之后",
+          ys and ys[-1] == o._fall_ground_y(500) and o._fall_phase in ("splat", "dazed", "recovering"),
           "final_y=%s phase=%s" % (ys[-1] if ys else None, o._fall_phase))
 
 
@@ -348,9 +360,9 @@ def t11_second_fling_not_polluted():
     o.is_splat = False
     xs, ys = fly(o)
     check("F11.2 紧接着下甩第二轮仍能正常落地（不沿用上一轮初速）",
-          ys and ys[-1] == o._desktop_floor_y() and len(ys) < 60,
+          ys and ys[-1] == o._fall_ground_y(120) and len(ys) < 60,
           "frames=%d final_y=%s floor_y=%s" % (len(ys), ys[-1] if ys else None,
-                                               o._desktop_floor_y()))
+                                               o._fall_ground_y(120)))
 
     # 源码级防复发：三处清理点必须共用常量，不得再内联属性名元组
     check("F11.3 清理点统一用 _FALL_VELOCITY_ATTRS/_FALL_STATE_ATTRS 常量",

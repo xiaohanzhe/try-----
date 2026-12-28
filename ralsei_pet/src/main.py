@@ -769,10 +769,13 @@ from modules.event_speech import (TIER_AI, EVENT_MAX_CHARS, RecentLinePicker,
 #   ① 把 `event.pos()` 转成"相对精灵的像素" 交给 tracker；
 #   ② 拿回 `PetEvent` 后按 `(body_part, gesture)` 查表执行（情绪/动画/台词）。
 # 那一份手写判定**已删除** —— 不要再写第三份。
+# ★★★ 第226轮（用户口径）：「把那个对各部位的互动删掉，就比如什么摸头这类的删掉就好，
+#   只有点击他这样的能察觉到就是了（当然，只是察觉到，不是对部位的特殊互动）」
+#   ⇒ 主窗口只认 `Gesture.PUSH`（单击）→ 通用 `poke_default`；
+#     `kind_for` / `STROKE_EMOTIONS` / `STROKE_POOL` / `STROKE_POOL_OTHER` 不再导入
+#     （部位手势表仍在 `pet_interaction` 里，但产品不再消费）。
 from modules.pet_interaction import (PetInteractionTracker, PetEvent, BodyPart,
-                                     Gesture, kind_for, RESPONSE_SPEC,
-                                     STROKE_EMOTIONS, STROKE_POOL,
-                                     STROKE_POOL_OTHER)
+                                     Gesture, RESPONSE_SPEC)
 # 联网搜索摘要：依赖 beautifulsoup4。改为"可选导入"而不是整段注释掉——
 # 原写法让整个模块变成永远不可达的死代码（需求"能上网"缺一环），
 # 且一旦有人取消注释而环境没有 bs4，程序会在 import 期直接崩溃。
@@ -14960,8 +14963,11 @@ class RalseiPet(QMainWindow):
                     _nx = int(_cur.x() + _vx * elapsed_time)
                     _ny = int(_cur.y() + _vy * elapsed_time)
                     _launch_y = int(getattr(self, '_fall_launch_y', _cur.y()))
-                    # 第162轮：实心地面 = 任务栏上沿（不是整屏底），否则落地即被任务栏压住
-                    _floor_y = self._desktop_ground_y()
+                    # ★★★ 第226轮（用户口径）：**偏俯视**落点 —— 起点 y + 落差投影
+                    #   （与 `handle_gravity_fall` 同一把尺），不再是 `_desktop_ground_y()`
+                    #   （任务栏上沿 = 屏幕底）。用户原话：「偏俯视 2D 的坠落效果一直不行，
+                    #   总是掉到屏幕底下（这明明是侧视 2D）」。
+                    _floor_y = self._fall_ground_y(_launch_y)
                     _nx, _ny = self._clamp_pos_to_desktop(_nx, _ny)
                     # 落地判定：正在下落且回到起跳高度，或已经顶到桌面底边。
                     # 落点直接"吸附"到平面上，避免离散积分多冲出去一帧（几像素的抖动）
@@ -14969,10 +14975,12 @@ class RalseiPet(QMainWindow):
                     # 落回起跳高度"这一段；水平/向下甩的初速一上来 _vy 就 > 0，
                     # 若仍按"回到起跳高度"判定就会在第 1 帧原地判定落地（摔在松手点），
                     # 斜抛根本飞不起来。此时改为一路落到真正的实心地面。
+                    # ★★★ 第226轮：偏俯视下**只有一块地面**（`_floor_y` = 起点 + 投影）——
+                    #   上抛的宠物升到最高点后要一路落回那块地面，不再"回到起跳高度就算落地"
+                    #   （那样投影落点永远用不上，等于没改）。
                     _hit_floor = _ny >= _floor_y
-                    _hit_launch = (_vy0_launch < 0 and _vy > 0 and _ny >= _launch_y)
-                    if _hit_floor or _hit_launch:
-                        self.move(_nx, _floor_y if _hit_floor else _launch_y)
+                    if _hit_floor:
+                        self.move(_nx, _floor_y)
                         self._fall_vx = 0.0
                         self._fall_vy = 0.0
                         self._fall_landed = True
@@ -16912,25 +16920,20 @@ class RalseiPet(QMainWindow):
             _log.debug("宠物回应执行失败（已忽略）: %s", e)
 
     def _dispatch_pet_event(self, ev):
-        """`PetEvent` → 执行层。返回 True 表示"这个事件已被处理"。"""
+        """`PetEvent` → 执行层。返回 True 表示"这个事件已被处理"。
+
+        ★★★ 第226轮（用户口径）：「把那个对各部位的互动删掉，就比如什么摸头这类的删掉就好，
+        只有点击他这样的能察觉到就是了（当然，只是察觉到，不是对部位的特殊互动）」。
+
+        ⇒ 只保留**单击（PUSH）→ 通用"察觉到"**（`poke_default`：不按部位分、不播部位专属动画）；
+          抚摸（STROKE）/ 双击（PAT）/ 长按（PINCH·PULL）/ 连击（FLICK）一律不再回应
+          —— 手势机仍在跑（`handle_press/handle_move/handle_release`），但这里**只认 PUSH**。
+        """
         if ev is None:
             return False
-        if ev.gesture == Gesture.STROKE:
-            # 抚摸：情绪是**所有部位共用**的，台词按部位取
-            try:
-                for name, val in STROKE_EMOTIONS:
-                    self.emotion_system.add_emotion(name, val)
-            except Exception as e:
-                _log.debug("抚摸情绪失败（已忽略）: %s", e)
-            kind = kind_for(ev.body_part, ev.gesture)
-            pet_name = kind[4:] if (kind or "").startswith("pet_") else "other"
-            pool = STROKE_POOL.get(pet_name, STROKE_POOL_OTHER)
-            self.speak_event(kind or "pet_other", pool, "happy")
-            return True
-        kind = kind_for(ev.body_part, ev.gesture)
-        if kind is None:
+        if ev.gesture != Gesture.PUSH:
             return False
-        self._apply_pet_response(kind)
+        self._apply_pet_response('poke_default')
         return True
 
     def get_ralsei_body_part(self, pos):
@@ -17242,6 +17245,14 @@ class RalseiPet(QMainWindow):
                     self._fall_landed = False
                     self.max_fall_duration = 3.5  # 总摔倒时长（飞行+摔扁+晕乎）
                     self.recovery_max_duration = 2.0
+                    # ★ 第226轮：偏俯视落点要读"从多高掉下来的"（`_fall_projection_px`）——
+                    #   甩飞这条原来不写 `_fall_from_height`（只有 start_fall/start_falling 写），
+                    #   不写就会读到上一次坠落的残值 ⇒ 投影高度乱跳。
+                    try:
+                        self._fall_from_height = int(
+                            (getattr(self, 'current_floor', None) or {}).get('platform_height', 0) or 0)
+                    except Exception:
+                        self._fall_from_height = 0
                     # 第十七轮：显式复位**坠落起因**。甩飞是另一套交互（抛物线 + 二次抓），
                     # 不属于建楼要求第36/37行的"我的行为导致他摔到楼板/桌面"。
                     # 不复位的话，上一次"关窗摔落"留下的 `_fall_reason='floor_removed'`
@@ -17286,6 +17297,11 @@ class RalseiPet(QMainWindow):
                     self.speak_event("fling", ["哇啊——！"], "surprised", instant=True)
                 elif release_speed > _BOUNCE_SPEED:
                     # 快速释放时，添加弹跳效果
+                    try:
+                        self._fall_from_height = int(
+                            (getattr(self, 'current_floor', None) or {}).get('platform_height', 0) or 0)
+                    except Exception:
+                        self._fall_from_height = 0
                     self._bounce_params = {
                         'start_time': time.time(),
                         'start_pos': self.pos(),
@@ -17353,29 +17369,10 @@ class RalseiPet(QMainWindow):
 
     def mouseDoubleClickEvent(self, event):
         # 鼠标双击事件
-        # 检查是否双击了Ralsei
-        if self.sprite_label.geometry().contains(event.pos()):
-            # ★★ 双击（PAT）交给 tracker（第75轮 B3）。
-            # 改造前这里是一段 40 行的 `if clicked_part == "hair" … else
-            # double_other`，与 `RESPONSE_SPEC` 里的 `double_*` 四项逐字重复。
-            #
-            # ⚠️ 双击的**判定**仍由 Qt 自己给（`mouseDoubleClickEvent`），
-            #    不必让 `GestureTracker` 去猜 —— 但 tracker 的"连击计数"
-            #    也会在两次单击后返回 FLICK/PAT。为避免**同一组双击被处理两遍**
-            #    （一次来自这里、一次来自 release 的连击计数），这里只做
-            #    "按部位取 `double_*` kind 并执行"，**不**走 tracker 的手势机。
-            #    ⇒ 双击语义的**唯一入口 = 本函数**，单击/长按/抚摸的唯一入口
-            #      = release/move。两者互不重叠。
-            rel = self._pet_rel_pos(event.pos())
-            part = BodyPart.WHOLE_BODY
-            if rel is not None:
-                part = self._pet_tracker.region.classify(rel[0], rel[1])
-            kind = kind_for(part, Gesture.PAT)
-            _log.debug("双击了Ralsei的: %s", part.value)
-            if kind:
-                self._apply_pet_response(kind)
-        else:
-            # 双击其他区域，显示/隐藏对话框
+        # ★★★ 第226轮（用户口径）：双击**不再**按部位给 `double_*` 反应
+        #   （「把那个对各部位的互动删掉……只有点击他这样的能察觉到」）。
+        #   双击只保留"双击精灵外区域 → 显示/隐藏对话框"这一条既有功能。
+        if not self.sprite_label.geometry().contains(event.pos()):
             if self.dialogue_ui.isVisible():
                 self.dialogue_ui.hide_dialogue()
             else:
@@ -20894,8 +20891,8 @@ class RalseiPet(QMainWindow):
         y_displacement = velocity_y * elapsed + 0.5 * gravity * elapsed ** 2
         new_y = int(start_pos.y() + y_displacement)
         
-        # 检查是否触地反弹（第162轮：桌面地面 = 任务栏上沿，不是整屏底）
-        ground_y = self._desktop_ground_y()
+        # ★★★ 第226轮：偏俯视地面 = 起点 y + 落差投影（同 `handle_fall` / `handle_gravity_fall`）
+        ground_y = self._fall_ground_y(start_pos.y())
 
         if new_y >= ground_y:
             # 触地，反弹
@@ -21369,6 +21366,43 @@ class RalseiPet(QMainWindow):
         except Exception as e:
             _log.debug("main 防御性异常（已忽略）: %s", e)
             return self._desktop_floor_y()
+
+    def _fall_ground_y(self, start_y):
+        """★ 第226轮：桌面世界的**偏俯视**落点 y = 起点 y + 落差投影。
+
+        用户口径：「偏俯视 2D 的坠落效果一直不行，总是掉到屏幕底下（这明明是侧视 2D）」
+        「是偏俯视，但只是针对于桌面，其他的在哪个世界就遵循各自世界的规定」。
+
+        第98轮只把 `handle_gravity_fall`（走出窗口边缘 / 关窗抽楼板）改成了偏俯视投影；
+        `handle_fall`（挪窗 / 甩飞 / 绊倒）与 `_update_bounce`（轻甩小跳）仍落在
+        `_desktop_ground_y()`（任务栏上沿 = 屏幕底）⇒ 用户看到的还是"掉到屏幕底下"。
+        现在三处统一走这一把尺（`_fall_projection_px`）。
+
+        ⚠️ 只用于**桌面世界**（偏俯视）。场景世界（暗世界等）的移动是灵魂俯视走格，
+           没有"坠落"这条状态机 —— 各世界按各自的规定。
+        """
+        try:
+            _lf = getattr(self, '_fall_land_floor', None)
+            if _lf is None:
+                try:
+                    _lf, _ = self.floor_manager.get_drop_destination(
+                        QPoint(int(self.x()), int(start_y)), self.current_floor)
+                    if _lf is not None and (
+                            _lf.get('type') == 'desktop'
+                            or self._floor_identity_key(_lf)
+                            == self._floor_identity_key(self.current_floor)):
+                        _lf = None
+                    if _lf is None:
+                        _lf = self.floor_manager.desktop_floor
+                except Exception:
+                    _lf = None
+                self._fall_land_floor = _lf
+            return int(start_y) + _fall_projection_px(self, _lf)
+        except Exception:
+            try:
+                return self._desktop_ground_y()
+            except Exception:
+                return int(start_y)
 
     # ==============================================================
     # ★ 第52轮：任务栏（快捷栏）上沿 —— "静止时到快捷栏上面待着"的落点基准

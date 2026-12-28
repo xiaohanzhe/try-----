@@ -511,7 +511,11 @@ _calls = re.findall(r'speak_event\(\s*"([a-z_]+)"', code_no_comment(MAIN_TEXT))
 # ★★ 第213轮：灵魂推动 2 处情绪台词（「我来帮你把灵魂推过去吧！」/「推到位啦！」）
 #   迁到事件出口（`soul_push_start` / `soul_push_done`），
 #   ⇒ main.py 调用点 23→25、字面量 21→23。
-_S7_MAIN_SPEAK_CALLS = 25         # main.py 的 self.speak_event( 调用点
+# ★★★ 第226轮（用户口径）：「把那个对各部位的互动删掉，就比如什么摸头这类的删掉就好，
+#   只有点击他这样的能察觉到就是了」⇒ `_dispatch_pet_event` 的抚摸分支
+#   （`self.speak_event(kind or "pet_other", pool, "happy")`）整条移除 ⇒ 25 → 24。
+#   字面量 kind 数不变（被删的那处是动态 kind）。
+_S7_MAIN_SPEAK_CALLS = 24         # main.py 的 self.speak_event( 调用点
 _S7_MAIN_LITERAL_KINDS = 23       # 其中字面量 kind（含 9 处 "fall"）
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
@@ -593,8 +597,11 @@ ok('C3 抚摸用 `kind_for(部位)` 动态取事件名（6 个部位 + 兜底都
    #     正解：**用去空白后的形态做 needle**（`speak_event(kindor"pet_other"`），
    #     或者干脆用原文匹配（原文里这句必然存在，注释里不会出现）。
    #     ⚠️ 这类"判据自己踩近似实现的坑"已第二次出现（另见 `_SPEC_TEXT` 被剥成 0 条）。
-   'speak_event(kind or "pet_other"' in MAIN_TEXT
-   and 'STROKE_POOL' in code_no_comment(MAIN_TEXT)
+   # ★★★ 第226轮（用户口径）：抚摸（STROKE）整条移除 ⇒ main 不再有
+   #   `speak_event(kind or "pet_other"` / `STROKE_POOL`；`pet_interaction.kind_for`
+   #   仍在模块侧（手势表保留，产品不再消费）。判据改成"**不再有**"（反向守）。
+   'speak_event(kind or "pet_other"' not in MAIN_TEXT
+   and 'STROKE_POOL' not in code_no_comment(MAIN_TEXT)
    and 'def kind_for' in _SPEC_TEXT,
    'main 动态取=%s / SPEC kind_for=%s' % (
        'speak_event(kind or "pet_other"' in MAIN_TEXT,
