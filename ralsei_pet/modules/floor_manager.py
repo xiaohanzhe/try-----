@@ -49,6 +49,9 @@ HWND_NOTOPMOST = -2
 
 # GetWindow 的 z 序步进方向（win32con.GW_HWNDNEXT 的值；本模块不引入 win32con）
 GW_HWNDNEXT = 2
+#: ★ 第232轮：`GW_HWNDPREV` = 该窗口**上面那一个**（z 序更靠前）。
+#:   站在窗口上时要用它当 `hWndInsertAfter` —— 见 `get_insert_after_hwnd`。
+GW_HWNDPREV = 3
 
 _user32 = ctypes.windll.user32
 _user32.SendMessageTimeoutW.restype = ctypes.c_void_p
@@ -454,9 +457,20 @@ class FloorManager:
             except Exception:
                 _stand_alive = False
             if _stand_alive:
+                # ★★★ 第232轮（子代理诊断 高 1，真机实测过）：Win32 的
+                #   `hWndInsertAfter` 是「排在它**前面**（上面）」的窗口 ——
+                #   直接返回所站窗口自己 = 把宠物插到**它后面** ⇒ 站在窗口上
+                #   时被自己站的那块板挡住（实测：SetWindowPos(P, A) ⇒ P 在 A 下）。
+                #   正确锚点 = 所站窗口**上面那一个**（`GW_HWNDPREV`）；
+                #   它已经是 z 序最前（没有上一个）⇒ `HWND_TOP`。
+                _prev = 0
+                try:
+                    _prev = win32gui.GetWindow(_stand, GW_HWNDPREV) or 0
+                except Exception:
+                    _prev = 0
                 self._last_z_pick = {'reason': 'standing_floor', 'bottom': None,
-                                     'n_front': 0}
-                return _stand
+                                     'n_front': 0, 'anchor': _prev or HWND_TOP}
+                return _prev if _prev else HWND_TOP
             #: ② 站在桌面（或楼板窗口刚好被关掉）⇒ 按屏幕 Y 排序。
             anchor, info = pick_insert_after_by_foot_y(foot_y, self.floors)
             self._last_z_pick = info

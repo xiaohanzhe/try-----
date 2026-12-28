@@ -6453,6 +6453,26 @@ SUITES = [
                 '★ E 自检 4：无 BOM · 判据名无重复 · 条数固定 30 · 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check232',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第232轮-声音楼死代码与运动成长', '_tools', 'check232.py'),
+        'offscreen': False,
+        'desc': '第232轮：**声音 / 楼 / 死代码 / 运动成长**。'
+                '用户口径（2026-12-28）：「7，该删的就删」「声音就用原作那样的」「楼你就做吧」'
+                '「12,那就做」。'
+                '★ A 楼 7：GW_HWNDPREV == 3 · 站在窗口上 ⇒ 锚点 = GetWindow(A, GW_HWNDPREV) · '
+                '负控制锚点 != A 自己 · GW_HWNDPREV==0 ⇒ HWND_TOP · 高 2 start_falling 后立刻 return · '
+                '中 update_bounce 缓存 ground_y · 行为两次触地 ground_y 不变（132）。'
+                '★ B 运动成长 4：_npc_roam_tick 的 moved 循环调 _motion_note_practice(move_ok) · '
+                'EXP_MOVE_OK == 4.0 · 行为加 4.0 经验 · 负控制调用点 >= 1。'
+                '★ C 死代码 3：_apply_scale_to_scene 已删 · move_to_edge_and_shrink 已删 · '
+                '_is_thrown 分支与属性已删（AST 0 处）。'
+                '★ D 声音 5：jump.wav 合法 WAV · footstep.wav 合法 WAV · snd_spellcast/snd_splat 仍在 · '
+                'start_jump 调 play_jump · 原地小跳也调 play_jump。'
+                '★ E 自检 4：无 BOM · 判据名无重复 · 条数固定 23 · 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

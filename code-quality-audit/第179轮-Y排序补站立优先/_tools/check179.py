@@ -95,6 +95,8 @@ MAIN_TREE = _tree(MAIN_P)
 #: A = 所站楼板（rect y 500..900）；B = 另一块窗口，下沿 850（比 A 更"近"）
 A_HWND = 0xAA
 B_HWND = 0xBB
+#: ★ 第232轮：A 上面那一个窗口（`GetWindow(A, GW_HWNDPREV)` 的返回值）。
+C_HWND = 0xCC
 RECT_A = QRect(100, 500, 800, 400)      # 下沿 900
 RECT_B = QRect(900, 500, 300, 350)      # 下沿 850
 FOOT = 800                              # 宠物脚底（站在 A 里：pos.y=700 + 身高 100）
@@ -103,9 +105,13 @@ FOOT = 800                              # 宠物脚底（站在 A 里：pos.y=70
 class _W32(object):
     u"""`win32gui` 最小替身：只认声明的有效句柄，记下 SetWindowPos 的实参。"""
 
-    def __init__(self, valid=()):
+    def __init__(self, valid=(), prev=None):
         self.valid = set(valid)
         self.sp = []
+        self.prev = dict(prev or {})
+
+    def GetWindow(self, h, cmd):
+        return self.prev.get(h, 0)
 
     def IsWindow(self, h):
         return h in self.valid
@@ -150,7 +156,8 @@ ON_A = {'type': 'window', 'window_hwnd': A_HWND}
 _real = FM.win32gui
 #: ★ 宠物自己的句柄（0x1234/0x2345）也必须在 valid 里 —— `set_window_behind`
 #:   第一步就校验 target，不合法直接 return False（第一版漏了 ⇒ C0/C1/C2 假红）。
-_stub = _W32(valid=(A_HWND, B_HWND, 0x1234, 0x2345))
+_stub = _W32(valid=(A_HWND, B_HWND, C_HWND, 0x1234, 0x2345),
+             prev={A_HWND: C_HWND})
 FM.win32gui = _stub
 try:
     # -------------------------------------------------------------------
@@ -158,9 +165,9 @@ try:
 
     _fm = _mk_fm()
     _a_on = _fm.get_insert_after_hwnd(ON_A, foot_y=FOOT)
-    check(u'A1 ★★★ 站在 A 上（A 下沿 900 > 脚底 800）⇒ 锚点必须是 **A**'
-          u'（第178轮这里是"插到 A 之后"= 被自己站的板挡住）',
-          _a_on == A_HWND, u'anchor=%r reason=%r' % (_a_on, _fm._last_z_pick.get('reason')))
+    check(u'A1 ★★★ 站在 A 上 ⇒ 锚点 = **A 上面那一个**（`GW_HWNDPREV`）'
+          u'（第232轮：`hWndInsertAfter=A` 是把宠物插到 A **后面**，真机实测过）',
+          _a_on == C_HWND, u'anchor=%r reason=%r' % (_a_on, _fm._last_z_pick.get('reason')))
 
     check(u'A2 同一脚底、同一份楼层表，**只改 floor**：站桌面 ⇒ 取最近前挡者 B'
           u'（B 下沿 850 < A 的 900）',
@@ -198,8 +205,8 @@ try:
     _lines = {}
     if _gi is not None:
         for n in ast.walk(_gi):
-            if isinstance(n, ast.Return) and isinstance(n.value, ast.Name) \
-                    and n.value.id == '_stand':
+            if isinstance(n, ast.Return) and n.value is not None \
+                    and '_prev' in ast.dump(n.value):
                 _lines['stand_ret'] = getattr(n, 'lineno', -1)
             if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) \
                     and n.func.id == 'pick_insert_after_by_foot_y':
@@ -244,8 +251,8 @@ try:
     _ok = FM.FloorManager.set_window_behind(0x1234, _get)
     check(u'C0 夹具自检：桩确实收到了一次 `SetWindowPos`（否则下面那条是空转）',
           _ok is True and len(_stub.sp) == 1, u'calls=%r' % (_stub.sp,))
-    check(u'C1 站在 A 上 ⇒ 真正下发的 `hWndInsertAfter` 是 **A**（宠物画在 A 之前，看得见）',
-          _stub.sp and _stub.sp[0][1] == A_HWND and _stub.sp[0][0] == 0x1234,
+    check(u'C1 站在 A 上 ⇒ 真正下发的 `hWndInsertAfter` 是 **A 上面那一个**（宠物画在 A 之前，看得见）',
+          _stub.sp and _stub.sp[0][1] == C_HWND and _stub.sp[0][0] == 0x1234,
           u'calls=%r' % (_stub.sp,))
 
     _stub.sp = []
@@ -260,8 +267,8 @@ try:
 
     _fm7 = _mk_fm()
     _same_floor_other_foot = _fm7.get_insert_after_hwnd(ON_A, foot_y=100)
-    check(u'D1 站在 A 上时，脚底高低**不改变**锚点（可见性优先于 Y，脚底 100 也是 A）',
-          _same_floor_other_foot == A_HWND,
+    check(u'D1 站在 A 上时，脚底高低**不改变**锚点（可见性优先于 Y，脚底 100 也是 A 上面那一个）',
+          _same_floor_other_foot == C_HWND,
           u'anchor=%r' % (_same_floor_other_foot,))
 
     _fm8 = _mk_fm()
@@ -272,7 +279,7 @@ try:
                                     _fm8._last_z_pick.get('reason')))
 
     check(u'D3 `_last_z_pick` 有明确的 reason 字段（取证用，不参与判定）',
-          _fm.get_insert_after_hwnd(ON_A, foot_y=FOOT) == A_HWND
+          _fm.get_insert_after_hwnd(ON_A, foot_y=FOOT) == C_HWND
           and _fm._last_z_pick.get('reason') == 'standing_floor',
           u'reason=%r' % (_fm._last_z_pick.get('reason'),))
 

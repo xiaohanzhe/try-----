@@ -6183,6 +6183,12 @@ class RalseiPet(QMainWindow):
                 _log.debug('自主移动后重建站位异常（已忽略）: %s', e)
             for nid, dest in moved:
                 _log.info('NPC %s 自己挪到了 %s', nid, dest)
+                # ★ 第232轮（运动成长）：**一次跨场景移动走完** ⇒ 练一笔。
+                #   `EXP_MOVE_OK` 常量第165轮就定义了，但全仓零调用（死常量）。
+                try:
+                    self._motion_note_practice('move_ok', npc_id=nid)
+                except Exception as e:
+                    _log.debug('运动成长记账异常（已忽略）: %s', e)
         # ---- ★★★ 第81轮（层4 存档）：本拍若真发生变化 ⇒ 把生活档案落盘 ----
         # ★ 只在 `moved`/`expired` **非空**时写：世界没动就没必要写盘
         #   （E 盘是 exFAT，无谓写会磨损；写盘本身还有节流）。
@@ -11476,21 +11482,6 @@ class RalseiPet(QMainWindow):
             v = 0.1
         self._cached_scale_factor = v
 
-    def _apply_scale_to_scene(self):
-        """应用缩放设定：先把相机按屏幕/宠物口径重算，再刷新宠物渲染倍率。
-
-        ⚠️ 顺序有意义：宠物渲染倍率 = **场景 scale** × 相对倍率，
-           所以必须**先**让相机就位（`fit_camera_to_screen`），**再**算宠物。
-        """
-        try:
-            fit = getattr(self.scene, 'fit_camera_to_screen', None)
-            if callable(fit):
-                fit(self._primary_screen_size(), pet_scale=self.pet_scale,
-                    desktop=self._scene_is_desktop_scene())
-        except Exception as e:
-            _log.debug("main 防御性异常（已忽略）: %s", e)
-        self._refresh_pet_render_scale()
-
     def _load_persisted_pet_scale(self):
         """★★★ 第107轮：启动时把用户存过的宠物倍率读回来（失败一律容忍）。
 
@@ -13919,6 +13910,12 @@ class RalseiPet(QMainWindow):
         self.jump_start_time = time.time()
         self.jump_start_pos = self.pos()
         self.jump_target_window = target_window
+        # ★ 第232轮（声音 = 原作 SE）：起跳音效 `jump.wav`（= 原作 `snd_jump_bc.wav`）。
+        #   `play_jump()` 第51轮就写好了，但 `jump.wav` 一直不在盘上 ⇒ 静默。
+        try:
+            self.sound_manager.play_jump()
+        except Exception:
+            pass
         
         # 记录跳跃开始时的空间坐标
         self.jump_start_spatial = self.spatial_pos.copy()
@@ -14204,7 +14201,6 @@ class RalseiPet(QMainWindow):
         self.is_falling = False
         self.is_splat = False
         self._fall_velocity = fall_velocity  # 记录摔落时的速度（用于判断是否甩飞）
-        self._is_thrown = is_thrown  # 是否是被甩飞的
         # 第十四轮：记录这次坠落的**起因**。建楼要求第36行：
         #   "摔到桌面上的动画用的还是咱之前那个，但如果是我的行为导致他摔到桌面上的
         #     那就用生气的那个，这两个动画持续至少5s。"
@@ -14896,6 +14892,11 @@ class RalseiPet(QMainWindow):
                 else:
                     _log.debug("脚下的窗口楼板已消失（用户行为）→ 生气动画 ≥5s")
                     self.start_falling(reason='floor_removed')
+                # ★★★ 第232轮（子代理诊断 高 2）：坠落**已经开始** ⇒ 立刻返回。
+                #   原来这里没有 return，紧接着就 `self.current_floor = new_floor`
+                #   ⇒ 把「当前楼层」改成了**落点那一层**，而 `get_drop_destination`
+                #   拿 `current_floor` 当起点 ⇒ 跳过第一块楼板（直接掉到第二块）。
+                return
             elif new_h > old_h:
                 # 更高：按"当前楼层原则"宠物现在直接站在新楼板上，不算楼板被搬走，
                 # 不摔 —— 这是建楼要求 ⑪"新窗口盖住旧窗口"要的行为。
@@ -15094,16 +15095,10 @@ class RalseiPet(QMainWindow):
         #   现在 = 起点 y + 落差投影（`_fall_projection_px`）⇒ 落点是"脚下那块平面"。
         #   ⚠️ 只在**本次坠落的第一帧**算一次：下落途中 x 会因惯性漂移，逐帧重算会让
         #      "落到哪块平面"随位置抖动（同一次坠落的前后两帧给出不同落点）。
-        if getattr(self, '_is_thrown', False):
-            # 甩飞：观感就是要"飞出去" ⇒ 保持改前的"一路落到接住它为止"。
-            # ★ 第162轮：① 地面从"整屏底"换成"任务栏上沿"（见 `_desktop_ground_y`），
-            #   否则甩出去的东西总是沉进任务栏后面 —— 那正是用户抱怨的那一下；
-            #   ② **逐帧重算**而不是缓存：`_desktop_ground_y()` 只依赖"工作区底 −
-            #   当前窗口高"，不依赖横坐标，所以不会像"偏俯视投影"那样随 x 漂移抖动；
-            #   而缓存会在下落途中换动画（133 ↔ 156）时按旧高度定死，落地后悬空
-            #   20 多像素（真机实测 bottom=1505 而任务栏上沿 1528）。
-            self._fall_land_y = self._desktop_ground_y()
-        elif not hasattr(self, '_fall_land_y'):
+        # ★★★ 第232轮（死代码清理）：删掉 `_is_thrown` 那条分支 —— 全仓**没有**
+        #   任何调用方传 `is_thrown=True`（`start_falling()` 默认 False，4 个调用点
+        #   都没给这个参数）⇒ 那条分支永远走不到。
+        if not hasattr(self, '_fall_land_y'):
             _y0 = int(current_pos.y())
             _lf, _ = self.floor_manager.get_drop_destination(
                 QPoint(int(current_pos.x()), _y0), self.current_floor)
@@ -15581,6 +15576,11 @@ class RalseiPet(QMainWindow):
         self.is_jumping = True
         self.jump_start_time = time.time()
         self.jump_start_pos = self.pos()
+        # ★ 第232轮：原地小跳也响一声（同 `start_jump`）。
+        try:
+            self.sound_manager.play_jump()
+        except Exception:
+            pass
         # ★ 原地：目标点就是起点 ⇒ `handle_jump` 里 `vx = delta_x / T = 0`
         self.jump_target_pos = QPoint(self.pos().x(), self.pos().y())
         # ★ 第166轮：原地小跳的横向初速**显式**写 0 —— 不能靠"上一次跳跃留下的
@@ -16190,50 +16190,6 @@ class RalseiPet(QMainWindow):
         self.is_falling = False
         self.idle_timer = 0
         self.max_idle_duration = 3600.0  # 睡眠1小时
-    
-    def move_to_edge_and_shrink(self):
-        # 将Ralsei移动到屏幕边缘并缩小（非阻塞 QTimer 动画）
-        from PyQt5.QtCore import QTimer
-        
-        # 获取屏幕大小
-        screen_geom = self.screen().geometry()
-        screen_width = screen_geom.width()
-        screen_height = screen_geom.height()
-        
-        # 目标位置：屏幕右下角，距离边缘50像素
-        target_x = screen_width - self.width() - 50
-        target_y = screen_height - self.height() - 50
-        
-        # 获取当前位置
-        current_x = self.pos().x()
-        current_y = self.pos().y()
-        
-        # 计算移动距离
-        dx = target_x - current_x
-        dy = target_y - current_y
-        
-        # 使用 QTimer 实现非阻塞平滑移动
-        total_steps = 50
-        state = {'step': 0}
-
-        def _move_step():
-            state['step'] += 1
-            i = state['step']
-            if i >= total_steps:
-                # 最后一步：精确到达目标位置
-                self.move(target_x, target_y)
-                # 缩小到合适大小（80%）
-                self.resize(int(self.width() * 0.8), int(self.height() * 0.8))
-                self.move(target_x, target_y)
-                return
-            # 计算当前步骤的位置
-            new_x = current_x + dx * i / total_steps
-            new_y = current_y + dy * i / total_steps
-            self.move(int(new_x), int(new_y))
-            # 安排下一步
-            QTimer.singleShot(20, _move_step)
-
-        _move_step()
     
     def check_entertainment_needs(self):
         # 检查Ralsei自己的娱乐需求
@@ -21180,7 +21136,14 @@ class RalseiPet(QMainWindow):
         new_y = int(start_pos.y() + y_displacement)
         
         # ★★★ 第226轮：偏俯视地面 = 起点 y + 落差投影（同 `handle_fall` / `handle_gravity_fall`）
-        ground_y = self._fall_ground_y(start_pos.y())
+        # ★★ 第232轮（子代理诊断 中）：**只在起跳那一刻算一次**（存进 `ground_y`）。
+        #   原来每帧拿 `start_pos.y()` 现算，而 `start_pos` 每次触地都被改写成
+        #   `ground_y` ⇒ 下一跳的「起点」就是上一跳的地面 ⇒ 地面每次下沉 32px
+        #   （`_fall_projection_px` 的落差投影），弹三下就沉到屏幕底下。
+        ground_y = self._bounce_params.get('ground_y')
+        if ground_y is None:
+            ground_y = self._fall_ground_y(start_pos.y())
+            self._bounce_params['ground_y'] = ground_y
 
         if new_y >= ground_y:
             # 触地，反弹

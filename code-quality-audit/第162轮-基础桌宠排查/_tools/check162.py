@@ -238,8 +238,8 @@ for n in ast.walk(TREE):
 #   甩飞那条死分支（`_is_thrown`，全仓无 True 调用方）+ `_fall_ground_y` 的兜底。
 #   ★ 不是放宽：`_desktop_ground_y` 仍在位（C1~C4 照旧），且 `_fall_ground_y` 自己
 #   必须真调 `_fall_projection_px`（C5b 正面守）。
-check(u'C5 落点调 `_desktop_ground_y` 的处数 == 2（第226轮：另两处改走偏俯视投影）',
-      _ground_calls == 2, u'n=%d' % (_ground_calls,))
+check(u'C5 落点调 `_desktop_ground_y` 的处数 == 1（第232轮删掉 `_is_thrown` 死分支后只剩兜底那一处）',
+      _ground_calls == 1, u'n=%d' % (_ground_calls,))
 _fgy = [x for x in ast.walk(TREE) if isinstance(x, ast.FunctionDef)
         and x.name == '_fall_ground_y']
 _fgy_proj = bool(_fgy) and any(
@@ -277,9 +277,13 @@ for _node in ast.walk(TREE):
                             for t in _st.targets)
                     and '_desktop_ground_y' in ast.dump(_st)):
                 _cache_guarded = True
-check(u'C7 甩飞落点**逐帧重算**（在 `_is_thrown` 分支里，不在"只算一次"的缓存里）',
-      _thrown_ok and not _cache_guarded,
-      u'thrown=%r cached=%r' % (_thrown_ok, _cache_guarded))
+# ★★★ 第232轮（死代码清理）：`_is_thrown` 那条分支**已删** —— 全仓没有任何
+#   调用方传 `is_thrown=True`（`start_falling()` 默认 False，4 个调用点都没给）
+#   ⇒ 那条分支永远走不到。C7 改成**负控制**：它不许再回来。
+_thrown_left = [n for n in ast.walk(TREE) if isinstance(n, ast.If)
+                and "'_is_thrown'" in ast.dump(n.test)]
+check(u'C7 甩飞死分支已删（`_is_thrown` 分支 0 处；全仓无 True 调用方）',
+      not _thrown_left, u'n=%d' % len(_thrown_left))
 
 # ================================================ D. 记忆写盘回落
 mark(u'D. 记忆：主落点写不进去就换中转站，不再静默丢')
