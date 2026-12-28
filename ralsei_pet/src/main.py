@@ -998,6 +998,95 @@ def _errand_given_up_of(owner, npc_id, now=None):
     return out
 
 
+def _errand_outsource_pick(owner, npc_id, dest_scene):
+    u"""挑一个能接外包的人（第229轮）。没有 ⇒ `None`。
+
+    ★ 条件：不是自己 / 手上没有在办 / 过得了世界门控（`owner._npc_errand_gate`）。
+    ★ 排序：**同世界优先**（`dest_scene` 与他的当前场景同前缀），再按 id ——
+      确定性，不掷骰（掷骰只决定"要不要外包"，不决定"找谁"）。
+    ★★ 为什么是**模块级函数**、不是方法（与 `_errand_given_up_add` 同一条理由）：
+      第150~158轮那些轻宿主直接挂 `assign_errand = RalseiPet.assign_errand`，
+      桩上没有这个属性 ⇒ 写成 `self._errand_outsource_pick(...)` 会 `AttributeError`
+      （被 `_npc_errand_demo` 的 `except` 吞掉 ⇒ 症状是"示范差事派不出去"）。
+    """
+    reg = getattr(owner, 'npc_registry', None)
+    board = getattr(owner, 'npc_errand', None)
+    if reg is None or board is None:
+        return None
+    try:
+        items = list(reg.all())
+    except Exception as e:
+        _log.debug('外包候选：名册读不出来（按无候选处理）: %s', e)
+        return None
+    world = (dest_scene or '').split('.', 1)[0]
+    cands = []
+    for npc in items:
+        nid = getattr(npc, 'id', None)
+        if not isinstance(nid, str) or not nid or nid == npc_id:
+            continue
+        if board.active_of(nid) is not None:
+            continue
+        try:
+            ok, _why = owner._npc_errand_gate(nid, dest_scene)
+        except Exception:
+            ok = False
+        if not ok:
+            continue
+        here = ''
+        try:
+            roam = getattr(owner, 'npc_roam', None)
+            cur = roam.get(nid) if roam is not None else None
+            here = getattr(cur, 'scene', '') or ''
+        except Exception:
+            here = ''
+        same = 0 if (world and here.split('.', 1)[0] == world) else 1
+        cands.append((same, nid))
+    if not cands:
+        return None
+    cands.sort()
+    return cands[0][1]
+
+
+def _errand_try_outsource(owner, npc_id, dest_scene, what, now, errand):
+    u"""派完之后试一次**外包**（第229轮）。成功 ⇒ 返回接手人那条 `Errand`；否则 `None`。
+
+    ★ 只认**实例上真有** `NPC_ERRAND_OUTSOURCE` 的宿主（轻宿主桩没有 ⇒ 不外包）。
+    ★ 原被派者那条**撤掉**（`board.abort`）—— 活已经转手，不撤的话他会被
+      每拍压向目的地（`working_positions()` 里还有他）。
+    """
+    board = getattr(owner, 'npc_errand', None)
+    if board is None or not getattr(board, 'enabled', False):
+        return None
+    if not getattr(owner, 'NPC_ERRAND_OUTSOURCE', False):
+        return None
+    if errand is None:
+        return None
+    to_npc = _errand_outsource_pick(owner, npc_id, dest_scene)
+    if not to_npc:
+        return None
+    try:
+        travel = max(0.0, float(errand.arrive_at) - float(errand.start))
+        work = max(0.0, float(errand.finish_at) - float(errand.arrive_at))
+    except Exception:
+        travel = npc_errand_mod.DEFAULT_TRAVEL_SECONDS
+        work = npc_errand_mod.DEFAULT_WORK_SECONDS
+    try:
+        new = board.outsource(now, npc_id, to_npc, dest_scene, what,
+                              travel=travel, work=work,
+                              result=(getattr(errand, 'custom_result', '') or None))
+    except Exception as e:
+        _log.debug('外包失败（按不外包处理）: %s', e)
+        return None
+    if new is None:
+        return None
+    board.abort(npc_id)
+    _to = owner.npc_label(to_npc) or to_npc
+    _txt = (u'「%s」' % what) if what else u'走一趟'
+    owner._npc_errand_note(npc_id, u'我把%s交给 %s 去办了' % (_txt, _to))
+    _log.info('外包：%s 把「%s」交给 %s（%s）', npc_id, what, to_npc, dest_scene)
+    return new
+
+
 def _errand_backlog_brief(owner, npc_id, now=None):
     u"""欠账折成**一句**系统提示（没有 ⇒ `''`）。
 
@@ -3676,6 +3765,14 @@ class RalseiPet(QMainWindow):
     #:   （零回归由"恒空看板"结构保证，见 `npc_errand` 抬头）。
     NPC_ERRAND_ENABLED = True
 
+    #: ★★ 第229轮：**差事外包**开关（用户口径：「我希望做到能和你一样会外包（也就是你在
+    #:   互联网上的大肥鱼那样的会主动找外包的，但，别太主动了，要么过于懒了就）」）。
+    #: ★ 只认**实例上真有这个属性**的宿主（`getattr(self, 'NPC_ERRAND_OUTSOURCE', False)`）：
+    #:   第150~158轮那些轻宿主（`SimpleNamespace` 桩）没有它 ⇒ 不外包 ⇒ 老锁零回归。
+    #: ★ 节流三条（概率 / 冷却 / 同时上限）在 `npc_errand.ErrandBoard.outsource` 里，
+    #:   这里只管"找谁"与"撤掉原被派者那条"。
+    NPC_ERRAND_OUTSOURCE = True
+
     #: ★★★ 第151轮（§109.5 口径③）：**开机示范差事** —— 一条“留给他去做”的真差事。
     #:
     #: 值 = `(npc_id, dest_scene, what)` 或 `None`（默认）。
@@ -6266,6 +6363,11 @@ class RalseiPet(QMainWindow):
         # ★ 催不会走到这里：同一件事再说一遍在上面 `return _prev` 就走了
         #   （第155轮），**没变化就不写盘**。门控拒也不会（那一支 `return None`）。
         if _new is not None:
+            # ★★ 第229轮：派完之后试一次**外包**（节流在 `ErrandBoard.outsource` 里）。
+            #   成功 ⇒ 活转给接手人，原被派者那条撤掉（`_errand_try_outsource` 里 abort）。
+            _out = _errand_try_outsource(self, npc_id, dest_scene, what, now, _new)
+            if _out is not None:
+                _new = _out
             self._npc_errand_save(force=True)
         return _new
 
@@ -6931,6 +7033,15 @@ class RalseiPet(QMainWindow):
                 self._errand_report_ack(nid, getattr(err, 'dest_scene', u''),
                                         getattr(err, 'what', u''),
                                         getattr(err, 'result', u''))
+                # ★ 第229轮：外包闭环 —— 接手人办完了，给**外包者**记一条
+                #   （他托出去的事有回音了；不然他只知道"我交出去了"）。
+                _by = getattr(err, 'delegated_by', u'') or u''
+                if _by:
+                    _who = self.npc_label(nid) or nid
+                    _w = getattr(err, 'what', u'') or u''
+                    self._npc_errand_note(
+                        _by, (u'%s 帮我把「%s」办完了' % (_who, _w)) if _w
+                        else (u'%s 帮我把那件事办完了' % _who))
             if touched:
                 # ★ 位置变了 ⇒ 重建**当前场景**的身体（否则"人到了、画还在旧场景"）。
                 self._npc_seed_bodies(self._npc_scene_id())

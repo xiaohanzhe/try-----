@@ -6378,6 +6378,29 @@ SUITES = [
                 '★ G 自检 4：无 BOM · 判据名无重复 · 条数固定 40 · 零外部盘。'
                 '零网络、零 Qt、零外部盘。',
     },
+    {
+        'id': 'check229',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第229轮-差事外包', '_tools', 'check229.py'),
+        'offscreen': False,
+        'desc': '第229轮：**差事外包（概率 + 冷却 + 同时上限）**。'
+                '用户口径（2026-12-28）：「我希望做到能和你一样会外包（也就是你在互联网上的'
+                '大肥鱼那样的会主动找外包的，但，别太主动了，要么过于懒了就）」「简单任务你也可以外包」。'
+                '★ A 常量 4：OUTSOURCE_CHANCE 0.35 · OUTSOURCE_COOLDOWN 900s · '
+                'MAX_OUTSOURCED 3 · OUTSOURCE_MAX_WORK == DEFAULT_WORK_SECONDS 300s。'
+                '★ B 机制层 14：chance=1 成功且 delegated_by=from · to 在办 / from 不在办 · '
+                'outsourced_count · 冷却内不能 · 冷却过可以 · 外包给自己 None · 接手人忙 None · '
+                'work 超限 None（只外包简单任务）· chance=0 None · 名字带空白 None · '
+                '同时上限第 4 条被拒 · 看板关 None · 稳定哈希（同 key 同结果 + 0.35 下 200 key 命中 30~110）· '
+                '名额满 None。'
+                '★ C 持久化 4：to_dict 含 outsource · delegated_by 往返 · 冷却表往返 · 老档向后兼容。'
+                '★ D 宿主接线 12：挑人同世界优先 · 排除自己 · 排除在办 · 门控不过排除 · '
+                'chance=1 时 assign_errand 真外包 · 原被派者那条被撤 · 原被派者留"交给 X 去办了" · '
+                'tick finished 1 条 · 外包者收到"帮我把…办完了" · 负控制（无 NPC_ERRAND_OUTSOURCE 不外包）· '
+                'AST：类属性 + assign_errand 真调 _errand_try_outsource · AST：tick 真读 delegated_by。'
+                '★ E 自检 4：无 BOM · 判据名无重复 · 条数固定 38 · 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

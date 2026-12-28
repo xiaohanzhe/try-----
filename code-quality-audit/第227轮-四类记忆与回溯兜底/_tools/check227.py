@@ -193,9 +193,13 @@ def t_forget():
     ms.forget_cycle(now=now)
     check('E1 又弱又老的片段被忘掉',
           not any(x is weak for x in ms.fragments), len(ms.fragments))
+    # ★ 第229轮：detail 原来回显 `digests.keys()`（= 相对 `time.time()` 算出来的日期）
+    #   ⇒ 跨零点跑基线就 DIFF（第194轮那条"回显墙钟值"的老坑）。改成只回显布尔/计数。
     check('E2 忘之前那天的日摘要已经压出来（细节忘了、梗概留下）',
           bool(ms.digests) and any('碎碎念' in str(v) for v in ms.digests.values()),
-          list(ms.digests.keys())[:2])
+          'digests=%d 含碎碎念=%s' % (
+              len(ms.digests),
+              any('碎碎念' in str(v) for v in ms.digests.values())))
     check('E3 关键记忆免疫遗忘', len(ms.keys) == 1, len(ms.keys))
 
     ms2 = new_ms('E2')

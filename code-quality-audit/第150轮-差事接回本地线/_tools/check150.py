@@ -886,10 +886,12 @@ for _fn in ast.walk(TREE_MAIN):
         continue
     if _calls(_fn, '_npc_errand_gate'):
         _GATE_SITES[_fn.name] = True
-check(u'F7 ★ 门控调用点**精确三处**（派发 / 每拍压位置前 / 对话层问路）—— '
+# ★ 第229轮：外包挑人（`_errand_outsource_pick`）也要过门控 —— 不能把活外包给
+#   一个进不去那个世界的人。⇒ 调用点从 3 处变 4 处（规则仍只有一份 `_npc_errand_gate`）。
+check(u'F7 ★ 门控调用点**精确四处**（派发 / 每拍压位置前 / 对话层问路 / 外包挑人）—— '
       u'多一处就是"又算了一遍规则"',
       set(_GATE_SITES) == set(('assign_errand', '_npc_errand_tick',
-                               'handle_errand_command')),
+                               'handle_errand_command', '_errand_outsource_pick')),
       u'成立=%s' % (set(_GATE_SITES) == set(('assign_errand', '_npc_errand_tick',
                                              'handle_errand_command')),))
 

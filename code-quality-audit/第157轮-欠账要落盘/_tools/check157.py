@@ -350,8 +350,8 @@ try:
          u'机制层形状没被污染')
 
     _keys = set(_raw1.keys())
-    check(u'B1 顶层**四个键都在**（`enabled`/`active`/`done` 一个没少，外加 `given_up`）',
-          {'enabled', 'active', 'done', 'given_up'} <= _keys,
+    check(u'B1 顶层**五个键都在**（`enabled`/`active`/`done` 一个没少，外加 `given_up` 与第229轮的 `outsource`）',
+          {'enabled', 'active', 'done', 'given_up', 'outsource'} <= _keys,
           u'键=%d 个' % (len(_keys),))
 
     _gu = _raw1.get('given_up') or {}
@@ -370,9 +370,11 @@ try:
           u'一致=%s 残留tmp=%s'
           % (_dump_json(_P1) == _raw1, os.path.exists(_P1 + '.tmp')))
 
-    check(u'B4 ★ `ErrandBoard.to_dict()` 仍然只有**三个键**（机制层形状没被欠账污染）',
+    # ★ 第229轮：机制层多了一个 `outsource`（外包冷却表）—— 是机制层自己的状态，
+    #   不是欠账（`given_up` 仍然只在宿主侧的 `_ErrandDoc` 里）。
+    check(u'B4 ★ `ErrandBoard.to_dict()` 只有**四个键**（`enabled`/`active`/`done` + 第229轮外包冷却表 `outsource`；机制层形状没被欠账污染）',
           sorted(ER.ErrandBoard().to_dict().keys())
-          == ['active', 'done', 'enabled'],
+          == ['active', 'done', 'enabled', 'outsource'],
           u'键=%r' % (sorted(ER.ErrandBoard().to_dict().keys()),))
 
     # ================================================ C AST

@@ -64,6 +64,19 @@ MAX_ERRANDS = 64
 #: 已完成差事的留存上限（结果被宿主取走后腾位）。
 MAX_DONE = 128
 
+#: ★★ 第229轮：**外包**（用户口径：「我希望做到能和你一样会外包（也就是你在互联网上的
+#:   大肥鱼那样的会主动找外包的，但，别太主动了，要么过于懒了就）」「简单任务你也可以外包」）。
+#: 被派活的人可以把**简单任务**转手给另一个**空闲**的 NPC 去办。
+#: 三条节流（缺一条就会变成"见活就推"）：
+#:   · 概率 —— 不是每件都外包（"别太主动了"）；
+#:   · 冷却 —— 同一个人两次外包之间至少隔 `OUTSOURCE_COOLDOWN` 秒；
+#:   · 同时上限 —— 全看板最多 `MAX_OUTSOURCED` 条外包在办。
+OUTSOURCE_CHANCE = 0.35
+OUTSOURCE_COOLDOWN = 900.0
+MAX_OUTSOURCED = 3
+#: 只外包"简单任务"：办事时长 ≤ 这个数（默认 300s = 5 分钟）。
+OUTSOURCE_MAX_WORK = 300.0
+
 #: 生命周期三段（字符串常量，便于存档/日志直读）。
 TRAVELING = 'traveling'
 WORKING = 'working'
@@ -85,6 +98,26 @@ REASON_PREFIX = 'errand:'
 FILENAME = 'npc_errands.json'
 
 
+def _roll(key, chance):
+    """稳定哈希掷骰：同一件事每次掷出同一个结果（与第198轮记错机制同规）。
+
+    ★ 为什么不用 `random`：随机数会让同一用例这次绿下次红（"有时红"的判据等于没有判据）。
+    ★ 为什么不用 `hashlib`：本模块顶层只许 `import collections`（check113 A1 按 AST 钉）。
+    """
+    try:
+        c = float(chance)
+    except (TypeError, ValueError):
+        return False
+    if c <= 0.0:
+        return False
+    if c >= 1.0:
+        return True
+    h = 0
+    for ch in ('outsource|' + str(key)):
+        h = (h * 131 + ord(ch)) & 0xFFFFFFFF
+    return (h % 1000) < int(c * 1000)
+
+
 def default_result(npc_id, dest_scene, what):
     """结果模板（宿主没给自定义结果时用）。
 
@@ -102,11 +135,12 @@ class Errand(object):
     """
 
     __slots__ = ('npc_id', 'dest_scene', 'what', 'start', 'arrive_at',
-                 'finish_at', 'status', 'result', 'custom_result')
+                 'finish_at', 'status', 'result', 'custom_result',
+                 'delegated_by')
 
     def __init__(self, npc_id, dest_scene, what, start,
                  arrive_at, finish_at, status=TRAVELING, result='',
-                 custom_result=''):
+                 custom_result='', delegated_by=''):
         self.npc_id = npc_id
         self.dest_scene = dest_scene
         self.what = what
@@ -118,6 +152,8 @@ class Errand(object):
         self.result = result
         #: 调用方**预定**的结果（给了就用它，否则用 `default_result` 模板）。
         self.custom_result = custom_result
+        #: ★ 第229轮：外包者（`''` = 用户直接派的；否则 = 把这件事转手给他的那个 npc_id）。
+        self.delegated_by = delegated_by if isinstance(delegated_by, str) else ''
 
     # ------------------------------------------------------------ 读
 
@@ -149,6 +185,7 @@ class Errand(object):
             ('status', self.status),
             ('result', self.result),
             ('custom_result', self.custom_result),
+            ('delegated_by', self.delegated_by),
         ))
 
     @classmethod
@@ -191,8 +228,13 @@ class Errand(object):
         custom_result = d.get('custom_result')
         if not isinstance(custom_result, str):
             custom_result = ''
+        # ★ 第229轮：老档没有这个字段 ⇒ `''`（直接派的），向后兼容。
+        delegated_by = d.get('delegated_by')
+        if not isinstance(delegated_by, str):
+            delegated_by = ''
         return cls(npc_id, dest_scene, what, start, arrive_at, finish_at,
-                   status=status, result=result, custom_result=custom_result)
+                   status=status, result=result, custom_result=custom_result,
+                   delegated_by=delegated_by)
 
     def __repr__(self):
         return '<Errand %s->%s "%s" %s>' % (
@@ -206,12 +248,21 @@ class ErrandBoard(object):
     （= 产品默认关时的**零回归**：行为与"没有本模块"逐字相同）。
     """
 
-    def __init__(self, enabled=True, active=None, done=None):
+    def __init__(self, enabled=True, active=None, done=None, outsource=None):
         self.enabled = bool(enabled)
         #: npc_id -> Errand（进行中）
         self._active = collections.OrderedDict()
         #: npc_id -> Errand（已完成，**留结果**，等宿主取走）
         self.done = collections.OrderedDict()
+        #: ★ 第229轮：外包冷却表 `{npc_id: 上次外包的绝对秒}`（随档落盘）。
+        self._outsource_at = {}
+        if isinstance(outsource, dict):
+            for k, v in outsource.items():
+                if isinstance(k, str) and k:
+                    try:
+                        self._outsource_at[k] = float(v)
+                    except (TypeError, ValueError):
+                        continue
         for d in (active or ()):
             e = Errand.from_dict(d) if isinstance(d, dict) else d
             if isinstance(e, Errand) and e.is_active():
@@ -279,6 +330,109 @@ class ErrandBoard(object):
                    custom_result=result if isinstance(result, str) else '')
         self._active[npc_id] = e
         return e
+
+    # ------------------------------------------------------------ 外包（第229轮）
+
+    def outsource(self, now, from_npc, to_npc, dest_scene, what,
+                  travel=DEFAULT_TRAVEL_SECONDS, work=DEFAULT_WORK_SECONDS,
+                  result=None, chance=None):
+        """把一件事**外包**给另一个 NPC 去办（第229轮）。返回新 `Errand`；被拒 ⇒ `None`。
+
+        用户口径（逐字）：「我希望做到能和你一样会外包（也就是你在互联网上的大肥鱼
+        那样的会主动找外包的，但，别太主动了，要么过于懒了就）」「简单任务你也可以外包」。
+
+        ★ 九道闸（缺一条就会变成"见活就推"）：
+          ① 看板开着；② 两个名字都合法（同 `assign` 的 strip 规则）；
+          ③ 不是外包给自己；④ 接手的那个**手上没有在办**（不能把活压给忙人）；
+          ⑤ 同时外包数 < `MAX_OUTSOURCED`；⑥ 外包者冷却已过（`OUTSOURCE_COOLDOWN`）；
+          ⑦ 只外包**简单任务**（`work <= OUTSOURCE_MAX_WORK`）；
+          ⑧ 掷骰命中（`chance` 缺省 `OUTSOURCE_CHANCE`，稳定哈希 ⇒ 可重放）；
+          ⑨ 名额未满（`MAX_ERRANDS`）。
+        ★ 本方法**不撤**原被派者那条 —— 撤不撤是宿主的事（`assign_errand` 里撤）。
+          机制层只回答"这件事能不能转手、转给谁"。
+        """
+        if not self.enabled:
+            return None
+        if not isinstance(from_npc, str) or not from_npc \
+                or from_npc != from_npc.strip():
+            return None
+        if not isinstance(to_npc, str) or not to_npc \
+                or to_npc != to_npc.strip():
+            return None
+        if from_npc == to_npc:
+            return None
+        if not isinstance(dest_scene, str) or not dest_scene \
+                or dest_scene != dest_scene.strip():
+            return None
+        if not isinstance(what, str):
+            what = ''
+        elif not what.strip():
+            what = ''
+        try:
+            now = float(now)
+            travel = float(travel)
+            work = float(work)
+        except (TypeError, ValueError):
+            return None
+        if travel < 0.0:
+            travel = 0.0
+        if work < 0.0:
+            work = 0.0
+        if work > OUTSOURCE_MAX_WORK:
+            return None
+        if to_npc in self._active:
+            return None
+        if self.outsourced_count() >= MAX_OUTSOURCED:
+            return None
+        if not self.can_outsource(now, from_npc):
+            return None
+        if len(self._active) >= MAX_ERRANDS:
+            return None
+        c = OUTSOURCE_CHANCE if chance is None else chance
+        if not _roll('%s|%s|%s|%s' % (from_npc, to_npc, dest_scene, what), c):
+            return None
+        e = Errand(to_npc, dest_scene, what, now,
+                   now + travel, now + travel + work,
+                   custom_result=result if isinstance(result, str) else '',
+                   delegated_by=from_npc)
+        self._active[to_npc] = e
+        self._outsource_at[from_npc] = now
+        return e
+
+    def can_outsource(self, now, from_npc):
+        """这个人现在还能不能外包（冷却 + 同时上限）。"""
+        if not self.enabled:
+            return False
+        if self.outsourced_count() >= MAX_OUTSOURCED:
+            return False
+        try:
+            now = float(now)
+        except (TypeError, ValueError):
+            return False
+        last = self._outsource_at.get(from_npc)
+        if last is None:
+            return True
+        try:
+            last = float(last)
+        except (TypeError, ValueError):
+            return True
+        return (now - last) >= OUTSOURCE_COOLDOWN
+
+    def outsource_cooldown_left(self, now, from_npc):
+        """还要等多少秒才能再外包（`0.0` = 现在就能）。"""
+        last = self._outsource_at.get(from_npc)
+        if last is None:
+            return 0.0
+        try:
+            left = OUTSOURCE_COOLDOWN - (float(now) - float(last))
+        except (TypeError, ValueError):
+            return 0.0
+        return left if left > 0.0 else 0.0
+
+    def outsourced_count(self):
+        """当前在办的**外包**差事条数（`delegated_by` 非空）。"""
+        return sum(1 for e in self._active.values()
+                   if getattr(e, 'delegated_by', ''))
 
     def abort(self, npc_id):
         """**半途作废**某人的在办差事。返回被撤掉的 `Errand`（本来没在办 ⇒ `None`）。
@@ -384,6 +538,7 @@ class ErrandBoard(object):
             ('enabled', self.enabled),
             ('active', [e.to_dict() for e in self._active.values()]),
             ('done', [e.to_dict() for e in self.done.values()]),
+            ('outsource', collections.OrderedDict(self._outsource_at)),
         ))
 
     @classmethod
@@ -393,7 +548,8 @@ class ErrandBoard(object):
             return cls()
         en = d.get('enabled', True)
         return cls(enabled=bool(en), active=d.get('active') or (),
-                   done=d.get('done') or ())
+                   done=d.get('done') or (),
+                   outsource=d.get('outsource') or {})
 
     def __repr__(self):
         return '<ErrandBoard active=%d done=%d enabled=%s>' % (
