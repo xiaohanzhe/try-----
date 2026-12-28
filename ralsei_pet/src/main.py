@@ -998,44 +998,66 @@ def _errand_given_up_of(owner, npc_id, now=None):
     return out
 
 
-def _npc_nearest_visible_point(scene_id, entry, box):
+def _npc_nearest_visible_point(scene_id, entry, box, k=0, step=16.0):
     """★ 第230轮：无 marker 时的落点 —— 从房间中心向外找**最近的可站点**。
 
     用户口径（审计第 13 条）：「无 marker 回退最近可见点」。
     ★ 判据 = `scene_walk.blocks_at`（与主角走路**同一套**障碍表
       `assets/scenes/_obstacles.ch*.json`）：中心点被家具 / 墙挡住 ⇒
-      螺旋向外（步长 16px，半径 0..12 圈）找第一个不被挡的点；
+      螺旋向外（步长 `step`，半径 0..12 圈）找第一个不被挡的点；
       找不到 / 读不到障碍表 / 非房间场景 ⇒ 原样回几何中心（能力降级，
       不编坐标）。
+    ★★ 第231轮：加 `k` —— 同场景**第 k 个**访客取螺旋序里的第 k 个可站点。
+      起因：`oneshot.mainline.FINALE` 一间房住了 21 个 OneShot 角色（`home`
+      相同）、没有 marker ⇒ 21 个人会全叠在几何中心那一个点上（只看得见
+      最后一个）。跨作品场景没有障碍表 ⇒ `obs = []` 也照样按螺旋散开。
     """
     if box is None:
         return (0.0, 0.0)
     cx, cy = box.w / 2.0, box.h / 2.0
     try:
+        k = max(0, int(k))
+    except (TypeError, ValueError):
+        k = 0
+    try:
+        step = float(step)
+    except (TypeError, ValueError):
+        step = 16.0
+    if step <= 0.0:
+        step = 16.0
+    obs = []
+    _sw = None
+    try:
+        from modules import scene_walk as _sw
+    except Exception:
+        _sw = None
+    try:
         ch = entry.get('chapter_id') if isinstance(entry, dict) else None
         rid = entry.get('original_room_id') if isinstance(entry, dict) else None
-        if not isinstance(ch, str) or not ch.startswith('ch') or rid is None:
+        if not isinstance(ch, str) or not ch or rid is None:
             return cx, cy
-        from modules import scene_walk as _sw
-        obs = _sw.room_obstacles(int(ch[2:]), rid)
-        if not obs:
-            return cx, cy
-        step = 16.0
-        for r in range(0, 13):
-            if r == 0:
-                ring = [(0, 0)]
-            else:
-                ring = [(dx, dy) for dx in range(-r, r + 1) for dy in (-r, r)]
-                ring += [(dx, dy) for dy in range(-r + 1, r) for dx in (-r, r)]
-            for dx, dy in ring:
-                px = cx + dx * step
-                py = cy + dy * step
-                if not (box.x0 <= px <= box.x1 and box.y0 <= py <= box.y1):
-                    continue
-                if not _sw.blocks_at(obs, px, py):
-                    return px, py
+        if _sw is not None and ch.startswith('ch'):
+            obs = _sw.room_obstacles(int(ch[2:]), rid) or []
     except Exception as e:
-        _log.debug('无 marker 落点：最近可站点查找失败（回几何中心）: %s', e)
+        _log.debug('无 marker 落点：障碍表读取失败（按无障碍处理）: %s', e)
+        obs = []
+    found = 0
+    for r in range(0, 13):
+        if r == 0:
+            ring = [(0, 0)]
+        else:
+            ring = [(dx, dy) for dx in range(-r, r + 1) for dy in (-r, r)]
+            ring += [(dx, dy) for dy in range(-r + 1, r) for dx in (-r, r)]
+        for dx, dy in ring:
+            px = cx + dx * step
+            py = cy + dy * step
+            if not (box.x0 <= px <= box.x1 and box.y0 <= py <= box.y1):
+                continue
+            if obs and _sw is not None and _sw.blocks_at(obs, px, py):
+                continue
+            if found == k:
+                return px, py
+            found += 1
     return cx, cy
 
 
@@ -4654,6 +4676,13 @@ class RalseiPet(QMainWindow):
                 here = roam.resident_of(nid)
             if here is None:
                 here = book.scene_of(nid)
+            if here is None:
+                # ★ 第231轮：**跨作品 50 人**（`scene=None`、只有 `home`）——
+                #   他们不在 Deltarune 的任何房间、也不上桌面，但**在自己家
+                #   那一间**该看得见（用户裁定「6，做」）。
+                #   `home_declared` 只认**显式登记**的 `home`（34 条 Deltarune
+                #   站位没有这一列 ⇒ 零变化）。
+                here = book.home_declared(nid)
             if here != scene_id:
                 continue
             npc = self.npc_registry.get(nid)
@@ -4780,7 +4809,8 @@ class RalseiPet(QMainWindow):
         if not markers and box is None:
             return 0
         placed = 0
-        for nid in visitors:
+        _n_vis = len(visitors)
+        for i, nid in enumerate(visitors):
             if markers:
                 # 稳定分发（不用 hash()：它每个进程随机化 ⇒ 每次启动站位都变）
                 idx = sum((i + 1) * ord(ch) for i, ch in enumerate(nid)) % len(markers)
@@ -4788,7 +4818,11 @@ class RalseiPet(QMainWindow):
             else:
                 # ★ 第230轮：没有 marker ⇒ 不再一律落在几何中心（可能正好在墙里 /
                 #   家具上），改成**离中心最近的可站点**。
-                x, y = _npc_nearest_visible_point(scene_id, entry, box)
+                # ★ 第231轮：同场景多人 ⇒ 按螺旋序取第 i 个可站点（不叠在一个点上）；
+                #   格距 32px（一个人时仍 16px，与第230轮逐值相同）。
+                x, y = _npc_nearest_visible_point(
+                    scene_id, entry, box, k=i,
+                    step=(16.0 if _n_vis <= 1 else 32.0))
             bodies[nid] = npc_placement_mod.Body(
                 nid, scene=scene_id, x=x, y=y,
                 facing=npc_placement_mod.FACE_DOWN,

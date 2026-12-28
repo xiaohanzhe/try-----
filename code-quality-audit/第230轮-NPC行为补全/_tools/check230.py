@@ -356,7 +356,7 @@ def t_nearest():
     src = _read(MAIN_PY)
     pv = _func_src(src, '_npc_place_visitors')
     check('E12 AST：_npc_place_visitors 的 else 分支调 _npc_nearest_visible_point',
-          '_npc_nearest_visible_point(scene_id, entry, box)' in pv, None)
+          '_npc_nearest_visible_point(' in pv and 'scene_id, entry, box' in pv, None)
     check('E13 AST：_npc_place_visitors 不再直接落 box.w / 2.0',
           'box.w / 2.0' not in pv, None)
 

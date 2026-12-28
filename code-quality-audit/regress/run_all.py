@@ -6430,6 +6430,29 @@ SUITES = [
                 '★ F 自检 4：无 BOM · 判据名无重复 · 条数固定 57 · 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check231',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第231轮-数据线', '_tools', 'check231.py'),
+        'offscreen': False,
+        'desc': '第231轮：**数据线**（50 个跨作品 NPC 在自己家那一间真的生成 + 同场景多人不叠在'
+                '一个点上 + 数据线缺口登记 `_gaps.json`）。'
+                '用户口径（2026-12-28）：「8，9,10,11，12,那就做」。'
+                '★ A 名册回落 8：AST 真调 home_declared · 回落排在 scene_of 之后 · '
+                '显式登记 home 的正好 50 人且 scene 全 None · 34 条 Deltarune 站位 home_declared '
+                '全 None（零变化）· torhouse1 名册 == [ut_toriel] · FINALE 21 人 · '
+                'rm_dunes_01 2 人 · 负控制 kris_s_room 仍 0。'
+                '★ B 身体落点 8：ut_toriel 落 (160,120) 有 box · FINALE 21 个 body 21 个不同点 · '
+                '全在 box 内 · rm_dunes_01 2 个不同点 · k=0 与不传 k 逐值相同 · k=1 != k=0 · '
+                '跨作品无障碍表也散开 · step=32 真生效。'
+                '★ C 全量 4：50/50 名册含他 · 50/50 body 在 box 内 · body 数 == 名册数 · '
+                '同场景无重叠点。'
+                '★ D 缺口登记 6：_gaps.json schema_version 1 · worlds_unknown 1156 与现网逐项相等 · '
+                'deltarune 4 间 · bg_missing 1330 / bg_with_image 838 / bg_files_unused 0 · '
+                'routes_no_out 437 / with_door_object 21 · 负控制跨作品 1152 间仍全 unknown。'
+                '★ E 自检 4：无 BOM · 判据名无重复 · 条数固定 30 · 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')
