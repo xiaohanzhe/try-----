@@ -2,7 +2,7 @@
 
 > 类型：执行（用户 2026-12-28 裁定「5，你看着办」「13，你看着办」+ I3 纠正）
 > 基线：`main` = `b370cfdb`（第229轮）
-> 证据：`D:/_tmp/regress230.txt`（全量回归输出）
+> 证据：`D:/_tmp/regress230_b.txt`（全量回归输出，最终绿）、`D:/_tmp/regress230.txt`（首遍）
 > 工具：`_tools/check230.py`（57 条）
 
 ---
@@ -98,7 +98,9 @@
 ## 4. 回归
 
 - 改前：`PASS=8942 FAIL=0 套件=205`（第229轮基线）
-- 改后：**`PASS=8999 FAIL=0 套件=206`，206/206 IDENTICAL，EXIT=0**（`D:/_tmp/regress230.txt`）
+- 改后：**`PASS=8999 FAIL=0 套件=206`，206/206 IDENTICAL，EXIT=0**（`D:/_tmp/regress230_b.txt`）
+  - 首遍 `PASS=8999 FAIL=0 套件=206` 但 6 个套件 DIFF（`check182/185/186/190/191/195`）：
+    全是 main.py 变长后的**行号回显**（+ 一处 `__init__` 赋值属性数 479→480）⇒ `--update` 后复跑全绿。
 
 ---
 
