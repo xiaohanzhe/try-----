@@ -6493,6 +6493,37 @@ SUITES = [
                 '★ E 自检 4：无 BOM · 判据名无重复 · 条数固定 24 · 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check234',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第234轮-走到边缘再跳', '_tools', 'check234.py'),
+        'offscreen': False,
+        'desc': '第234轮：**走到高层窗口边缘（预留出跳跃距离）再跳**（`跳跃要求` 里第233轮没做的那条）。'
+                '用户口径：「要走到高层窗口边缘（预留出跳跃距离）然后跳，如果低层窗口的范围不够'
+                '他走过去，那就停在低层窗口的边缘跳」。'
+                '★ A 起跳点 = 换层边界前 CLIMB_HORIZONTAL_RUN（90px）9：CLIMB_HORIZONTAL_RUN == 90 · '
+                '离窗口左缘 90px ⇒ 起跳 · 落点 = 前探点（窗口左缘 400）在可见区域内 · '
+                'current_floor 不变（无静默提升）· 目标是那层的楼层对象 · dx == 90 · '
+                '负控制 离左缘 150px 不起跳 · distance=60 不起跳 · distance==90 不起跳。'
+                '★ B 低层窗口范围不够 ⇒ 停在边缘跳 8：前置 L(ph5)/H(ph10) 且 L 可见止于 380 · '
+                '离 H 边界 90px（290）⇒ 起跳 · 落点 = H 左缘 380 且目标是 H 那层 · dx == 90 · '
+                '负控制 离边界 180px 不起跳 · 已贴边 375 ⇒ 就地从 L 边缘跳（不后退）· '
+                '落点 465 在 H 可见区域内 · dx == 90 ≥ CLIMB_MIN_RESERVE。'
+                '★ C 向下跳一样 5：窗口离右缘 90px ⇒ 起跳 · 目标桌面层落点 1000 在桌面可见区域 · '
+                '没触发坠落（主动下楼用跳）· jump_target_z < 起跳 z · 负控制 离右缘 150px 不起跳。'
+                '★ D 守卫 / 冷却 / 朝向 11：跳跃中 / 施法 / 小游戏 / 拖拽 / 助跑 / 躲猫猫 / 坠落 各不起跳 · '
+                '1 秒冷却内不重试 · 负控制 冷却过了照常起跳 · 向左走 previous_direction 置 left · '
+                '向左落点 390 在可见区域且 current_direction=left。'
+                '★ E 接线 + 自检 11：RalseiPet 上有 _climb_approach_tick · CLIMB_APPROACH_RETRY_S 1.0 · '
+                'update_movement 里调用 · 排在方向向量之后速度之前 · 起跳那拍 return · '
+                '★ F 不抢跑 9：前置（宠物在窗口下方 50px 时 _nearest_floor_jump 有方案）· '
+                '正朝窗口走上去 ⇒ 不起跳 · 负控制 往下走照旧跳 · 负控制 is_moving=False 照旧跳 · '
+                '_segment_hits_rect 在模块级 · 穿过 ⇒ True · 不相交 ⇒ False · 端点也算 · '
+                '_climb_walk_will_reach 在模块级。'
+                '负控制 check_nearby_windows 里没有**调用**这个钩子 · check_window_movement 兜底仍在 · '
+                '无 BOM · 判据名无重复 · 条数固定 53 · 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

@@ -178,6 +178,12 @@ CLIMB_SPAN_JUMP_MAX = 5          # 跨度 ≤ 5（相邻一层，platform_height
 CLIMB_HORIZONTAL_RUN = 90        # 衔接要预留的水平距离（px，位置坐标口径）
 CLIMB_MIN_RESERVE = 24           # 吸附后仍要保留的最小水平位移（否则换方向再试）
 CLIMB_LANDING_MAX_TRAVEL = 320   # 落点离宠物超过这个距离就不成立（"只到够得着的那块楼板"）
+# ★★★ 第234轮（用户 2026-12-28 `跳跃要求`）：「要走到高层窗口边缘（预留出跳跃距离）然后跳，
+#   如果低层窗口的范围不够他走过去，那就停在低层窗口的边缘跳」。
+#   起跳点 = **换层边界前 `CLIMB_HORIZONTAL_RUN`（90px）**：他正朝目标走时每拍往前探 90px，
+#   探到的已是别的楼层 ⇒ 这里就是起跳点（见 `_climb_approach_tick`）。
+#   这一条与 `_climb_landing` 的 90px 是**同一个量**（都是「预留」），不是第二个数。
+CLIMB_APPROACH_RETRY_S = 1.0     # 一次衔接没接上（闸门拒绝/够不着）后多久才再探一次
 
 # ----------------------------------------------------------------------
 # ★★★ 第164轮：**助跑**（"要有助跑距离哦"—— 用户 2026-11-05）
@@ -251,6 +257,75 @@ def _jump_down_splat_drop(jump_z_diff):
     if _jz >= 0:
         return 0.0
     return (-_jz) / 5.0
+
+
+def _segment_hits_rect(x0, y0, x1, y1, rect):
+    """线段 (x0,y0)-(x1,y1) 是否与 `rect` 相交（Liang–Barsky 裁剪，闭区间）。
+
+    第234轮：预判"这一趟会不会走到那块楼板的可见区域里"。**纯几何**，零 Win32。
+    """
+    try:
+        left = float(rect.left())
+        right = float(rect.right())
+        top = float(rect.top())
+        bottom = float(rect.bottom())
+    except Exception:                                 # noqa: BLE001
+        return False
+    dx = float(x1) - float(x0)
+    dy = float(y1) - float(y0)
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-dx, float(x0) - left), (dx, right - float(x0)),
+                 (-dy, float(y0) - top), (dy, bottom - float(y0))):
+        if p == 0.0:
+            if q < 0.0:
+                return False
+            continue
+        r = q / p
+        if p < 0.0:
+            if r > t1:
+                return False
+            if r > t0:
+                t0 = r
+        else:
+            if r < t0:
+                return False
+            if r < t1:
+                t1 = r
+    return t0 <= t1
+
+
+def _climb_walk_will_reach(pet, target_floor):
+    """他这一趟**正朝** `target_floor` 走过去吗？（第234轮）
+
+    判据：当前位置 → `target_pos` 的线段与目标楼层的**可见区域**相交。
+    用几何（`visible_rects`）而不是逐点问 `get_current_floor`：这是 2 秒一次的预判，
+    别把 Win32 的 `WindowFromPoint` 拉进循环。
+
+    放在**模块级**：`check_nearby_windows` 会被历史回归套件的轻量桩直接调用，
+    桩不会为新方法补转发（第156/229轮栽过同款）。
+    """
+    try:
+        if not getattr(pet, 'is_moving', False):
+            return False
+        tp = getattr(pet, 'target_pos', None)
+        if tp is None:
+            return False
+        pos = pet.pos()
+        x0, y0 = float(pos.x()), float(pos.y())
+        x1, y1 = float(tp.x()), float(tp.y())
+        if abs(x1 - x0) < 0.5 and abs(y1 - y0) < 0.5:
+            return False
+        rects = (target_floor or {}).get('visible_rects') or []
+        if not rects:
+            _r = (target_floor or {}).get('rect')
+            rects = [_r] if _r is not None else []
+        for r in rects:
+            if _segment_hits_rect(x0, y0, x1, y1, r):
+                return True
+    except Exception as e:                            # noqa: BLE001
+        _log.debug("[起跳点] 走向预判异常（按不抢跑处理）: %s", e)
+        return False
+    return False
 
 
 def _climb_animation_name(pet, direction):
@@ -9804,6 +9879,8 @@ class RalseiPet(QMainWindow):
         self._runup_dashing = False
         self._runup_ready = False
         self._runup_tried = 0
+        # ★ 第234轮：上一次「走到换层边界前 90px」尝试的时刻（没接上要冷却）
+        self._climb_approach_t = 0.0
         self._last_move_speed_px_s = 0.0
         self._runup_best_px_s = 0.0
         # 分段（够不着时拆成两跳）的递归闸：`_try_segment → _start_floor_jump →
@@ -12370,6 +12447,14 @@ class RalseiPet(QMainWindow):
                 direction_x = dx / distance
                 direction_y = dy / distance
                 
+                # ★★★ 第234轮（用户 2026-12-28 `跳跃要求`）：**走到高层窗口边缘
+                #   （预留出跳跃距离）再跳** —— 再往前 90px 已是别的楼层 ⇒ 这里起跳。
+                #   必须排在位移之前：起跳这一拍不再走位移（交给 `handle_jump`）。
+                #   用 getattr 兜底：老回归桩绑的 `update_movement` 里没有这个新方法。
+                _approach = getattr(self, '_climb_approach_tick', None)
+                if _approach is not None and _approach(direction_x, direction_y, distance):
+                    return
+                
                 # 优化：简化速度调整逻辑
                 # 根据距离动态调整速度，使用更高效的分段函数
                 if distance_sq > 10000:  # 100^2
@@ -13874,6 +13959,95 @@ class RalseiPet(QMainWindow):
                    span, _jump_kind_for_span(span), direction, land)
         return True
 
+    def _climb_approach_tick(self, ux, uy, distance):
+        """★★★ 第234轮（用户 2026-12-28 `跳跃要求`）：**走到高层窗口边缘（预留出跳跃距离）再跳**。
+
+        用户原话：「要走到高层窗口边缘（预留出跳跃距离）然后跳，如果低层窗口的范围不够
+        他走过去，那就停在低层窗口的边缘跳」。
+
+        判据只有一条（每拍问一次，放在位移之前）：**再往前 `CLIMB_HORIZONTAL_RUN`
+        （90px，既有「预留」口径）是什么楼层？**
+          · 还是脚下这层 ⇒ 还没走到起跳点，继续走；
+          · 换了一层（更高/更低都算）⇒ **这里就是起跳点**：就地起跳，落点由
+            `_climb_landing` 按"当前点 + 90px"吸附进目标层的可见区域（= 目标边缘）。
+        两种情形于是自然分开：
+          · 低层窗口够宽 ⇒ 他**走到**离换层边界 90px 的点再跳（"预留出跳跃距离"）；
+          · 低层窗口太窄 / 已经贴着边 ⇒ 90px 外早就是别的楼层 ⇒ 在**低层窗口边缘**
+            直接跳（"停在低层窗口的边缘跳"）。
+        太远（> 3 个文件夹宽度 = 225px）不在这里判 —— `_jump_reach_ok` 的
+        `too_far_hard` 是唯一判据（一处判据，不许两处算）。
+
+        为什么挂在**每一拍**而不是 `check_window_movement`（2s 节拍）：等那个节拍他早就
+        跨过边界了（2s 能走 100~400px），"预留"就无从谈起；那个节拍仍留着当兜底
+        （走到半路被挪走 / 本函数被闸门拒了以后真的跨了过去）。
+
+        返回 True = 本拍已经起跳（调用方**不要再**走这一拍的位移）。
+        """
+        if getattr(self, 'is_jumping', False) or getattr(self, 'is_falling', False):
+            return False
+        if getattr(self, 'is_gravity_falling', False):
+            return False
+        if getattr(self, '_spell_stage', None) is not None:
+            return False
+        if getattr(self, '_hide_stage', None) in ('moving_to_center', 'moving_to_folder'):
+            return False
+        if getattr(self, 'game_state', {}).get('is_playing'):
+            return False
+        if getattr(self, '_is_being_dragged', False):
+            return False
+        if getattr(self, '_runup', None) is not None:
+            return False
+        try:
+            if float(distance or 0.0) <= float(CLIMB_HORIZONTAL_RUN):
+                return False
+        except (TypeError, ValueError):
+            return False
+        fm = getattr(self, 'floor_manager', None)
+        if fm is None:
+            return False
+        cur_floor = getattr(self, 'current_floor', None) or getattr(fm, 'desktop_floor', None)
+        if cur_floor is None:
+            return False
+        try:
+            _now = float(time.time())
+        except Exception:                             # noqa: BLE001
+            _now = 0.0
+        try:
+            if _now - float(getattr(self, '_climb_approach_t', 0.0) or 0.0) < float(CLIMB_APPROACH_RETRY_S):
+                return False
+        except (TypeError, ValueError):
+            pass
+        try:
+            _pos = self.pos()
+            _ahead = QPoint(int(round(_pos.x() + ux * CLIMB_HORIZONTAL_RUN)),
+                            int(round(_pos.y() + uy * CLIMB_HORIZONTAL_RUN)))
+            ahead_floor = fm.get_current_floor(_ahead)
+        except Exception as e:                        # noqa: BLE001
+            _log.debug("[起跳点] 前探异常（本拍不起跳）: %s", e)
+            return False
+        if ahead_floor is None:
+            return False
+        if self._floor_identity_key(ahead_floor) == self._floor_identity_key(cur_floor):
+            return False
+        # 朝向对齐：`_climb_hdir` 读 `previous_direction`（"走路方向的延续"），
+        # 这一步真正在走的方向才是它该有的值。
+        try:
+            if abs(ux) >= 0.2:
+                self.previous_direction = 'right' if ux > 0 else 'left'
+        except Exception as e:                        # noqa: BLE001
+            _log.debug("[起跳点] 朝向对齐异常（已忽略）: %s", e)
+        self._climb_approach_t = _now
+        try:
+            _ok = bool(self._start_climb_transition(cur_floor, ahead_floor))
+        except Exception as e:                        # noqa: BLE001
+            _log.debug("[起跳点] 衔接异常（按没接上处理）: %s", e)
+            _ok = False
+        if not _ok:
+            return False
+        _log.debug("[起跳点] 换层边界前 %dpx：(%d,%d) → (%d,%d) ⇒ 就地起跳",
+                   int(CLIMB_HORIZONTAL_RUN), _pos.x(), _pos.y(), _ahead.x(), _ahead.y())
+        return True
+
     def check_nearby_windows(self, current_pos):
         # 检查附近的窗口，判断是否需要跳跃
         # 如果已经在跳跃中，不再检测跳跃
@@ -13923,6 +14097,13 @@ class RalseiPet(QMainWindow):
         cur_floor = getattr(self, 'current_floor', None) or fm.desktop_floor
         plan = self._nearest_floor_jump(fm, cur_floor, ralsei_rect)
         if plan is not None:
+            # ★★★ 第234轮（用户 2026-12-28 `跳跃要求`）：他这一趟**正朝**那块楼板
+            #   走过去 ⇒ 让「走到边缘（预留 90px）再跳」接手（`_climb_approach_tick`
+            #   每拍都在探），这里**不抢跑** —— 否则 2 秒节拍有时会让他从
+            #   150~200px 外直接起跳：既没走到边缘、也没留出那 90px。
+            #   擦边路过（线段不进那块楼板的可见区域）仍旧照跳 —— 那是「主动跳上去」。
+            if _climb_walk_will_reach(self, plan[0]):
+                return
             self._start_floor_jump(*plan)
 
     def start_jump(self, target_window, window_edge, target_floor=None, target_pos=None):
