@@ -6565,6 +6565,24 @@ SUITES = [
                 '★ C 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 18 · 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check237',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第237轮-飞行中遮挡', '_tools', 'check237.py'),
+        'offscreen': False,
+        'desc': '第237轮：**飞行途中按「要落上去的那一层」排 z 序**（`跳跃要求` 遮挡关系 · 楼诊断续）。'
+                '原来只有落地那一帧才 `_apply_pet_z_order()`，而它读的是 `current_floor`（起跳层）⇒ '
+                '从桌面跳上窗口时他在空中一直待在「所有应用窗口之下」被目标窗口挡个正着、落地才突然冒出来。'
+                '★ A 源码级 6：`_apply_pet_z_order(self, floor=None)` 签名多一个可选 floor · '
+                'handle_jump 里有 `_apply_pet_z_order(floor=self.jump_target_floor)` · 排在飞行段 self.move(x, y) 之后 · '
+                '`_jump_z_applied` 按目标楼层对象去重 · start_jump 把 `_jump_z_applied` 清成 None · '
+                '负控制 落地那一帧不带参数的 `_apply_pet_z_order()` 仍在。'
+                '★ B 行为级 7：floor= 给了就用它（交给 get_insert_after_hwnd）· 负控制 不给 floor 照旧读 current_floor · '
+                '真 handle_jump 飞 0.3s 按目标楼层换一次层 · 同一跳第二帧不再调（去重）· '
+                '飞行途中动画仍是 jump_ball · 负控制 jump_target_floor=None 不换层 · 惊讶原地小跳（_hop_mode）同样换层。'
+                '★ C 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 15（在自身追加前评估 = 15，总 17）· 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

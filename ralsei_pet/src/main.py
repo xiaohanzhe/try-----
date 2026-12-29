@@ -14222,6 +14222,8 @@ class RalseiPet(QMainWindow):
         # 用**模块级**函数而不是类方法：历史回归套件用轻量桩驱动 `RalseiPet.start_jump`，
         # 桩上不该再多一个要补转发的方法（第十七轮实测过这个坑）。
         self._jump_anim_override = None
+        # ★ 第237轮：新的一跳 ⇒ 飞行途中的 z 序换层标记作废（每跳各算一次）
+        self._jump_z_applied = None
         try:
             _cur_floor = getattr(self, 'current_floor', None)
             _tgt_floor = getattr(self, 'jump_target_floor', None)
@@ -14810,6 +14812,19 @@ class RalseiPet(QMainWindow):
         # 更新Ralsei的位置
         self.move(x, y)
         
+        # ★★★ 第237轮（用户 2026-12-28 `跳跃要求`：「不同层级的遮挡关系等等，都按照最
+        #   严格的要求来」）：**飞行途中**就按"要落上去的那一层"排 z 序 —— 原来只有落地
+        #   那一帧才 `_apply_pet_z_order()`，而它读的是 `current_floor`（起跳层）⇒ 从桌面
+        #   跳上窗口时，他在空中一直待在"所有应用窗口之下"，被目标窗口挡个正着、落地才
+        #   突然冒出来。这里每跳只换一次层（`_jump_z_applied` 按目标楼层对象去重）。
+        if getattr(self, 'is_jumping', False) and getattr(self, 'jump_target_floor', None) is not None:
+            try:
+                if getattr(self, '_jump_z_applied', None) is not self.jump_target_floor:
+                    self._jump_z_applied = self.jump_target_floor
+                    self._apply_pet_z_order(floor=self.jump_target_floor)
+            except Exception as e:                    # noqa: BLE001
+                _log.debug("飞行途中 z 序调整异常（已忽略）: %s", e)
+        
         # 更新动画
         if self.is_jumping:
             # 如果还在跳跃中，保持跳跃动画
@@ -15037,8 +15052,12 @@ class RalseiPet(QMainWindow):
         nx, ny = self._clamp_pos_to_desktop(int(nx), int(ny))
         self.move(nx, ny)
 
-    def _apply_pet_z_order(self):
+    def _apply_pet_z_order(self, floor=None):
         """把宠物窗口按"一层压一层"插进 Windows 的 z 序里。
+
+        ★★★ 第237轮：多了一个可选 `floor` —— 不给时照旧读 `self.current_floor`
+        （站定时用）；**飞行途中**由 `handle_jump` 传 `jump_target_floor` 进来：
+        他要落上去的那一层才是这一拍该"站在谁上面"的答案。
 
         用 Windows 原生的 `SetWindowPos(pet, insertAfter=所站楼板窗口, ...)`：
         宠物紧贴在**它正站着的那块楼板之上**，于是任何排在楼板前面的窗口都会
@@ -15092,8 +15111,10 @@ class RalseiPet(QMainWindow):
         #: `get_insert_after_hwnd` 走「按屏幕 Y 排序」；窗口表还没就绪时它自己
         #: 回退老逻辑，这里不需要再判一次。
         foot_y = self.pos().y() + self.height()
+        # ★ 第237轮：`floor` 给了就用它（飞行途中 = 要落上去的那一层），没给照旧读 current_floor。
         insert_after = self.floor_manager.get_insert_after_hwnd(
-            getattr(self, 'current_floor', None), foot_y=foot_y)
+            floor if floor is not None else getattr(self, 'current_floor', None),
+            foot_y=foot_y)
         return FloorManager.set_window_behind(hwnd, insert_after)
 
     def check_window_movement(self):
