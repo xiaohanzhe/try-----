@@ -6524,6 +6524,28 @@ SUITES = [
                 '无 BOM · 判据名无重复 · 条数固定 53 · 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check235',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第235轮-脚步与楼收尾', '_tools', 'check235.py'),
+        'offscreen': False,
+        'desc': '第235轮：**脚步 SE 接线 / 「设置」过滤精确化 / 起跳闸门拒绝不产生副作用**（楼诊断遗留 + 第232轮声音缺口）。'
+                '★ A 脚步 SE 14：FOOTSTEP_INTERVAL_S == 0.36 · RalseiPet 上有 _footstep_tick · '
+                '走路第一拍就播 · 间隔内不重复 · 过了间隔再播 · 负控制 跑起来步子更密（+0.3s 就播）· '
+                '负控制 走路 +0.3s 不播 · 没在走 / 跳跃中 / 站着（idle）/ 施法中 / 拖拽中 各不播 · '
+                'update_movement 调 _footstep_tick · footstep.wav 合法 WAV。'
+                '★ B 「设置」过滤 9：模块级 is_windows_settings_window · 设置 / Settings + '
+                'ApplicationFrameWindow ⇒ True · 负控制 浏览器标签页「设置 - Chrome」/ 记事本「设置说明.txt」/ '
+                '别的 UWP 计算器 / 标题带「设置」但不恰为「设置」各 False · '
+                '源码（剥注释）不再用「设置 in title」整串过滤 · 改走 is_windows_settings_window(title, class_name)。'
+                '★ C 闸门拒绝无副作用 9：源码 play_jump / change_animation(jump_ball) / last_jump_time '
+                '都排在 _jump_reach_ok 之后 · 行为 太高被拒 ⇒ 返回 False 且 is_jumping=False · '
+                '没响 jump 音没切动画 · 冷却/计数/needs_rest 没变 · 太远（dx=300>225）同样无副作用 · '
+                '正控制 合法跳跃 ⇒ 返回 True 响一声切 jump_ball · 冷却更新计数 +1。'
+                '★ D 自检 5：main.py 无 BOM · desktop_interaction.py 无 BOM · 判据名无重复 · '
+                '条数固定 37 · 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

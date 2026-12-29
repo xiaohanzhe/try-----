@@ -223,6 +223,24 @@ def get_window_pid(hwnd):
         return 0
 
 
+def is_windows_settings_window(title, class_name):
+    """这一扇是 Windows 的「设置」应用吗？（第235轮 · 楼诊断「中」）
+
+    原来 `get_all_visible_windows` 写的是 `if "设置" in title: return True` ——
+    **任何标题里带「设置」二字的用户窗口**（浏览器标签页「设置 - Chrome」、
+    记事本「设置说明.txt」、聊天窗口「设置讨论」…）都被当成系统窗口滤掉
+    ⇒ 那些窗口不建楼、宠物永远站不上去。
+
+    Windows 的「设置」是 UWP：顶层类名 `ApplicationFrameWindow`，标题恰为
+    「设置」（中文）/「Settings」（英文）。两条同时成立才过滤。
+    """
+    try:
+        return (str(class_name) == "ApplicationFrameWindow"
+                and str(title) in ("设置", "Settings"))
+    except Exception:                                 # noqa: BLE001
+        return False
+
+
 class DesktopInteraction:
     def __init__(self, parent):
         self.parent = parent
@@ -1283,8 +1301,9 @@ class DesktopInteraction:
             if is_cloaked(hwnd):
                 return True
 
-            # 快速过滤：Windows设置应用
-            if "设置" in title:
+            # 快速过滤：Windows 设置应用（第235轮：原来是 `"设置" in title`，
+            #   把标题里带「设置」二字的用户窗口也一并滤掉了 ⇒ 那些窗口不建楼）。
+            if is_windows_settings_window(title, class_name):
                 return True
             
             # 快速过滤：特定系统窗口标题

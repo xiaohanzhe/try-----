@@ -184,6 +184,9 @@ CLIMB_LANDING_MAX_TRAVEL = 320   # 落点离宠物超过这个距离就不成立
 #   探到的已是别的楼层 ⇒ 这里就是起跳点（见 `_climb_approach_tick`）。
 #   这一条与 `_climb_landing` 的 90px 是**同一个量**（都是「预留」），不是第二个数。
 CLIMB_APPROACH_RETRY_S = 1.0     # 一次衔接没接上（闸门拒绝/够不着）后多久才再探一次
+# ★★★ 第235轮（用户 2026-12-28「声音就用原作那样的」）：走路**脚步 SE** 的节拍。
+#   `footstep.wav` = 原作 `snd_step1_L.wav`（第232轮已上盘），`play_footstep()` 一直零调用。
+FOOTSTEP_INTERVAL_S = 0.36      # 一步的间隔（秒）；跑起来（run_*）按 0.7 折
 
 # ----------------------------------------------------------------------
 # ★★★ 第164轮：**助跑**（"要有助跑距离哦"—— 用户 2026-11-05）
@@ -12621,6 +12624,12 @@ class RalseiPet(QMainWindow):
                         float(getattr(self, '_runup_best_px_s', 0.0) or 0.0),
                         self._last_move_speed_px_s)
 
+                # ★★★ 第235轮：走路脚步 SE（`footstep.wav` = 原作 `snd_step1_L.wav`）。
+                #   按节拍，只在真的在走（`walk_*` / `run_*`）时出声；老桩没有这个方法 ⇒ getattr 兜底。
+                _footstep = getattr(self, '_footstep_tick', None)
+                if _footstep is not None:
+                    _footstep()
+
                 # 优化：使用速度向量来确定动画方向，确保方向一致
                 # 基于当前速度向量决定动画方向，确保动画方向与实际移动方向一致
                 speed_magnitude = math.hypot(self.current_speed_x, self.current_speed_y)
@@ -14106,6 +14115,46 @@ class RalseiPet(QMainWindow):
                 return
             self._start_floor_jump(*plan)
 
+    def _footstep_tick(self, now=None):
+        """★★★ 第235轮（用户 2026-12-28「声音就用原作那样的」）：走路**脚步 SE**。
+
+        `footstep.wav` = 原作 `snd_step1_L.wav`（第232轮已放上盘），但 `play_footstep()`
+        全仓**零调用** ⇒ 一直是静默的。这里按**节拍**接线：
+
+          · 只在**真的在走**时出声：`is_moving` 且当前动画是 `walk_*` / `run_*`；
+          · 跳跃 / 坠落 / 施法 / 拖拽 / 站着 ⇒ 不响（并清掉节拍，下次起步立刻响）；
+          · 走一步 `FOOTSTEP_INTERVAL_S`（0.36s），跑起来步子更密（×0.7）。
+
+        返回 True = 这一拍播了一声。
+        """
+        try:
+            _now = float(time.time() if now is None else now)
+        except (TypeError, ValueError):
+            return False
+        _idle = (not getattr(self, 'is_moving', False)
+                 or getattr(self, 'is_jumping', False)
+                 or getattr(self, 'is_falling', False)
+                 or getattr(self, 'is_gravity_falling', False)
+                 or getattr(self, '_is_being_dragged', False)
+                 or getattr(self, '_spell_stage', None) is not None)
+        if _idle:
+            self._last_footstep_t = 0.0
+            return False
+        _anim = str(getattr(self, 'current_animation', '') or '')
+        if not (_anim.startswith('walk_') or _anim.startswith('run_')):
+            self._last_footstep_t = 0.0
+            return False
+        _gap = float(FOOTSTEP_INTERVAL_S) * (0.7 if _anim.startswith('run_') else 1.0)
+        _t0 = float(getattr(self, '_last_footstep_t', 0.0) or 0.0)
+        if _t0 and (_now - _t0) < _gap:
+            return False
+        self._last_footstep_t = _now
+        try:
+            self.sound_manager.play_footstep()
+        except Exception as e:                        # noqa: BLE001
+            _log.debug("脚步音效未能播放: %s", e)
+        return True
+
     def start_jump(self, target_window, window_edge, target_floor=None, target_pos=None):
         """开始跳跃。
 
@@ -14123,12 +14172,8 @@ class RalseiPet(QMainWindow):
         self.jump_start_time = time.time()
         self.jump_start_pos = self.pos()
         self.jump_target_window = target_window
-        # ★ 第232轮（声音 = 原作 SE）：起跳音效 `jump.wav`（= 原作 `snd_jump_bc.wav`）。
-        #   `play_jump()` 第51轮就写好了，但 `jump.wav` 一直不在盘上 ⇒ 静默。
-        try:
-            self.sound_manager.play_jump()
-        except Exception:
-            pass
+        # ★ 第235轮：起跳音效挪到**闸门之后**（见 `_jump_reach_ok` 那一段）——
+        #   被拒的这一跳什么都没发生，不该先响一声。这里只留注释，不再提前播。
         
         # 记录跳跃开始时的空间坐标
         self.jump_start_spatial = self.spatial_pos.copy()
@@ -14193,47 +14238,8 @@ class RalseiPet(QMainWindow):
 
         # 开始跳跃准备阶段
         self.jump_phase = "ready"
-        # 强制切换到跳跃动画（跨度大时用攀爬素材替代）
-        # 第三十四轮（用户口径）："跳跃这种动画统一用 jump_ball 代替，只有摔下去的时候
-        # 用原来的" —— 起跳准备帧也从 `jump_ready` 改为 `jump_ball`，让整个跳跃过程
-        # 只有一种素材（此前 ready 帧是 jump_ready、jumping 帧是 jump，两段不一致）。
-        # 攀爬素材（`_jump_anim_override`）不受影响：那是"跨度大"这条独立机制的选型。
-        self.change_animation(self._jump_anim_override or "jump_ball", force=True)
-        
-        # 更新跳跃时间
-        self.last_jump_time = time.time()
-        
-        # 调整跳跃次数和休息逻辑
-        # 当返回较低平台时，减少跳跃次数计数
-        # 修复（第十四轮）：原来用裸窗口的 z_order 比大小，而"两个都是 None
-        # （从桌面跳到桌面）"或"裸 dict 口径与楼层口径不一致"时会算错方向。
-        # 改以**楼层编号**判方向（唯一真源），没有楼层可比时退回旧的 z_order 判据。
-        _cur_floor = getattr(self, 'current_floor', None)
-        if target_floor is not None and _cur_floor is not None:
-            if target_floor.get('platform_height', 0) < _cur_floor.get('platform_height', 0):
-                self.jump_count = max(0, self.jump_count - 1)   # 往下走，减计数
-            else:
-                self.jump_count += 1                            # 往上走，加计数
-        elif self.current_window and target_window:
-            if target_window['z_order'] < self.current_window['z_order']:
-                # 返回较低平台，减少跳跃次数
-                self.jump_count = max(0, self.jump_count - 1)
-            else:
-                # 跳上更高平台，增加跳跃次数
-                self.jump_count += 1
-        else:
-            # 从平台跳到桌面或从桌面跳到平台，增加跳跃次数
-            self.jump_count += 1
-        
-        # 确保跳跃次数不会超过最大值
-        self.jump_count = min(self.jump_count, self.max_jumps)
-        
-        # 检查是否需要休息
-        if self.jump_count >= self.max_jumps:
-            self.needs_rest = True
-        else:
-            # 如果跳跃次数减少到阈值以下，取消休息需求
-            self.needs_rest = False
+        # ★ 第235轮：动画切换 / 冷却 / 跳跃计数 全部挪到**闸门之后**（见下）——
+        #   闸门拒绝的那一跳什么都没发生，不该先切 jump_ball、先吃冷却、先记一次数。
         
         # 计算跳跃目标位置，确保准确跳上窗口或桌面，避免在空中
         if target_pos is not None:
@@ -14347,6 +14353,54 @@ class RalseiPet(QMainWindow):
             _rej = getattr(self, '_jump_reject', None) or ('unknown', None, None)
             _log.debug("起跳被闸门拒绝：%s（实得 %s，上限 %s）", *_rej)
             return False
+
+        # ★★★ 第235轮（楼诊断 · 低「闸门拒绝前已切动画 / 吃冷却 / 计数」）：
+        #   闸门**放行之后**才落这些副作用 —— 被拒的这一跳 = 什么都没发生：
+        #   不响 `jump.wav`、不切 `jump_ball`、不吃冷却（`last_jump_time`）、不记一次跳跃数。
+        #   原先它们全排在闸门之前：跳不上去时他会先摆出起跳姿势、白响一声、
+        #   还白白把冷却顶掉（下一次真跳要等）。
+        # 起跳音效 `jump.wav`（= 原作 `snd_jump_bc.wav`，第232轮接线）。
+        try:
+            self.sound_manager.play_jump()
+        except Exception:
+            pass
+        # 强制切换到跳跃动画（跨度大时用攀爬素材替代）
+        # 第三十四轮（用户口径）："跳跃这种动画统一用 jump_ball 代替，只有摔下去的时候
+        # 用原来的" —— 起跳准备帧也从 `jump_ready` 改为 `jump_ball`，让整个跳跃过程
+        # 只有一种素材（此前 ready 帧是 jump_ready、jumping 帧是 jump，两段不一致）。
+        # 攀爬素材（`_jump_anim_override`）不受影响：那是"跨度大"这条独立机制的选型。
+        self.change_animation(self._jump_anim_override or "jump_ball", force=True)
+        # 更新跳跃时间
+        self.last_jump_time = time.time()
+        # 调整跳跃次数和休息逻辑
+        # 当返回较低平台时，减少跳跃次数计数
+        # 修复（第十四轮）：原来用裸窗口的 z_order 比大小，而"两个都是 None
+        # （从桌面跳到桌面）"或"裸 dict 口径与楼层口径不一致"时会算错方向。
+        # 改以**楼层编号**判方向（唯一真源），没有楼层可比时退回旧的 z_order 判据。
+        _cur_floor = getattr(self, 'current_floor', None)
+        if target_floor is not None and _cur_floor is not None:
+            if target_floor.get('platform_height', 0) < _cur_floor.get('platform_height', 0):
+                self.jump_count = max(0, self.jump_count - 1)   # 往下走，减计数
+            else:
+                self.jump_count += 1                            # 往上走，加计数
+        elif self.current_window and target_window:
+            if target_window['z_order'] < self.current_window['z_order']:
+                # 返回较低平台，减少跳跃次数
+                self.jump_count = max(0, self.jump_count - 1)
+            else:
+                # 跳上更高平台，增加跳跃次数
+                self.jump_count += 1
+        else:
+            # 从平台跳到桌面或从桌面跳到平台，增加跳跃次数
+            self.jump_count += 1
+        # 确保跳跃次数不会超过最大值
+        self.jump_count = min(self.jump_count, self.max_jumps)
+        # 检查是否需要休息
+        if self.jump_count >= self.max_jumps:
+            self.needs_rest = True
+        else:
+            # 如果跳跃次数减少到阈值以下，取消休息需求
+            self.needs_rest = False
 
         # ★★★ 第166轮（D1 修复）：**起跳瞬间锁存速度**。
         #   旧的 `handle_jump` 写的是 `vx = delta_x / jump_duration` ——
