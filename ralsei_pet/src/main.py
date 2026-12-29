@@ -111,6 +111,8 @@ FALL_MAD_REASONS = ('floor_removed', 'window_move')
 FALL_SPLAT_HOLD = {
     'floor_removed': 5.0,     # 要求第36行：用户关窗抽走楼板 → 生气 ≥5s
     'window_move': 3.0,       # 要求第37行：挪动楼板把人掀倒 → 生气 ≥3s
+    # ★ 第233轮（`跳跃要求`）：「向下跳层数差超过3层 ⇒ splat 动画，过2s左右恢复」
+    'jump_down_far': 2.0,
 }
 FALL_SPLAT_HOLD_DEFAULT = 1.0
 # 生气素材（`spr_cutscene_24e_ralsei_splat_mad.png`）。它早就配在 animations.json /
@@ -208,6 +210,14 @@ RUNUP_FIRE_PX = 18.0
 # 超出这个半径 ⇒ 落点就是落点：还在目标层可见区域内就**就地落**（不往回拉），
 # 出去了就 `start_falling()`（2.5D：走出平台边缘＝掉下去）。
 JUMP_SNAP_PX = 12.0
+# ★★★ 第233轮（用户 2026-12-28 `跳跃要求`）：
+#   「如果距离太远也就是超过3个文件夹的宽度那就不能跳过去」
+# 桌面文件夹的宽度 = Windows 桌面图标网格的格子宽（100% 缩放 ≈ 75px：
+# 48px 图标 + 文字标签的留白）。这是**观感口径**（用户拿「文件夹宽度」当尺子），
+# 不是系统 API 读数。
+DESKTOP_FOLDER_WIDTH_PX = 75.0
+JUMP_MAX_FOLDER_WIDTHS = 3
+JUMP_MAX_DISTANCE_PX = DESKTOP_FOLDER_WIDTH_PX * JUMP_MAX_FOLDER_WIDTHS
 # ★★★ 第165轮：运动能力档案 —— 桌宠本人是谁的档案
 # 用户口径（2026-11-06）：「给AI加装一个学习模块，让他能够像是练习一样练出来，
 # 当然，针对不同NPC的特点，运动能力肯定也不同，所以初始和进步速度都不同哦」
@@ -224,6 +234,23 @@ CLIMB_ANIMATION_NAMES = {
     'left': 'climb_left',
     'front': 'climb_front',
 }
+
+
+def _jump_down_splat_drop(jump_z_diff):
+    """★ 第233轮（用户 2026-12-28 `跳跃要求`）：**向下跳**的层数差。
+
+    「如果目标窗口距离他所在的窗口层数差异超过3层，那就会触发splat动画，
+      过2s左右恢复，注意，这只是跳下去会触发的」
+    `platform_height` 每层 +5 ⇒ 层数差 = (-jump_z_diff) / 5。
+    向上跳 / 平跳（`jump_z_diff >= 0`）⇒ 0（**不**触发）。
+    """
+    try:
+        _jz = float(jump_z_diff or 0)
+    except (TypeError, ValueError):
+        return 0.0
+    if _jz >= 0:
+        return 0.0
+    return (-_jz) / 5.0
 
 
 def _climb_animation_name(pet, direction):
@@ -13336,6 +13363,11 @@ class RalseiPet(QMainWindow):
                 return False
             dx = tgt.x() - start.x()
             dy = tgt.y() - start.y()
+            # ★★★ 第233轮（`跳跃要求`）：**硬上限** —— 水平距离超过 3 个文件夹
+            #   宽度 ⇒ 这一跳**不许跳**（不是「速度不够」那种能靠助跑补上的，直接判死）。
+            if abs(dx) > JUMP_MAX_DISTANCE_PX + 1e-6:
+                self._jump_reject = ('too_far_hard', abs(dx), JUMP_MAX_DISTANCE_PX)
+                return False
             vy0 = (dy - 0.5 * g * T * T) / T      # 与 handle_jump 同一条公式
 
             _limit = float(getattr(self, 'JUMP_SPEED_MAX', 700.0))
@@ -13422,7 +13454,7 @@ class RalseiPet(QMainWindow):
         if getattr(self, '_segment_busy', False):
             # 内层（分段里某一跳）失败：求助由最外层统一喊
             return
-        if reason in ('too_high', 'too_far'):
+        if reason in ('too_high', 'too_far', 'too_far_hard'):
             try:
                 self.start_autonomous_speech('jump_blocked')
             except Exception as e:                    # noqa: BLE001
@@ -14105,6 +14137,17 @@ class RalseiPet(QMainWindow):
         # 更新跳跃目标位置
         self.jump_target_pos = QPoint(target_x, target_y)
 
+        # ★★★ 第233轮（`跳跃要求`）：「一定是面向要跳的目标窗口」
+        #   朝向 = 目标相对起跳点的水平方向（横向为主）；垂直跳（dx == 0）不动朝向。
+        try:
+            _jdx = self.jump_target_pos.x() - self.jump_start_pos.x()
+            if _jdx > 0:
+                self.current_direction = 'right'
+            elif _jdx < 0:
+                self.current_direction = 'left'
+        except Exception as e:
+            _log.debug("起跳朝向设置异常（已忽略）: %s", e)
+
         # ★★★ 第164轮：**起跳闸门** —— 够不着就不许跳。
         #   以前这里（其实是一进函数就）无条件置 `is_jumping = True`，
         #   于是"跳不上也硬跳"：目标再高、再远都会被 `vy0` 公式自适应地飞过去
@@ -14454,6 +14497,25 @@ class RalseiPet(QMainWindow):
             # 更新Z轴坐标为目标Z坐标
             self.spatial_pos["z"] = self.jump_target_z
 
+            # ★★★ 第233轮（`跳跃要求`）：「如果要跳下去，那就一样，但如果目标窗口
+            #   距离他所在的窗口层数差异超过3层，那就会触发splat动画，过2s左右恢复，
+            #   注意，这只是跳下去会触发的」。
+            #   `platform_height` 每层 +5 ⇒ 层数差 = (-jump_z_diff) / 5。
+            _drop_layers = _jump_down_splat_drop(getattr(self, 'jump_z_diff', 0))
+            if _drop_layers > 3.0:
+                self._fall_reason = 'jump_down_far'
+                self.is_jumping = False
+                self._jump_anim_override = None
+                self._jump_vx0 = None
+                self._jump_vy0 = None
+                self._jump_dur0 = None
+                self._hop_mode = False
+                try:
+                    self.trigger_splat()
+                except Exception as e:
+                    _log.debug("向下跳 splat 触发异常（已忽略）: %s", e)
+                return
+
             # 落定后立刻按"一层压一层"重排 z 序（show() 之后，理由同 handle_gravity_fall）
             self._apply_pet_z_order()
 
@@ -14761,6 +14823,15 @@ class RalseiPet(QMainWindow):
             return False
         if not hwnd:
             return False
+        # ★★★ 第233轮（用户 2026-12-28 `跳跃要求`）：
+        #   「只有在我拖拽他的时候才是默认最高层级，其他时候都按照建楼要求的来，
+        #     当然，不拖拽的时候他也能在最高层级，只不过在拖拽的时候不管是在哪个
+        #     层级他都会在最高层级就是了」
+        #   ⇒ 拖拽期间一律 HWND_TOPMOST；松手后 `mouseReleaseEvent` 会再调一次本函数
+        #     （那时 `_is_being_dragged` 已清）⇒ 立刻回到建楼要求的层级。
+        if getattr(self, '_is_being_dragged', False):
+            return FloorManager.set_window_behind(
+                hwnd, floor_manager_mod.HWND_TOPMOST)
         #: ★★★ 第178轮：脚底 Y = 窗口下沿（见 docstring）。给 `foot_y` 后
         #: `get_insert_after_hwnd` 走「按屏幕 Y 排序」；窗口表还没就绪时它自己
         #: 回退老逻辑，这里不需要再判一次。
@@ -17207,6 +17278,11 @@ class RalseiPet(QMainWindow):
             self.current_speed_x = 0
             self.current_speed_y = 0
             self._is_being_dragged = True
+            # ★ 第233轮：拖拽期间最高层级 —— 按下即生效（不等 1 秒节拍）。
+            try:
+                self._apply_pet_z_order()
+            except Exception as e:
+                _log.debug("拖拽置顶失败（已忽略）: %s", e)
             # 空中接住：坠落途中按下鼠标 = 抓住（含"线速度缓冲减速"，不做撞墙式急停）
             self._catch_falling_in_air()
             # 甩飞判定重做（用户反馈"判定范围太广"）：记录 (时间戳, x, y) 采样序列，

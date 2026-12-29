@@ -6473,6 +6473,26 @@ SUITES = [
                 '★ E 自检 4：无 BOM · 判据名无重复 · 条数固定 23 · 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check233',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第233轮-跳跃要求', '_tools', 'check233.py'),
+        'offscreen': False,
+        'desc': '第233轮：**`跳跃要求`**（用户 2026-12-28 21:52 的文件）。'
+                '★ A 拖拽时最高层级 5：_apply_pet_z_order 有拖拽分支（HWND_TOPMOST）· '
+                '分支排在楼层逻辑之前 · 行为拖拽中下发 HWND_TOPMOST 且不走楼层锚点 · '
+                '负控制不拖拽走楼层锚点 · mousePressEvent 置拖拽标记后立刻 _apply_pet_z_order。'
+                '★ B 3 个文件夹宽度硬上限 7：DESKTOP_FOLDER_WIDTH_PX 75 · JUMP_MAX_FOLDER_WIDTHS 3 · '
+                'JUMP_MAX_DISTANCE_PX 225 · 行为 dx=302 拒绝 too_far_hard · dx=200 放行 · '
+                'dx=226 拒绝 · 硬上限也进求助。'
+                '★ C 起跳面向目标窗口 2：start_jump 按 dx 设 current_direction（right/left）· '
+                '朝向写在起跳锁速之前。'
+                '★ D 向下跳 > 3 层 ⇒ splat 6：FALL_SPLAT_HOLD[jump_down_far] 2.0 · '
+                '纯函数 _jump_down_splat_drop 在模块级 · -20 ⇒ 4.0 层 · -15 ⇒ 3.0 层不摔 · '
+                '向上跳 ⇒ 0（只向下跳触发）· handle_jump 落地分支 _drop_layers > 3.0 ⇒ trigger_splat。'
+                '★ E 自检 4：无 BOM · 判据名无重复 · 条数固定 24 · 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

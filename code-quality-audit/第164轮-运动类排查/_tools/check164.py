@@ -352,9 +352,15 @@ else:
 
     r_far, rej_far = _gate_case(p, int(v_walk) + 60, 0)
     check(u'B4 超出跳远极限必须拒绝', r_far is False)
-    check(u'B4b 拒绝原因 = too_far（区分"该助跑"还是"该死心"）',
-          rej_far is not None and rej_far[0] == 'too_far',
+    check(u'B4b ★ 第233轮：超过 3 个文件夹宽度（225px）⇒ 拒绝原因 = too_far_hard'
+          u'（硬上限，助跑也救不了）',
+          rej_far is not None and rej_far[0] == 'too_far_hard'
+          and rej_far[2] == getattr(MAIN_MOD, 'JUMP_MAX_DISTANCE_PX', 225.0),
           '%r' % (rej_far,))
+    r_far2, rej_far2 = _gate_case(p, 150, 0, dur=0.5)
+    check(u'B4c 没超硬上限但速度不够 ⇒ 仍是 too_far（助跑能救的那一类）',
+          r_far2 is False and rej_far2 is not None and rej_far2[0] == 'too_far',
+          '%r' % (rej_far2,))
     r_hi, rej_hi = _gate_case(p, 0, -1000)
     check(u'B5 超出跳高极限必须拒绝', r_hi is False)
     check(u'B5b 拒绝原因 = too_high，且与 too_far **不同**（正控制）',
@@ -362,10 +368,10 @@ else:
           and rej_far[0] != rej_hi[0], '%r' % (rej_hi,))
 
     # ★ 助跑分层：同一跳，助跑前拒、助跑后放
-    dx_between = int(v_walk) + 30
-    r_no, _ = _gate_case(p, dx_between, 0, ready=False, meas=0.0)
-    r_yes, _ = _gate_case(p, dx_between, 0, ready=True, meas=320.0)
-    check(u'B6 ★ 同一跳（dx=%d）不助跑必须拒、真冲到冲刺速度必须放'
+    dx_between = int(v_walk * 0.5) + 30
+    r_no, _ = _gate_case(p, dx_between, 0, ready=False, meas=0.0, dur=0.5)
+    r_yes, _ = _gate_case(p, dx_between, 0, ready=True, meas=320.0, dur=0.5)
+    check(u'B6 ★ 同一跳（dx=%d，T=0.5s）不助跑必须拒、真冲到冲刺速度必须放'
           % dx_between, r_no is False and r_yes is True,
           '不助跑=%s / 助跑=%s' % (r_no, r_yes))
 
