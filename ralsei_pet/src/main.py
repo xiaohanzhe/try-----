@@ -14622,6 +14622,15 @@ class RalseiPet(QMainWindow):
         # 绝不能用 floor dict 的内容比较——floors 每秒由 update_floors 整体重建。
         cur_fid = self._floor_identity_key(getattr(self, 'current_floor', None))
         tgt_fid = self._floor_identity_key(getattr(self, 'jump_target_floor', None))
+        # ★★★ 第236轮（楼诊断 · 中「穿透检查用整块 rect 且不限层间」）：
+        #   这一跳的**层高区间** —— 只有夹在起跳层与目标层之间的楼层才谈得上"穿透"。
+        #   比目标还高 / 比起跳还低的楼层根本不在这一跳的路径上（2.5D 的层高模型）。
+        try:
+            _h_cur = float((getattr(self, 'current_floor', None) or {}).get('platform_height', 0) or 0)
+            _h_tgt = float((getattr(self, 'jump_target_floor', None) or {}).get('platform_height', 0) or 0)
+        except Exception:                             # noqa: BLE001
+            _h_cur, _h_tgt = 0.0, 0.0
+        _h_lo, _h_hi = min(_h_cur, _h_tgt), max(_h_cur, _h_tgt)
         all_floors = self.floor_manager.get_all_floors()
         for floor in all_floors:
             # ★★★ 第164轮：惊讶时的**原地小跳**（`_hop_mode`）不参与楼层穿透判定。
@@ -14649,7 +14658,19 @@ class RalseiPet(QMainWindow):
             # 不变量：桌面层永远不参与"穿透"判定（它只可能是**落点**，不是障碍）。
             if floor.get('type') == 'desktop':
                 continue
-            if floor['rect'].intersects(current_rect):
+            # ★★★ 第236轮（楼诊断 · 中）：① 只认**夹在起跳层与目标层之间**的楼层；
+            #   ② 只认它的**可见区域**（被别的窗口盖住的那部分本来就不是能站的楼板）。
+            #   原写法对**所有**别的窗口的**整块 rect** 做相交判定 ⇒ 宠物 136x71 的身子
+            #   只要在飞行途中蹭到任何一扇别的窗口（哪怕那扇在身后 / 在更下一层），
+            #   就被判"穿透"并当场摔下去 —— 用户视角 = "跳一半自己掉下来"。
+            try:
+                _fh = float(floor.get('platform_height', 0) or 0)
+            except (TypeError, ValueError):
+                _fh = 0.0
+            if not (_h_lo < _fh < _h_hi):
+                continue
+            _vis = floor.get('visible_rects') or [floor['rect']]
+            if any(r.intersects(current_rect) for r in _vis):
                 # 检测到穿透，取消跳跃，启动重力掉落
                 _log.debug("跳跃过程中检测到楼层穿透，取消跳跃并启动重力掉落")
                 self.is_jumping = False
