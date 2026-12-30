@@ -6583,6 +6583,28 @@ SUITES = [
                 '★ C 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 15（在自身追加前评估 = 15，总 17）· 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check238',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第238轮-关窗生气动画', '_tools', 'check238.py'),
+        'offscreen': False,
+        'desc': '第238轮：**用户抽走楼板（floor_removed / window_move）造成的坠落不受「落差 ≥ 2 层」门槛约束**'
+                '（楼诊断 · 中「关唯一窗口（落差一层）不 splat → fall_mad 被 idle 顶掉」）。'
+                '建楼要求第36/37行：用户行为导致摔到桌面 → 用生气的那组、持续至少 5s / 3s。'
+                '改前 `handle_gravity_fall` 落地只认 `_should_splat_on_landing`（落差 ≥2 层 且速度 >150）⇒ '
+                '关掉唯一那扇窗口（5 → 0）判 False → 落桌面走 `change_animation("idle")` ⇒ '
+                '途中刚播上的 `fall_mad` 被 idle 当场顶掉。'
+                '★ A 源码级 6：落地条件里有 `_fall_reason in FALL_MAD_REASONS` · '
+                '层数门槛 `_should_splat_on_landing(self, _settle)` 仍在条件里 · FALL_MAD_REASONS 两项 · '
+                'FALL_SPLAT_HOLD 5.0/3.0/1.0 · 负控制 `_should_splat_on_landing` 纯函数口径未改 · '
+                '`else: change_animation("idle", force=True)` 仍在。'
+                '★ B 行为级 6（真 handle_gravity_fall 落到桌面）：关唯一窗口（落差一层）→ trigger_splat · '
+                '同场景没有 idle 硬切 · 负控制 自己摔（无起因）落差一层 → 不扁切 idle · '
+                '挪楼板（window_move 落差一层）→ trigger_splat · 正控制 自己摔 + 落差两层 → 仍 trigger_splat · '
+                '落到窗口楼层（低速无起因）→ 仍 play_animation_once("land")。'
+                '★ C 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 14（在自身追加前评估 = 14，总 16）· 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

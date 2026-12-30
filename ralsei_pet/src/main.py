@@ -15500,7 +15500,18 @@ class RalseiPet(QMainWindow):
             # 能落到这一层，就说明脚下确实是一块看得见的地板。
             
             # 根据摔落速度决定落地表现
-            if _should_splat_on_landing(self, _settle):
+            # ★★★ 第238轮（楼诊断 · 中「关唯一窗口（落差一层）不 splat → fall_mad 被 idle 顶掉」）：
+            #   用户行为抽走楼板（`floor_removed` / `window_move`）**不受层数门槛约束** ——
+            #   建楼要求第36/37行：「如果是我的行为导致他摔到桌面上的那就用生气的那个，
+            #   持续至少 5s」。原来落差只有一层（关掉唯一那扇窗口：5 → 0）时
+            #   `_should_splat_on_landing` 为 False ⇒ 落到桌面走下面 `else` 的
+            #   `change_animation("idle", force=True)` ⇒ 坠落途中刚播上的 `fall_mad`
+            #   被 `idle` 当场顶掉，5s 生气动画一秒都没留下。
+            #   现在：层数门槛只管「自己摔的」（低层摔不扁仍成立）；用户造成的照走
+            #   `trigger_splat()`（素材 = `_splat_animation_name` → `splat_mad`，停留 =
+            #   `_fall_splat_hold`：floor_removed 5s / window_move 3s）。
+            if (_should_splat_on_landing(self, _settle)
+                    or getattr(self, '_fall_reason', None) in FALL_MAD_REASONS):
                 # 高速 + **层数比较高** → 触发 splat（批次 B：低层摔不扁）
                 self.trigger_splat()
                 # 添加摔倒惯性滑行效果
