@@ -185,7 +185,13 @@ def pick_insert_after_by_foot_y(foot_y, windows):
             #: 齐平算"后面"：贴同一条线时让宠物在前，视觉上更符合"站在板上"。
             continue
         n_front += 1
-        key = (bottom, w.get('z_order') or 0)
+        # ★★★ 第239轮（楼诊断 · 低「并列取 z 更前」）：下沿并列时取 **z 序更靠后**的那扇
+        #   当锚点（`z_order` 越大越靠后）—— 这样宠物才**同时**落在两扇之后。
+        #   Win32 里"插到 A 之后"= 紧贴 A 的**后面**：若并列的两扇里取的是更靠前的 A，
+        #   宠物只是排到 A 后面、却仍排在 B 前面，而 B 的下沿同样在脚底之下（B 也在
+        #   宠物前面）⇒ B 会挡住宠物，与 Y 排序"下沿 > 脚底 = 在宠物前面"矛盾。
+        #   取更靠后的 B 当锚点：A … B, 宠物 … ⇒ 两扇前挡者都在宠物前面。
+        key = (bottom, -(w.get('z_order') or 0))
         if best is None or key < best[0]:
             best = (key, hwnd, bottom)
 
