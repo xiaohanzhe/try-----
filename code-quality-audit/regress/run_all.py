@@ -6642,6 +6642,27 @@ SUITES = [
                 '★ D 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 13（在自身追加前评估 = 13，总 15）· 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check241',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第241轮-向上跳上一层', '_tools', 'check241.py'),
+        'offscreen': False,
+        'desc': '第241轮：**向上跳：相邻的上一层从四条边都能进**（用户口径 2026-12-31「能跳上上一层，但不能说穿墙的那种跳法」· 楼诊断 · 中「get_jump_destinations 向上候选过滤使 left/right 分支成死代码」）。'
+                '① FloorManager.adjacent_upper_floor(current_floor)（与 adjacent_lower_floor 对称；已是最顶层 / stale ⇒ None）；'
+                '② _nearest_floor_jump：把相邻的上一层显式加进候选 ⇒ _floor_entry_plan 的左/右/上/下四条边都能进（走到高层窗口边缘再跳，落点仍吸附进可见区域）；'
+                '**不**过滤 get_jump_destinations 原有的向上候选（round14 B2b 锁死：从正下方跳最高的那块可见楼板，压着它的下层才是穿墙）；'
+                '老 FakeFloorManager 桩没有 adjacent_upper_floor 时按没有上一层处理（getattr 兜底）；'
+                '③ _floor_entry_plan 的「推得太远」改成比**落点处宠物的中心** vs 当前中心（原来拿 land.x() 左上角比中心 ⇒ 从窗口右边进时 176px 的合法位移被算成 244px 误拒）。'
+                '★ A FloorManager 6：有 adjacent_upper_floor · 三层前置 · 桌面的上一层 = 最低那块窗口 · 逐层向上 f13→f12→f11 · 负控制 最顶层 None · 负控制 stale None 不炸。'
+                '★ B 行为级 9（真 _nearest_floor_jump）：窗口左侧 30px 能跳 · 从左边进 edge=left 落点靠左缘在可见区 · 右侧 30px 能跳 edge=right · '
+                '负控制 离左缘 200px 不跳 · 正下方原行为仍能跳 edge=top · 负控制 侧边入口只认相邻那一层（不跳 911）· '
+                '同场景相邻上一层 912 本身仍可跳 · 负控制 老桩没有 adjacent_upper_floor 不炸且从正下方仍能跳 · '
+                '正控制 从正下方 (505,505) 跳最高的可见楼板 102（round14 B2b 口径不变）。'
+                '★ C 源码级 5：_nearest_floor_jump 里出现 adjacent_upper_floor · 负控制 不过滤原有向上候选 · '
+                'getattr 取 adjacent_upper_floor · floor_manager 定义 adjacent_upper_floor · 负控制 get_jump_destinations 横向过滤未动。'
+                '★ D 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 22（在自身追加前评估 = 22，总 24）· 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

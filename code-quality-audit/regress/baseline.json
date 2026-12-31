@@ -557,7 +557,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 57,
-      "sha256": "c337508ae204c8985f496fbc782cde0a71991773e74831afa16b018929c1af57"
+      "sha256": "7eaf93210bd740b28b77e5c597ae2c4cc41c6b6f24e105a5f1a0f2907b27bb4a"
     },
     "check190b": {
       "exit": 0,
@@ -726,6 +726,12 @@
       "fail": 0,
       "pass": 15,
       "sha256": "e7d4b3edeadc6e2d87762e4ab02f82aa46593a1079c8480afb1d95d0c3924549"
+    },
+    "check241": {
+      "exit": 0,
+      "fail": 0,
+      "pass": 24,
+      "sha256": "d264d3ae5fb14505f0dacb98f5d25ec576d0c147015c39c36d28d3e1b1891274"
     },
     "check67": {
       "exit": 0,

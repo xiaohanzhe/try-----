@@ -13136,8 +13136,14 @@ class RalseiPet(QMainWindow):
             return None
         # 吸附后如果被推得太远（可见部分离宠物十万八千里），这次跳跃不成立 ——
         # 要求里"只能跳到没被挡住的那部分边缘上"，而不是"跳到同一层的另一个角落"。
-        if abs(land.x() - ralsei_rect.center().x()) > 200 \
-                or abs(land.y() - ralsei_rect.center().y()) > 200:
+        # ★ 第241轮：比的是**落点处宠物的中心** vs 当前宠物中心。原来拿 `land.x()`
+        #   （落点处宠物的**左上角**）去比当前中心 ⇒ 从窗口**右边**进时落点左上角天然
+        #   比中心偏一个身宽（`rect.right() - width - 10`），176px 的合法位移会被算成
+        #   244px 而被误拒 —— 左右两条边不对称，右边那条永远进不去。
+        _land_cx = land.x() + ralsei_rect.width() // 2
+        _land_cy = land.y() + ralsei_rect.height() // 2
+        if abs(_land_cx - ralsei_rect.center().x()) > 200 \
+                or abs(_land_cy - ralsei_rect.center().y()) > 200:
             return None
         return edge, land
 
@@ -13155,9 +13161,35 @@ class RalseiPet(QMainWindow):
         except Exception:
             return None
         cur_id = self._floor_identity_key(cur_floor)
+        cur_h = (cur_floor or {}).get('platform_height', 0) or 0
+
+        # ★★★ 第241轮（用户口径 2026-12-31：「能跳上上一层，但不能是穿墙的那种跳法」）：
+        #   上一层要**从哪条边都能进**：`get_jump_destinations` 的向上候选只给
+        #   「宠物在它正下方」那一种（`_floor_entry_plan` 的左/右/上边分支因此成了
+        #   死代码），这里把**相邻的上一层**（`adjacent_upper_floor`）**显式**加进候选，
+        #   让 `_floor_entry_plan` 按四条边去判断（走到高层窗口边缘再跳，落点仍吸附进
+        #   可见区域）。
+        #   ⚠️ **不**滤掉 `get_jump_destinations` 原有的向上候选：从正下方跳时选
+        #   「最高的那块可见楼板」（round14 B2b 锁死）—— 把它压着的下层 103 才是
+        #   **穿墙**（宠物会从 102 的身体里飞过去落到 103 上）。
+        #   `adjacent_upper_floor` 用 getattr 取：老 FakeFloorManager 桩没这个方法时
+        #   按"没有上一层"处理，不炸。
+        cur_h = (cur_floor or {}).get('platform_height', 0) or 0
+        _au = getattr(fm, 'adjacent_upper_floor', None)
+        up = None
+        if callable(_au):
+            try:
+                up = _au(cur_floor)
+            except Exception:                         # noqa: BLE001
+                up = None
+        up_id = self._floor_identity_key(up) if up is not None else None
 
         candidates = [f for f, _pos in cands
                       if self._floor_identity_key(f) != cur_id]
+        if up is not None and up_id != cur_id:
+            known = {self._floor_identity_key(f) for f in candidates}
+            if up_id not in known:
+                candidates.append(up)
 
         # 向下：**显式**取相邻下一层，而不是从 get_jump_destinations 的结果里"顺便拿"。
         # 原因：那里会按"宠物 x 是否落在该层横向范围内"过滤，而"走到楼板边缘、

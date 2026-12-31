@@ -766,6 +766,21 @@ class FloorManager:
 
         return jump_destinations
 
+    def adjacent_upper_floor(self, current_floor):
+        """当前楼板**直接相邻**的上一层（已是最顶层 → None）。
+
+        ★★★ 第241轮（用户口径 2026-12-31：「能跳上上一层，但不能是穿墙的那种跳法」）：
+          跟 `adjacent_lower_floor`（向下只能到相邻下一层，不能穿透中间层）对称 ——
+          向上也只认**相邻的那一层**；越过中间层直接跳到更高的楼层 = 穿墙。
+          已是最顶层（`_index_of_floor` 给出 0）→ None，没有"更上面"的楼板。
+        """
+        all_floors = sorted(self.floors + [self.desktop_floor],
+                            key=lambda x: x['platform_height'], reverse=True)
+        idx = self._index_of_floor(all_floors, current_floor)
+        if idx <= 0:
+            return None
+        return all_floors[idx - 1]
+
     def adjacent_lower_floor(self, current_floor):
         """当前楼板**直接相邻**的那一层（桌面恒为最底层）。
 
