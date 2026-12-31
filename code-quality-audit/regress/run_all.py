@@ -6663,6 +6663,25 @@ SUITES = [
                 '★ D 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 22（在自身追加前评估 = 22，总 24）· 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check242',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第242轮-盖上来不算走路', '_tools', 'check242.py'),
+        'offscreen': False,
+        'desc': '第242轮：**`walk_induced` 不再把「新窗口盖在正在走路的宠物头上」当成「自己走上去」**（楼诊断 · 中「walk_induced 用 is_floor_valid 误判」）。'
+                'is_floor_valid(old_floor) 只回答旧窗口还在不在，区分不了「自己走进新楼层」与「用户新开/拖来更高窗口盖在正在走路的宠物头上」'
+                '（被动那一种按建楼要求 ⑪ 该直接站新板、不摔不跳）—— 两种旧窗口都活着 ⇒ 被动也被闸门劫持去起跳，够不着时还 return 保持旧楼层。'
+                '改法：判据补一条「上一拍宠物的脚底是否已经在新楼层的可见区域里」（在 ⇒ 盖上来、被动）；每拍把 pos 记进 `_cwm_prev_pos`；'
+                '没有上一拍位置（刚启动 / 轻宿主桩）⇒ 退回旧判据。'
+                '★ A 行为级 7（真 check_window_movement）：新窗口盖上来（被动）⇒ 直接站新板 H 不起跳 · '
+                '负控制（主动）上一拍在 H 外、这一拍走进 H ⇒ 仍走 _start_climb_transition · 负控制 没有上一拍位置 ⇒ 退回旧判据 · '
+                '负控制 走路时脚下窗口被关掉 ⇒ 仍 start_falling(floor_removed) · 被动时既不摔也不跳 · '
+                'check 后 _cwm_prev_pos 记成这一拍的 pos · 站在桌面走路时新窗口盖上来 ⇒ 直接站新板。'
+                '★ B 源码级 4：_appeared_over · floor_visible_contains(new_floor, _foot_point(self, _prev_pos)) · '
+                'walk_induced 带 and (not _appeared_over) · 每拍记 self._cwm_prev_pos = QPoint(current_pos)。'
+                '★ C 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 13（在自身追加前评估 = 13，总 15）· 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

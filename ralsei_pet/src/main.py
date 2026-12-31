@@ -15225,6 +15225,15 @@ class RalseiPet(QMainWindow):
                 new_floor = self.floor_manager.get_current_floor(
                     _foot_point(self, current_pos))
 
+        # ★★★ 第242轮（楼诊断 · 中「walk_induced 用 is_floor_valid 误判」）：
+        #   上一拍（上次检查）宠物站的位置，供下面判断"新楼层是自己走进去的，还是盖上来
+        #   的"。**先读旧值、再把这一拍的位置记下来**（顺序不能倒）。
+        _prev_pos = getattr(self, '_cwm_prev_pos', None)
+        try:
+            self._cwm_prev_pos = QPoint(current_pos)
+        except Exception:                             # noqa: BLE001
+            pass
+
         # ===== 2) 楼板是否真的换了：用稳定标识比较，绝不用 dict 内容 =====
         # 原写法 `new_floor != self.current_floor` 是拿两份 floor dict 比内容，而
         # floors 每轮由 update_floors 整体重建，platform_height（依赖当前可见窗口数量）
@@ -15267,9 +15276,30 @@ class RalseiPet(QMainWindow):
             # 没有 `is_moving` → `getattr` 取到 False → 不会走进闸门，桩继续测被动路径）：
             #   ① 宠物这一拍在走路；
             #   ② 旧楼板还有效（窗口还在）—— 被关掉的是被动，走 要求⑩ 的坠落。
+            # ★★★ 第242轮（楼诊断 · 中「walk_induced 用 is_floor_valid 误判」）：
+            #   `is_floor_valid(old_floor)` 只回答"旧楼板的窗口还在不在"，它**区分不了**
+            #   这两种"层高变了"：
+            #     · 宠物自己走进新楼层的可见区域（走路导致的换层 → 该走跳/攀爬衔接）；
+            #     · 用户新开 / 拖来一扇更高的窗口，盖在**正在走路**的宠物头上（被动 →
+            #       建楼要求 ⑪「直接站新板、不摔不跳」）。
+            #   两种情形旧窗口都还活着 ⇒ `is_floor_valid` 都返回 True ⇒ 被动那一种也被
+            #   当成"自己走上去的"：被闸门劫持去起跳（够不着时甚至 `return` 保持旧楼层，
+            #   下一拍再判再跳，宠物一直挂在已经被盖住的旧楼板上）。
+            #   判据：**上一拍宠物的脚底是否已经在"新楼层"的可见区域里** ——
+            #   已经在了 ⇒ 新楼层是"盖上来"的（被动，`_appeared_over`）；
+            #   不在 ⇒ 是自己走进去的（主动）。
+            #   没有上一拍位置（刚启动 / 轻宿主桩没这属性）⇒ 退回旧判据，行为与改前一致。
+            _appeared_over = False
+            if _prev_pos is not None and new_h > old_h:
+                try:
+                    _appeared_over = bool(self.floor_manager.floor_visible_contains(
+                        new_floor, _foot_point(self, _prev_pos)))
+                except Exception:                     # noqa: BLE001
+                    _appeared_over = False
             walk_induced = (new_h != old_h
                             and bool(getattr(self, 'is_moving', False))
-                            and self.floor_manager.is_floor_valid(old_floor))
+                            and self.floor_manager.is_floor_valid(old_floor)
+                            and not _appeared_over)
             if walk_induced and self._start_climb_transition(old_floor, new_floor):
                 # 已经起跳：本拍不动 current_floor，落地时由 handle_jump 当场结算
                 return
