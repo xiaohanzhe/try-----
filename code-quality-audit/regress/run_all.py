@@ -6624,6 +6624,24 @@ SUITES = [
                 '★ C 自检 4：floor_manager.py 无 BOM · 判据名无重复 · 条数固定 12（在自身追加前评估 = 12，总 14）· 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check240',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第240轮-脚底归属', '_tools', 'check240.py'),
+        'offscreen': False,
+        'desc': '第240轮：**楼层归属改用脚底（底边中点）**（用户口径 2026-12-31「然后用脚底是对的」· 楼诊断 · 中「楼层归属用左上角 self.pos() 而非脚底」）。'
+                'check_window_movement 原来 get_current_floor(self.pos()) 问的是左上角（头顶）：头顶探出窗口上沿就判成不在窗口上 → 凭空掉；'
+                '站在窗口下沿内侧时脚已出窗口还算站着。'
+                '改法：模块级 `_foot_point(pet, pos=None)` = (x + w//2, y + h - 1)（与 _apply_pet_z_order 的 foot_y 同口径，-1 对齐 QRect.contains 闭区间）；'
+                'check_window_movement 两处 get_current_floor 改走脚底。'
+                '★ A `_foot_point` 3：模块级可调 · 脚底 = (568, 570) · 负控制 桩缺 width/height 回退 pos。'
+                '★ B 行为级 6（真 check_window_movement）：头顶探出窗口上沿（脚底在内）⇒ 归属仍是该窗口不掉 · '
+                '问 get_current_floor 的点是脚底 (468,220) · 脚底出了下沿（头顶还在里）⇒ 判走出楼板开始坠落 · '
+                '该场景问的点是脚底 (468,600) · 脚底 == 窗口最后一行像素仍在窗口上 · 脚底迈进左缘（头顶还在窗外）⇒ 归属变窗口。'
+                '★ C 源码级 2：两处 get_current_floor 都包了 _foot_point(self, current_pos) · 不再有裸 get_current_floor(current_pos)。'
+                '★ D 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 13（在自身追加前评估 = 13，总 15）· 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

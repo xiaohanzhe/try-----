@@ -368,6 +368,27 @@ def _jump_hdir_for(start_pos, target_pos):
     return 'front'
 
 
+def _foot_point(pet, pos=None):
+    """宠物**脚底**（底边中点、最后一行像素）的屏幕坐标 —— 「站在哪块楼板上」的代表点。
+
+    ★★★ 第240轮（用户口径 2026-12-31：「然后用脚底是对的」）：
+      楼层归属原来问的是 `get_current_floor(self.pos())` —— 那是**左上角**（头顶）。
+      头顶探出窗口上沿一点点，整只宠物就被判成"不在这块楼板上" → 站在窗口上沿
+      附近时凭空掉下去；反过来站在窗口下沿内侧时头顶还在窗口里 → 明明脚已经出了
+      窗口还被当成站着。脚底才是"站在哪块楼板上"的代表点，与 `_apply_pet_z_order`
+      的 `foot_y = pos().y() + height()` 同一口径（半开区间：脚底那一行 = y + h - 1，
+      所以这里取 `y + height() - 1`，与 `QRect.contains` 的闭区间语义对齐）。
+      放**模块级**：轻宿主桩（SimpleNamespace / 老 PetStub）不需要为它补转发方法。
+    """
+    p = pet.pos() if pos is None else pos
+    try:
+        w = int(pet.width())
+        h = int(pet.height())
+    except Exception:                                 # noqa: BLE001
+        return QPoint(p.x(), p.y())
+    return QPoint(int(p.x()) + max(0, w) // 2, int(p.y()) + max(1, h) - 1)
+
+
 def _landing_drop_height(pet, landed_floor):
     """这次坠落是从多高掉下来的（起点楼层 − 落点楼层的 platform_height 差）。
 
@@ -15148,7 +15169,9 @@ class RalseiPet(QMainWindow):
         ralsei_rect = QRect(current_pos.x(), current_pos.y(), self.width(), self.height())
         
         # 获取当前所在楼层
-        new_floor = self.floor_manager.get_current_floor(current_pos)
+        # ★★★ 第240轮（用户口径「用脚底是对的」）：楼层归属看**脚底**（底边中点），
+        #   不看左上角（头顶）。见模块级 `_foot_point` 的说明。
+        new_floor = self.floor_manager.get_current_floor(_foot_point(self, current_pos))
         old_floor = self.current_floor
 
         # ===== 1) 脚下的"楼板"被搬走？先跟随，而不是直接摔 =====
@@ -15166,7 +15189,9 @@ class RalseiPet(QMainWindow):
                 followed = True
                 self._follow_floor_move(old_floor, moved)
                 current_pos = self.pos()
-                new_floor = self.floor_manager.get_current_floor(current_pos)
+                # ★ 第240轮：跟随后重算归属同样按脚底
+                new_floor = self.floor_manager.get_current_floor(
+                    _foot_point(self, current_pos))
 
         # ===== 2) 楼板是否真的换了：用稳定标识比较，绝不用 dict 内容 =====
         # 原写法 `new_floor != self.current_floor` 是拿两份 floor dict 比内容，而
