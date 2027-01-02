@@ -6700,6 +6700,25 @@ SUITES = [
                 '★ I 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 28（在自身追加前评估 = 28，总 30）· 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check244',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第244轮-全量审查修复二', '_tools', 'check244.py'),
+        'offscreen': False,
+        'desc': '第244轮：**全量审查后的第二批 bug 修复**（10 处，全在 main.py，多数是"读错属性 / 传错类型被 except 吞掉"）。'
+                'A _npc_scene_of 改走 _npc_roam_scene_of（原来无参调 _npc_scene_roster ⇒ TypeError 被吞、恒 None）· '
+                'B npc_placement_tick 里 bond.resolve(ba.pos(), bb.pos())（原来传绑定方法 ⇒ 结对永远不动；行为：真 Body 走近+朝向）· '
+                'C _npc_anchor_pos 房间分支调 b.pos()（原来返回绑定方法；兜底 x/y、无人在场 (0,0)、桌面分支不变）· '
+                'D _npc_body_center 读 pos()（Body 没有 center/rect ⇒ 恒 None；【你周围】/相对位置真跑）· '
+                'E _npc_life_gate 也看 dialogue_ui._ai_inflight 与 is_dragging_mouse/_is_being_dragged（原来读从不写入的宿主属性）· '
+                'F _on_scene_switched_npc 在 board=None 时仍跑 _npc_seed_bodies（原来整钩子 return）· '
+                'G 差事被门控作废（dropped）也 roam.drop（原来漏撤位置覆盖；行为：假宿主真跑）· '
+                'H _npc_interact_actor_room_xy 灵魂不可见时退回桌宠窗口中心映射（原来直接 None）· '
+                'I _floor_entry_plan 落点用 left()/top()（原来把中心当左上角，桌面 + 四条边各一条判据）· '
+                'J DESKTOP_PARTY_OFFSETS 补第 4 位（原来 (i+1)%3 让第 3 人落在 0.0 与桌宠重叠）。'
+                '★ K 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 44（在自身追加前评估 = 44，总 46）· 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

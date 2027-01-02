@@ -2866,18 +2866,15 @@ class RalseiPet(QMainWindow):
     def _npc_scene_of(self, npc_id):
         """某个 NPC 当前在哪（供"附身要求同场景"校验）。
 
-        ★ 复用既有的 `_npc_scene_roster` 逻辑（层2 驻留覆盖优先、回落 `book.scene_of`）——
-          不另写一套"当前在哪"，否则两处对"他在不在这个场景"的理解会分叉
-          （本项目"同一份规则两处算"是最贵的坑）。
+        ★ 第244轮（全量审查 · 中）：改走 `_npc_roam_scene_of(npc_id)`（层2 驻留覆盖
+          优先、回落 `book.scene_of` —— 全仓"他现在在哪"的唯一口径）。原来无参调
+          `_npc_scene_roster()`（它**必须传 scene_id** 且返回 **list**）⇒ TypeError
+          被 except 吞掉 ⇒ **恒 None** ⇒ "附身要求同场景"的校验形同虚设。
         取不到 ⇒ 返回 `None`（= 不校验，**不拿未知当"不同"**）。
         """
         try:
-            roster = self._npc_scene_roster()
-            if isinstance(roster, dict):
-                for sid, ids in roster.items():
-                    if npc_id in (ids or ()):
-                        return sid
-            return None
+            fn = getattr(self, '_npc_roam_scene_of', None)
+            return fn(npc_id) if callable(fn) else None
         except Exception:
             return None
 
@@ -4684,17 +4681,22 @@ class RalseiPet(QMainWindow):
         ②布局若排在清理前，会把"刚被判定进不来的人"也画进新场景。
         """
         board = self.npc_followers
-        if board is None or self.npc_registry is None:
+        # ★ 第244轮（全量审查 · 中）：`board` 降级成 None 时原来**整钩子直接 return**
+        #   ⇒ 连 `_npc_seed_bodies(scene_id)` 都被跳过（新场景没有居民、旧场景的 NPC
+        #   残留）。现在只在注册表也没有时才 return；board 为 None 只跳过跟随板两步。
+        if self.npc_registry is None:
             return
         world = self._current_world()
         # `carried` = 谁被装进球里。**只用现成状态查询**（`BubbleField.__contains__`），
         # 不去调 `toggle_bubble` —— 那是"改状态"的入口，在这里调会把球开开关关。
         carried = self._npc_carried_ids()
-        try:
-            kicked = board.tick(world, scene_id=scene_id, carried_ids=carried)
-        except Exception as e:
-            _log.debug('跟随板清理异常（已忽略）: %s', e)
-            kicked = []
+        kicked = []
+        if board is not None:
+            try:
+                kicked = board.tick(world, scene_id=scene_id, carried_ids=carried)
+            except Exception as e:
+                _log.debug('跟随板清理异常（已忽略）: %s', e)
+                kicked = []
         if kicked:
             # ★ 如实说"他没跟来"，而不是让用户以为人还在
             _log.info('这些 NPC 跟不进 %s（%s 世界）⇒ 停在原地：%s',
@@ -4709,6 +4711,8 @@ class RalseiPet(QMainWindow):
         except Exception as e:
             _log.debug('切换后重建站位异常（已忽略）: %s', e)
         # ② 只问"最近说过话的那一个"（每次问都是一次真实推理，见常量注释）
+        if board is None:
+            return
         n = 0
         for nid in reversed(self._npc_invited):
             if n >= RalseiPet.NPC_FOLLOW_ASK_PER_SWITCH:
@@ -4742,7 +4746,10 @@ class RalseiPet(QMainWindow):
     #: ★ 为什么**不复用** `_placement.json` 的城堡镇坐标：桌面不是房间，
     #:   没有 1000×1000 的房间盒，硬套会把人摆到屏幕外（这一点在关卡里有对照：
     #:   `ralsei` 的城堡卧室是 1000×1000，而桌面只有 ~1920×1080 的图标区）。
-    DESKTOP_PARTY_OFFSETS = (0.0, -44.0, 44.0)
+    # ★ 第244轮（全量审查 · 中）：原来 3 元组 + `(i + 1) % len` ⇒ 第 3 个跟随者
+    #   （i=2）落到下标 0 = 0.0 —— 正好**叠在桌宠锚点上**。补一个第 4 位，三个
+    #   跟随者分别是 -44 / 44 / -88（不再有人站在 0）。
+    DESKTOP_PARTY_OFFSETS = (0.0, -44.0, 44.0, -88.0)
 
     #: ★ 第230轮（I9）：**转向保持**多久（秒）—— 说完话 / 交互完，过这么久
     #:   回到默认朝向（`Body.home_facing`）。
@@ -4782,7 +4789,16 @@ class RalseiPet(QMainWindow):
             except Exception:
                 return (0.0, 0.0)
         b = (self.npc_bodies or {}).get(self._npc_anchor_id())
-        return b.pos if b is not None else (0.0, 0.0)
+        if b is None:
+            return (0.0, 0.0)
+        # ★ 第244轮（全量审查 · 中）：`Body.pos` 是**方法** —— 原来把绑定方法当
+        #   `(x, y)` 返回 ⇒ 调用方解包 / 下标全 TypeError（被上层 except 吞掉 ⇒
+        #   房间里的锚点静默退回 (0,0)）。
+        try:
+            _p = getattr(b, 'pos', None)
+            return _p() if callable(_p) else (float(b.x), float(b.y))
+        except Exception:
+            return (0.0, 0.0)
 
     def _npc_scene_roster(self, scene_id):
         """**房间场景**里该有谁：站位表的居民 ∩ 注册表 ∩ 世界门控。
@@ -5038,7 +5054,10 @@ class RalseiPet(QMainWindow):
                     ba, bb = bodies.get(bond.a), bodies.get(bond.b)
                     if ba is None or bb is None:
                         continue          # 两人不同场景 / 有人不在场 ⇒ 本帧不凑
-                    r = bond.resolve(ba.pos, bb.pos, dt,
+                    # ★ 第244轮（全量审查 · 中）：`Body.pos` 是**方法** —— 传 `ba.pos`
+                    #   （绑定方法）给 `resolve` 做坐标运算 ⇒ TypeError 被外层 except
+                    #   吞掉 ⇒ 结对（`bonds`）永远不动。调用它。
+                    r = bond.resolve(ba.pos(), bb.pos(), dt,
                                      speed=npc_placement_mod.BOND_APPROACH_SPEED,
                                      box=ba.box or bb.box)
                     if r['moved']:
@@ -5322,13 +5341,21 @@ class RalseiPet(QMainWindow):
             return False
         if getattr(self, '_npc_talking', None):
             return False
-        if getattr(self, '_ai_inflight', 0):
+        # ★ 第244轮（全量审查 · 中）：原来只读宿主上**从不写入**的 `_ai_inflight` /
+        #   `is_dragging`（真位分别是 `dialogue_ui._ai_inflight` 与
+        #   `is_dragging_mouse` / `_is_being_dragged`）⇒ "模型忙 / 正在拖拽" 两条
+        #   让路条件形同虚设。两处真位都读。
+        if getattr(self, '_ai_inflight', 0) or getattr(
+                getattr(self, 'dialogue_ui', None), '_ai_inflight', 0):
             return False
         if getattr(self, '_event_speaking', False):
             return False
         if getattr(self, '_busy', False):
             return False
-        if getattr(self, 'is_sleeping', False) or getattr(self, 'is_dragging', False):
+        if (getattr(self, 'is_sleeping', False)
+                or getattr(self, 'is_dragging', False)
+                or getattr(self, 'is_dragging_mouse', False)
+                or getattr(self, '_is_being_dragged', False)):
             return False
         return True
 
@@ -6040,22 +6067,17 @@ class RalseiPet(QMainWindow):
             return None
         if b is None:
             return None
-        c = getattr(b, 'center', None)
-        if callable(c):
-            try:
-                v = c()
-                if isinstance(v, (tuple, list)) and len(v) >= 2:
-                    return (float(v[0]), float(v[1]))
-            except Exception:
-                pass
-        r = getattr(b, 'rect', None)
-        if r is not None:
-            try:
-                cc = r.center()
-                return (float(cc.x()), float(cc.y()))
-            except Exception:
-                pass
-        return None
+        # ★ 第244轮（全量审查 · 中）：`Body` 既没有 `center` 也没有 `rect`（`__slots__`
+        #   里没有这两个名字）⇒ 原来两次 getattr 都拿 None、**恒返回 None** ⇒
+        #   `_npc_relative_positions` / 生活块【你周围】永远空。改读 `pos()`。
+        try:
+            fn = getattr(b, 'pos', None)
+            v = fn() if callable(fn) else None
+            if isinstance(v, (tuple, list)) and len(v) >= 2:
+                return (float(v[0]), float(v[1]))
+            return (float(b.x), float(b.y))
+        except Exception:
+            return None
 
     def _npc_life_tick(self, dt):
         """第73/86轮：NPC「自由生活」每帧推进。→ 本帧真正开了口的 NPC id 列表。
@@ -7289,6 +7311,13 @@ class RalseiPet(QMainWindow):
             #     而"他去不了"正是这件事的结果；静默丢弃会让他"好像没这回事"。
             for nid, dest, _why in dropped:
                 _log.info('差事中途被门控拦下：%s → %s（%s）', nid, dest, _why)
+                # ★ 第244轮（全量审查 · 中）：作废也要**撤位置覆盖**（同 finished /
+                #   cancel 两条路）—— 原来漏了 `roam.drop` ⇒ 他被钉在去不了的场景里
+                #   直到驻留到期（默认 180s），"人在错场景"持续可见。
+                try:
+                    roam.drop(nid)
+                except Exception as e:                   # noqa: BLE001
+                    _log.debug('差事作废撤位置覆盖异常（已忽略）: %s', e)
                 self._npc_errand_note(
                     nid, '我本来要去 %s，但去不了 —— %s' % (dest, _why))
                 touched = True
@@ -8853,6 +8882,20 @@ class RalseiPet(QMainWindow):
                     return (float(pt[0]), float(pt[1]))
         except Exception as e:
             _log.debug('取交互发起者房间坐标失败: %s', e)
+        # ★ 第244轮（全量审查 · 中）：灵魂不可见时按本方法 docstring **用桌宠本身**
+        #   （与 `_pet_target_rect` 同一条屏幕→房间映射：窗口中心 → 房间坐标）。
+        #   原来这里直接 `return None` ⇒ 房间内收起灵魂后 Z/E 交互全哑。
+        try:
+            w = max(1, self.width())
+            h = max(1, self.height())
+            p = self.pos()
+            pt = soul_entity_mod.screen_to_room(
+                p.x() + w / 2.0, p.y() + h / 2.0,
+                self._soul_room_rect(), self._virtual_screen_size())
+            if pt is not None:
+                return (float(pt[0]), float(pt[1]))
+        except Exception as e:
+            _log.debug('取桌宠交互发起者房间坐标失败: %s', e)
         return None
 
     def _npc_interact_facing(self):
@@ -13110,7 +13153,11 @@ class RalseiPet(QMainWindow):
             gap = ralsei_rect.bottom() - slab.bottom()   # >=0 = 宠物已探出下沿
             if not (-20 <= gap <= 60):
                 return None
-            land = QPoint(ralsei_rect.center().x(), slab.bottom() + 20)
+            # ★ 第244轮（全量审查 · 中）：`land` 是**宠物左上角**（`_visible_landing`
+            #   按点吸附、后面 `_land_cx = land.x() + w//2` 也按左上角算）——
+            #   原来把中心 x 当左上角 ⇒ 整只宠物右移半个身宽。改用 `left()`
+            #   （不用 `center() - w//2`：`QRect.center()` 是整数除、会少 1px）。
+            land = QPoint(ralsei_rect.left(), slab.bottom() + 20)
             land = self._visible_landing(fm, floor, land)
             if land is None:
                 return None
@@ -13129,17 +13176,22 @@ class RalseiPet(QMainWindow):
         gap_left = rect.left() - ralsei_rect.right()         # >0 = 宠物在楼板左侧
         gap_right = ralsei_rect.left() - rect.right()        # >0 = 宠物在楼板右侧
 
+        # ★ 第244轮（全量审查 · 中）：四条边的落点原来把**中心**当左上角填进
+        #   另一半坐标（`x = center.x` / `y = center.y`）⇒ 落点整只偏半个身宽。
+        #   改成"另一轴保持现在的左上角"（`left()` / `top()` —— 不是
+        #   `center() - w//2`：`QRect.center()` 是整数除、会少 1px）。
+        _land_x = ralsei_rect.left()
+        _land_y = ralsei_rect.top()
         edge, land = None, None
         if -20 <= gap_top <= NEAR and span_ok_x:
             # 从上方进入：站在楼板**上边缘之内**（与 get_drop_destination 落地口径一致）
-            edge, land = "bottom", QPoint(ralsei_rect.center().x(), rect.top() + 10)
+            edge, land = "bottom", QPoint(_land_x, rect.top() + 10)
         elif -20 <= gap_left <= NEAR and span_ok_y:
-            edge, land = "left", QPoint(rect.left() + 10, ralsei_rect.center().y())
+            edge, land = "left", QPoint(rect.left() + 10, _land_y)
         elif -20 <= gap_right <= NEAR and span_ok_y:
-            edge, land = "right", QPoint(rect.right() - self.width() - 10,
-                                        ralsei_rect.center().y())
+            edge, land = "right", QPoint(rect.right() - self.width() - 10, _land_y)
         elif -20 <= gap_bottom <= NEAR and span_ok_x:
-            edge, land = "top", QPoint(ralsei_rect.center().x(),
+            edge, land = "top", QPoint(_land_x,
                                        rect.bottom() - self.height() - 10)
         if edge is None:
             return None
