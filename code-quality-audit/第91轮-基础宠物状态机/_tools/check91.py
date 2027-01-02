@@ -448,7 +448,10 @@ def window_tick(o, when_dt):
 
 _o = make_window_stub()
 _TGT = _o._bedtime_target_time(_D3)    # ★ 用**产品真方法**（日期做种 ⇒ 同一天恒定，不是随机）
-_END = _TGT + _dt.timedelta(minutes=int(_o.BEDTIME_JITTER_MINUTES))
+# ★ 第248轮：窗口 = 「23:00 上下 10 分钟」= [base-jitter, base+jitter]（原实现把
+#   窗口末算成 target+jitter ⇒ 最晚 23:20）；夹具的窗口末随之改回 base+10 分钟。
+_END = _dt.datetime(_D3.year, _D3.month, _D3.day, 23, 0) + _dt.timedelta(
+    minutes=int(_o.BEDTIME_JITTER_MINUTES))
 _TODAY = _D3.strftime('%Y-%m-%d')
 print('    就寝窗口（日期做种 ⇒ 确定值）：%s ~ %s'
       % (_TGT.strftime('%H:%M'), _END.strftime('%H:%M')))

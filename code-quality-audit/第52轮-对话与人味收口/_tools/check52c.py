@@ -591,9 +591,14 @@ check("C5 同一晚第二次判定 ⇒ 不再就寝（calls 仍只有 1 次）",
       r is False and h.calls == ['bed'], "ret=%r calls=%r" % (r, h.calls))
 
 # ---- C6 窗口已过 ⇒ 不补睡 ----
+# ★ 第248轮：就寝窗口口径改成「23:00 上下 10 分钟」= [base-jitter, base+jitter]
+#   （原来 `_bedtime_tick` 把窗口末算成 target+jitter ⇒ 最晚拖到 23:20）。
+#   夹具的"窗口末"随之改成 base+10 分钟（判据本意"窗口已过 ⇒ 不补睡"不变）。
+_win_end = _dt.datetime(d.year, d.month, d.day, 23, 0) + _dt.timedelta(
+    minutes=int(_RP.BEDTIME_JITTER_MINUTES))
 h = _bed_host()
 h._last_bedtime_check = 0.0
-r = _RP._bedtime_tick(h, target.timestamp() + 11 * 60.0)
+r = _RP._bedtime_tick(h, _win_end.timestamp() + 60.0)
 check("C6 ★ 窗口（±10 分钟）已过 ⇒ **不**半夜补睡",
       r is False and h.calls == [], "ret=%r calls=%r" % (r, h.calls))
 check("C6b 窗口过也算「今晚已处理」（当晚不再反复试）",

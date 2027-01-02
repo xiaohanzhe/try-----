@@ -6778,6 +6778,29 @@ SUITES = [
                 '★ K 自检 4：main.py / dialogue_ui.py 无 BOM · 判据名无重复 · 条数固定 46（在自身追加前评估 = 46，总 48）· 零外部盘。'
                 '零网络、零外部盘；只 import main（offscreen 环境变量），不构造 QApplication / RalseiPet。',
     },
+    {
+        'id': 'check248',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第248轮-剩余bug修复一', '_tools', 'check248.py'),
+        'offscreen': False,
+        'desc': '第248轮：**main.py 剩余 bug 修复（第一批 6 处）**。'
+                'A 同意判定 _npc_consent_verdict 6（他自己那份记忆有 who=="player" ⇒ 同意；只有自己/别的 NPC ⇒ 不同意 · 空历史 · '
+                'npc_memory 缺失 · history 抛异常 · 非 dict 条目跳过）· '
+                'B 附身征求落定 4（真 PossessionState：聊过 ⇒ grant 进 MODE_POSSESSED + _possession_on_begin · '
+                '没聊过 ⇒ refuse 进 MODE_REFUSED + 弹两句 · 不在 asking 负控制 · AST grant/refuse/_npc_consent_verdict）· '
+                'C 带路征求落定 4（聊过 ⇒ grant + _escort_on_begin · 没聊过 ⇒ refuse · 不在 asking 负控制 · AST）· '
+                'D Ctrl+Z = 请求附身 3（AST：Key_Z+ControlModifier 分支调 toggle_possession · 原 Z 分支 if/else 结构仍在 · '
+                'Ctrl+Z 排在纯 Z 分支之前）· '
+                'E snd_squeak 走真实 API 5（附身/带路都调 play_file("snd_squeak.wav") · 无 play_file 老桩回落 play_sfx · '
+                'sound_manager=None ⇒ False · AST 两方法都有 play_file 与文件名）· '
+                'F 就寝窗口 [base-jitter, base+jitter] 5（夹具 2026-10-12 落点 23:03 · 23:11 窗口已过不就寝并记 fired · '
+                '23:04 照常就寝 · 22:55 等落点不记 fired · 23:10 上界仍算窗口内 · AST window_end 由 _base 算）· '
+                'G note_user_active 同时刷新 last_interaction_time 1 · '
+                'H check_entertainment_needs 3（AST 罐头娱乐建议已删 · 仍在视频分支调 check_video_apps 且有 has_active_conversation 守卫 · '
+                '行为级聊天中不插话）· '
+                '★ K 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 34（在自身追加前评估 = 34，总 36）· 零外部盘。'
+                '零网络、零外部盘；只 import main（offscreen 环境变量），不构造 QApplication / RalseiPet。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

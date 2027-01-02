@@ -3007,6 +3007,26 @@ class RalseiPet(QMainWindow):
         except Exception:
             _log.exception('附身成立后的收尾失败（忽略）')
 
+    def _npc_consent_verdict(self, npc_id):
+        """第248轮：NPC 同不同意（附身 / 带路征求）—— 规则判定，不调模型。
+
+        口径：**跟他说过话才同意** —— 读他自己那份记忆 `npc_memory.history(npc_id)`，
+        有 `who == 'player'`（用户对他说过话）⇒ True；没聊过 / 记忆未就绪 ⇒ False。
+        为什么用"聊过"当同意：本项目没有"熟络度"这种 NPC↔用户数值（`npc_bonds` 只记
+        NPC↔NPC），不编数；"他记得你"是现成的、可解释的事实。
+        """
+        try:
+            mem = getattr(self, 'npc_memory', None)
+            if mem is None or not callable(getattr(mem, 'history', None)):
+                return False
+            for e in (mem.history(npc_id) or []):
+                if isinstance(e, dict) and str(e.get('who') or '') == 'player':
+                    return True
+            return False
+        except Exception as e:
+            _log.debug('同意判定异常（按不同意处理）: %s', e)
+            return False
+
     def _possession_ask_consent(self, target):
         """对需要同意的角色发起"征求同意"——走**既有的对话通道**。
 
@@ -3023,6 +3043,17 @@ class RalseiPet(QMainWindow):
             self._item_menu_message(
                 '* 我（雷尔赛）看向 %s：「……可以让我来一下吗？」' % name)
             self._possession_play_squeak()
+            # ★ 第248轮：征求必须有下文 —— 规则判定他同不同意（聊过才同意）：
+            #   同意 ⇒ `grant()` 进附身并走成立收尾；不同意 ⇒ `refuse()`（记下拒绝态）。
+            #   原来只弹一句问话就停住（`MODE_ASKING` 永远没人应答 ⇒ 51 个角色都附身不了）。
+            poss = getattr(self, 'possession', None)
+            if poss is not None and poss.is_asking:
+                if self._npc_consent_verdict(getattr(target, 'npc_id', None)):
+                    if poss.grant() == possession_mod.MODE_POSSESSED:
+                        self._possession_on_begin(target)
+                else:
+                    poss.refuse()
+                    self._item_menu_message('* %s 摇了摇头。' % name)
         except Exception:
             _log.exception('征求同意提示失败（忽略）')
 
@@ -3036,6 +3067,16 @@ class RalseiPet(QMainWindow):
             sm = getattr(self, 'sound_manager', None)
             if sm is None:
                 return False
+            # ★ 第248轮：走真实 API `SoundManager.play_file`（原来试的 play_sfx /
+            #   play_sound / play_effect 在 SoundManager 上**都不存在** ⇒ 恒 False，
+            #   等于"补了音效"其实从没响过；素材缺失时 play_file 自己静默）。
+            _pf = getattr(sm, 'play_file', None)
+            if callable(_pf):
+                try:
+                    _pf('snd_squeak.wav')
+                    return True
+                except Exception:
+                    pass
             for meth in ('play_sfx', 'play_sound', 'play_effect'):
                 fn = getattr(sm, meth, None)
                 if callable(fn):
@@ -3364,6 +3405,15 @@ class RalseiPet(QMainWindow):
             self._item_menu_message(
                 '* 我（雷尔赛）看向 %s：「……可以带我一起去吗？」' % target.name)
             self._escort_play_squeak()
+            # ★ 第248轮：征求必须有下文（与附身同一口径：聊过才同意）
+            esc = getattr(self, 'escort', None)
+            if esc is not None and esc.is_asking:
+                if self._npc_consent_verdict(getattr(target, 'npc_id', None)):
+                    if esc.grant() == escort_mod.ESCORT_LEADING:
+                        self._escort_on_begin(target)
+                else:
+                    esc.refuse()
+                    self._item_menu_message('* %s 摇了摇头。' % target.name)
         except Exception:
             _log.exception('带路征求同意提示失败（忽略）')
 
@@ -3377,6 +3427,14 @@ class RalseiPet(QMainWindow):
             sm = getattr(self, 'sound_manager', None)
             if sm is None:
                 return False
+            # ★ 第248轮：走真实 API `SoundManager.play_file`（同 `_possession_play_squeak`）
+            _pf = getattr(sm, 'play_file', None)
+            if callable(_pf):
+                try:
+                    _pf('snd_squeak.wav')
+                    return True
+                except Exception:
+                    pass
             for meth in ('play_sfx', 'play_sound', 'play_effect'):
                 fn = getattr(sm, meth, None)
                 if callable(fn):
@@ -9518,6 +9576,15 @@ class RalseiPet(QMainWindow):
                 #   · **未附身**（方向键归灵魂）⇒ 走**场景交互**（第88轮 I6 射线）。
                 #   原作也是这个形状：`button1_p()` 先看 `global.interact == 0`
                 #   才去开射线 —— "能不能交互"和"操控谁"是同一个按键状态机。
+                # ★ 第248轮：Ctrl+Z = **请求附身** —— 第88轮把未附身时的 Z 分给了
+                #   "场景交互/搭话"之后，未附身状态就没有发起附身的入口了；Ctrl+Z
+                #   专门发起（已附身时与 Z 同义 = 交回灵魂）。放在同一个 Z 分支里：
+                #   "一个键一个分支"不变（第83轮 F2b 按全文数 Z 键令牌 == 1），
+                #   下面第88轮 E5 钉的嵌套 if/else 也一字不动。
+                if event.modifiers() & _Qt.ControlModifier:
+                    self.toggle_possession()
+                    event.accept()
+                    return
                 poss_z = getattr(self, 'possession', None)
                 if poss_z is not None and poss_z.is_possessing:
                     self.toggle_possession()
@@ -16627,15 +16694,19 @@ class RalseiPet(QMainWindow):
                 return False
             date_obj = dt_now.date()
             target = self._bedtime_target_time(date_obj)
-            window_end = target + _dt.timedelta(minutes=int(self.BEDTIME_JITTER_MINUTES))
+            # ★ 第248轮：窗口 = 「23:00 上下 10 分钟」= [base-jitter, base+jitter]。
+            #   原来算成 `target + jitter`，而 target 本身已带 ±jitter ⇒ 最晚拖到 23:20。
+            _base = _dt.datetime(date_obj.year, date_obj.month, date_obj.day,
+                                 int(self.BEDTIME_HOUR), 0, 0)
+            window_end = _base + _dt.timedelta(minutes=int(self.BEDTIME_JITTER_MINUTES))
             if dt_now < target:
-                return False                      # 还没到点
+                return False                      # 还没到今晚落点（窗口内随机、当日稳定）
             if dt_now > window_end:
                 # 窗口已过（多半是"有事"占满了，或程序那时没运行）
                 # ⇒ 记一笔今晚不再尝试，**不做"半夜补睡"**
                 self._bedtime_fired_date = today
-                _log.info("[就寝] 今晚（%s）窗口 %s~%s 已过，不再补睡",
-                          today, target.strftime('%H:%M'), window_end.strftime('%H:%M'))
+                _log.info("[就寝] 今晚（%s）窗口已过（%s 截止），不再补睡",
+                          today, window_end.strftime('%H:%M'))
                 return False
             if self._bedtime_busy():
                 _log.debug("[就寝] 到点但「有事」（冒险/聊天中），本次推迟")
@@ -16725,9 +16796,12 @@ class RalseiPet(QMainWindow):
             # 正在给用户打字（含 AI 思考/回复中）不插话，避免打断当前消息
             if getattr(self.dialogue_ui, 'is_typing', False):
                 return
+            # ★ 第248轮：正在聊天中也不插话（有来有回 / 刚说完没静下来）
+            if callable(getattr(self.dialogue_ui, 'has_active_conversation', None)) \
+                    and self.dialogue_ui.has_active_conversation():
+                return
         except Exception as e:  # 修复：原先静默吞噬
             _log.debug("main 防御性异常（已忽略）: %s", e)
-        current_hour = int(time.strftime("%H"))
         import random
         
         # 如果正在观看视频，检查是否结束
@@ -16742,29 +16816,8 @@ class RalseiPet(QMainWindow):
             # 检查视频应用，有机会观看视频
             if random.random() < 0.5:  # 50%的概率选择视频娱乐
                 self.check_video_apps()
-            else:
-                # 其他娱乐方式
-                if 9 <= current_hour < 18:  # 工作时间
-                    # 工作时间的娱乐建议
-                    entertainment_suggestions = [
-                        "工作了这么久，要不要休息一下？我可以陪你玩个小游戏！",
-                        "需要放松一下吗？我来给你讲个笑话吧！",
-                        "要不要听首放松的音乐，缓解一下工作压力？",
-                        "工作累了吗？我来给你展示一个有趣的小魔术！"
-                    ]
-                else:  # 休闲时间
-                    # 休闲时间的娱乐建议
-                    entertainment_suggestions = [
-                        "现在是休闲时间！要不要一起玩个小游戏？",
-                        "我来给你推荐一部好看的电影吧！",
-                        "想不想听我唱首歌？虽然我唱歌可能不太好听...",
-                        "要不要我给你讲个关于Deltarune的故事？",
-                        "想不想一起玩猜谜语游戏？我准备了很多有趣的谜语！"
-                    ]
-                
-                suggestion = random.choice(entertainment_suggestions)
-                self.dialogue_ui.add_dialogue("ralsei", suggestion, "excited")
-                self.dialogue_ui.show_dialogue()
+            # ★ 第248轮：删掉罐头"娱乐建议"else 分支 —— 用户口径「内置对话全删，
+            #   聊天系统全权由 AI 接管」，那几句写死的 add_dialogue 是漏网的罐头。
     
     def tell_joke(self):
         # 讲笑话功能
@@ -17036,7 +17089,11 @@ class RalseiPet(QMainWindow):
         连续被忽略的计数就归零（"他搭理我了，下回不用那么小心翼翼"）。
         """
         try:
-            self._last_user_active_time = time.time()
+            _now = time.time()
+            self._last_user_active_time = _now
+            # ★ 第248轮：用户发话也算互动 —— 原来只有"他回完话"才刷新
+            #   `last_interaction_time`（AI 思考中 / 规则回复 / 失败时不刷新）。
+            self.last_interaction_time = _now
             self._proactive_ignored = 0
             self._proactive_pending = False
             self._proactive_settled_for = getattr(self, '_last_autonomous_speech_time', None)
