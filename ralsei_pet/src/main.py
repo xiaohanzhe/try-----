@@ -16920,6 +16920,26 @@ class RalseiPet(QMainWindow):
     #   AI 未启用 / 请求失败 / 返回空 → **保持沉默**，绝不回落内置台词。
     # ==============================================================
     AUTONOMOUS_SPEECH_MIN_INTERVAL = 600.0  # 自主开口最小间隔：10 分钟
+    # ★ 第247轮（借鉴 Lysmor 的 initiative_chat_policy / proactive_outcome /
+    #   initiative_engine.derive_open_loop / recall._maybe_nudge）：主动开口除了
+    #   10 分钟最小间隔，还要有"节律"与"分寸"——
+    #     · 安静时段（本地 23:00–08:00）不主动开口（他在睡，人也在休息）；
+    #     · 每日上限（6 次）：再闲也不刷屏；
+    #     · 用户刚活跃（5 分钟内发过话/点过他）让位；
+    #     · 被忽略退避：上一次主动开口宽限期内用户没搭理 ⇒ 下次间隔翻倍（最多 ×8），
+    #       用户一开口就复位（"别太主动"）；
+    #     · 未完成话题：上一句问出去还没被回的，下次开口优先接着问；
+    #     · 「忽然想起」：冷却期外把一条重要记忆带进主动开口的素材里。
+    AUTONOMOUS_QUIET_START = 23
+    AUTONOMOUS_QUIET_END = 8
+    AUTONOMOUS_MAX_PER_DAY = 6
+    AUTONOMOUS_USER_ACTIVE_GAP = 300.0
+    AUTONOMOUS_IGNORE_GRACE = 300.0      # 开口后多久没回算"被忽略"
+    AUTONOMOUS_IGNORE_MULT = 2.0
+    AUTONOMOUS_IGNORE_MAX_MULT = 8.0
+    AUTONOMOUS_OPEN_LOOP_MAX_AGE = 6 * 3600.0
+    AUTONOMOUS_NUDGE_MIN_SALIENCE = 0.8
+    AUTONOMOUS_NUDGE_COOLDOWN = 1800.0
 
     # 待机动画（idle 的 5 帧循环）启动门限：必须**原地静止**满这么久才播。
     # 用户要求："待机动画要在原地不动3分钟以上才会播放哦，而不是停止就播"。
@@ -16994,6 +17014,135 @@ class RalseiPet(QMainWindow):
     #:   ⇒ 别再往这里加 NPC 相关分支；改 NPC 就寝请改 `choose_sleep_scene`。
     BEDTIME_CHECK_INTERVAL = 5.0         # 判定节拍（秒）；窗口 ±10 分钟，5s 精度绰绰有余
 
+    def _autonomous_daily_count(self, now=None, bump=False):
+        """第247轮：今日（本地日期）已自主开口几次；跨天自动清零。"""
+        try:
+            now = float(now if now is not None else time.time())
+            day = time.strftime('%Y-%m-%d', time.localtime(now))
+            if getattr(self, '_autonomous_day', None) != day:
+                self._autonomous_day = day
+                self._autonomous_count = 0
+            if bump:
+                self._autonomous_count = int(getattr(self, '_autonomous_count', 0) or 0) + 1
+            return int(getattr(self, '_autonomous_count', 0) or 0)
+        except Exception as e:
+            _log.debug("main 防御性异常（已忽略）: %s", e)
+            return 0
+
+    def note_user_active(self):
+        """第247轮（借鉴 Lysmor proactive_outcome）：用户真的有过互动 —— 退避清零。
+
+        由「点他 / 拖他」与 `dialogue_ui._note_memory`（用户发言）调；用户一开口，
+        连续被忽略的计数就归零（"他搭理我了，下回不用那么小心翼翼"）。
+        """
+        try:
+            self._last_user_active_time = time.time()
+            self._proactive_ignored = 0
+            self._proactive_pending = False
+            self._proactive_settled_for = getattr(self, '_last_autonomous_speech_time', None)
+        except Exception as e:
+            _log.debug("main 防御性异常（已忽略）: %s", e)
+
+    def _note_proactive_outcome(self, now=None):
+        """第247轮（借鉴 Lysmor proactive_outcome）：结算上一次主动开口的结果。
+
+        上一次开口之后，宽限期内（`AUTONOMOUS_IGNORE_GRACE`）用户**有没有回过话**
+        （`_proactive_pending` 还挂着 ⇒ 没回）：
+          · 没回 ⇒ `_proactive_ignored += 1`（下次间隔 ×2，最多 ×8）；
+          · 回过 ⇒ `note_user_active()` 里已经清零。
+        同一次开口只结算一次（`_proactive_settled_for`），15 秒一拍轮询不会重复计数；
+        宽限期内不结算（要给对方留回话的余地）。
+        """
+        try:
+            last = getattr(self, '_last_autonomous_speech_time', None)
+            if last is None:
+                return 0
+            if getattr(self, '_proactive_settled_for', None) == last:
+                return int(getattr(self, '_proactive_ignored', 0) or 0)
+            now = float(now if now is not None else time.time())
+            if (now - float(last)) < float(getattr(self, 'AUTONOMOUS_IGNORE_GRACE', 300.0)):
+                return int(getattr(self, '_proactive_ignored', 0) or 0)
+            self._proactive_settled_for = last
+            if getattr(self, '_proactive_pending', False):
+                self._proactive_ignored = int(getattr(self, '_proactive_ignored', 0) or 0) + 1
+            self._proactive_pending = False
+            return int(getattr(self, '_proactive_ignored', 0) or 0)
+        except Exception as e:
+            _log.debug("main 防御性异常（已忽略）: %s", e)
+            return 0
+
+    def _open_loop_question(self, now=None):
+        """第247轮（借鉴 Lysmor initiative_engine.derive_open_loop）：未完成的话题。
+
+        他上一句问出去、对方还没回（`dialogue_ui.get_ai_history()` 最后一条是
+        assistant 且以问号收尾）⇒ 返回那句问话（≤60 字）；否则 ''。
+        太久（`AUTONOMOUS_OPEN_LOOP_MAX_AGE`）不算 —— 早就翻篇了，不能隔夜追着问。
+        """
+        try:
+            dui = getattr(self, 'dialogue_ui', None)
+            hist = dui.get_ai_history() if dui is not None else None
+            if not hist:
+                return ''
+            _role, _text = hist[-1][0], hist[-1][1]
+            if _role != 'assistant':
+                return ''
+            s = str(_text or '').strip()
+            if not s or s[-1] not in ('？', '?'):
+                return ''
+            now = float(now if now is not None else time.time())
+            _at = float(getattr(dui, '_last_activity', 0.0) or 0.0)
+            if _at and (now - _at) > float(getattr(self, 'AUTONOMOUS_OPEN_LOOP_MAX_AGE', 21600.0)):
+                return ''
+            return s[:60]
+        except Exception as e:
+            _log.debug("main 防御性异常（已忽略）: %s", e)
+            return ''
+
+    def _maybe_recall_nudge(self, now=None):
+        """第247轮（借鉴 Lysmor recall._maybe_nudge）：主动开口时「忽然想起」一件重要的事。
+
+        从关键记忆里挑一条 `salience >= AUTONOMOUS_NUDGE_MIN_SALIENCE`、不是内在活动、
+        没被取代、最久没被"忽然想起"过的；冷却期外才挑，挑中就记 `nudged_at`。
+        没有就返回 ''（宁可不提，不硬编）。
+        """
+        try:
+            now = float(now if now is not None else time.time())
+            if (now - float(getattr(self, '_last_recall_nudge_time', 0.0) or 0.0)) < float(
+                    getattr(self, 'AUTONOMOUS_NUDGE_COOLDOWN', 1800.0)):
+                return ''
+            ms = getattr(self, 'memory_system', None)
+            keys = getattr(ms, 'keys', None) if ms is not None else None
+            if not keys:
+                return ''
+            _floor = float(getattr(self, 'AUTONOMOUS_NUDGE_MIN_SALIENCE', 0.8))
+            best, best_key = None, None
+            for k in keys:
+                try:
+                    if str(k.get('kind')) == 'inner' or k.get('superseded'):
+                        continue
+                    _sal = float(k.get('salience', 0.0) or 0.0)
+                    if _sal < _floor:
+                        continue
+                    # 先"最久没被忽然想起过"（没想过 = 0 排最前），再按显著度轮换
+                    _rank = (float(k.get('nudged_at') or 0.0), -_sal,
+                             float(k.get('t') or 0.0))
+                    if best_key is None or _rank < best_key:
+                        best, best_key = k, _rank
+                except Exception:
+                    continue
+            if best is None:
+                return ''
+            self._last_recall_nudge_time = now
+            best['nudged_at'] = now
+            try:
+                ms.autosave()
+            except Exception as e:
+                _log.debug("main 防御性异常（已忽略）: %s", e)
+            return str(best.get('text') or '')[:40]
+        except Exception as e:
+            _log.debug("main 防御性异常（已忽略）: %s", e)
+            return ''
+
     def _can_speak_now(self):
         """此刻开口是否"合时宜"（硬条件，与频率无关）。"""
         try:
@@ -17033,9 +17182,44 @@ class RalseiPet(QMainWindow):
                 return False
         except Exception as e:
             _log.debug("main 防御性异常（已忽略）: %s", e)
+        now = time.time()
+        # ★ 第247轮：安静时段（本地小时）不主动开口
+        try:
+            _hr = int(time.localtime(now).tm_hour)
+            _qs = int(getattr(self, 'AUTONOMOUS_QUIET_START', 23))
+            _qe = int(getattr(self, 'AUTONOMOUS_QUIET_END', 8))
+            if _qs != _qe:
+                # 跨零点（23→8）：≥23 或 <8；不跨零点：[_qs, _qe)
+                _quiet = ((_hr >= _qs or _hr < _qe) if _qs > _qe
+                          else (_qs <= _hr < _qe))
+                if _quiet:
+                    return False
+        except Exception as e:
+            _log.debug("main 防御性异常（已忽略）: %s", e)
+        # ★ 第247轮：用户刚活跃（发过话 / 点过他）⇒ 让位
+        _ua = getattr(self, '_last_user_active_time', None)
+        if _ua is not None and (now - float(_ua)) < float(
+                getattr(self, 'AUTONOMOUS_USER_ACTIVE_GAP', 300.0)):
+            return False
+        # ★ 第247轮：结算上一次主动开口的结果（没回 ⇒ 连续忽略 +1 ⇒ 间隔翻倍）
+        #   （轻宿主桩没有这两个方法 ⇒ getattr 兜底，老夹具零改动也能跑）
+        _settle = getattr(self, '_note_proactive_outcome', None)
+        if callable(_settle):
+            _settle(now)
+        # ★ 第247轮：每日上限（本地日期）
+        _cnt = getattr(self, '_autonomous_daily_count', None)
+        if callable(_cnt) and _cnt(now) >= int(
+                getattr(self, 'AUTONOMOUS_MAX_PER_DAY', 6)):
+            return False
         last = getattr(self, '_last_autonomous_speech_time', None)
         interval = float(getattr(self, 'AUTONOMOUS_SPEECH_MIN_INTERVAL', 600.0))
-        if last is not None and (time.time() - last) < interval:
+        _ign = int(getattr(self, '_proactive_ignored', 0) or 0)
+        try:
+            _mult = min(float(getattr(self, 'AUTONOMOUS_IGNORE_MAX_MULT', 8.0)),
+                        float(getattr(self, 'AUTONOMOUS_IGNORE_MULT', 2.0)) ** _ign)
+        except Exception:
+            _mult = 1.0
+        if last is not None and (now - last) < interval * _mult:
             return False
         return True
 
@@ -17059,6 +17243,9 @@ class RalseiPet(QMainWindow):
         # 立即计时：无论 AI 是否返回，都不应该在 10 分钟内再试，避免请求风暴
         if not user_requested:
             self._last_autonomous_speech_time = time.time()
+            _bump = getattr(self, '_autonomous_daily_count', None)
+            if callable(_bump):
+                _bump(bump=True)
         _log.debug(f"[自主对话] 触发（reason={reason}, user_requested={user_requested}）")
 
         if user_requested:
@@ -17076,9 +17263,23 @@ class RalseiPet(QMainWindow):
                 "可以带一点不甘心，别解释原因，别说教。只输出这一句话。）"
             )
         else:
+            # ★ 第247轮：有未完成话题（上一句问出去还没被回）就接着问；否则看有没有
+            #   值得"忽然想起"的重要记忆。两者都没有 ⇒ 与旧版逐字相同。
+            _hint = ''
+            _oq_fn = getattr(self, '_open_loop_question', None)
+            _oq = _oq_fn() if callable(_oq_fn) else ''
+            if _oq:
+                _hint = ("（你上一句问的是「%s」，对方还没回你。可以顺着这个问题轻轻接一句，"
+                         "或者换个说法再问问。）" % _oq)
+            else:
+                _nd_fn = getattr(self, '_maybe_recall_nudge', None)
+                _nd = _nd_fn() if callable(_nd_fn) else ''
+                if _nd:
+                    _hint = ("（你忽然想起：%s 如果自然的话可以提一句，别生硬复述。）" % _nd)
             prompt = (
                 "（对方有一阵子没说话了。你可以主动开口，简短地说一句话——"
                 "问问他好不好、说说你此刻的小心情，或者随口闲聊都行。"
+                + _hint +
                 "只输出这一句话，不要说别的；如果实在没什么想说的，就只回复一个「。」）"
             )
 
@@ -17151,6 +17352,9 @@ class RalseiPet(QMainWindow):
                 dui.add_dialogue("ralsei", text, face)
                 dui.show_dialogue()
                 self.last_interaction_time = time.time()
+                if not user_requested:
+                    # ★ 第247轮：记下"这次主动开口在等对方回应"（闸门结算被忽略退避）
+                    self._proactive_pending = True
             except Exception as e:
                 _log.warning(f"[自主对话] 显示失败: {e}")
 
@@ -17761,6 +17965,8 @@ class RalseiPet(QMainWindow):
 
                 # 更新互动时间
                 self.last_interaction_time = time.time()
+                # ★ 第247轮：用户点过他 ⇒ 主动开口退避清零、5 分钟内让位
+                self.note_user_active()
 
                 # ★★ 手势判定交给 tracker（第75轮 B3）。
                 # 注意 `handle_press` 只记录"按下了哪里"、**不产生事件** ——

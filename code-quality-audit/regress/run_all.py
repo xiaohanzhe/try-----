@@ -6756,6 +6756,28 @@ SUITES = [
                 '★ K 自检 4：memory_system.py 无 BOM · 判据名无重复 · 条数固定 34（在自身追加前评估 = 34，总 36）· 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check247',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第247轮-Lysmor借鉴主动开口节律', '_tools', 'check247.py'),
+        'offscreen': False,
+        'desc': '第247轮：**Lysmor 非记忆可借鉴点 —— 主动开口节律**（用户 2027-01-02「除了记忆方面还有其他能参考的也放进来就好」；'
+                'AGPL-3.0/已归档，只借思路不抄代码；对应 initiative_chat_policy / proactive_outcome / derive_open_loop / recall._maybe_nudge）。'
+                'A 常量 3：安静时段 23→8 · 每日 6 次/活跃让位 300s/忽略宽限 300s · 退避 ×2 封顶 ×8/open-loop 6h/nudge 0.8/1800s · '
+                'B 安静时段 6（假时钟：23/3/7 拦下，8/14/22 放行）· '
+                'C 每日上限 3（同日第 7 次拦下 · 跨天清零 · AST：bump=True 在 not user_requested 内）· '
+                'D 用户刚活跃让位 3（note_user_active 后 100s 拦、301s 放、无记录放行）· '
+                'E 被忽略退避 11（宽限期内不结算 · 宽限后没回 ignored+1 且 ×2 · T+1199 拦/T+1201 放 · '
+                '回过话清零且 T+601 放 · 连续 2 次 ×4 · 封顶 ×8 · 结算幂等）· '
+                'F 未完成话题 7（assistant 问句收尾取回 · user 收尾/无问号/过期空串 三条负控制 · 超 60 字截断 · '
+                'timer prompt 带「你上一句问的是」· 无 open-loop 且无 nudge 时 prompt 与旧版逐字相同）· '
+                'G 「忽然想起」nudge 5（挑最高 salience 合条件 key 跳 inner/superseded/低显著度 · 记 nudged_at+autosave · '
+                '冷却内不给 · 冷却后轮换下一条 · timer prompt 带「你忽然想起：」）· '
+                'H 接线 6（AST：闸门调结算/计数/常量 · _on_reply pending 在 not user_requested 内 · 点击他调 note_user_active · '
+                'dialogue_ui._note_memory 探测 note_user_active · 行为级 user 调 / ralsei 不调）· '
+                '★ K 自检 4：main.py / dialogue_ui.py 无 BOM · 判据名无重复 · 条数固定 46（在自身追加前评估 = 46，总 48）· 零外部盘。'
+                '零网络、零外部盘；只 import main（offscreen 环境变量），不构造 QApplication / RalseiPet。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

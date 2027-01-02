@@ -119,6 +119,10 @@ class FakeDialogueUI:
 def make_speech_stub(api_enabled=True, reply="  你好呀，主人在忙什么呢？  "):
     o = types.SimpleNamespace()
     o.AUTONOMOUS_SPEECH_MIN_INTERVAL = 600.0
+    # ★ 第247轮：主动开口闸门新增"安静时段（本地 23–8）"⇒ 夹具把起止设成相等（=不启用），
+    #   否则这组 10 分钟闸门判据在夜里跑会假红。判据口径不变，只是去掉墙钟依赖。
+    o.AUTONOMOUS_QUIET_START = 0
+    o.AUTONOMOUS_QUIET_END = 0
     o.is_sleeping = False
     o.game_state = {"is_playing": False}
     o.is_falling = o.is_recovering = o.is_splat = False

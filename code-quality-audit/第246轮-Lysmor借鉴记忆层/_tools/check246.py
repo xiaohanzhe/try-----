@@ -191,7 +191,7 @@ def t_behavior():
     txt = ms3.recall_text('找人说话', limit=3)
     check('D6 推断片段渲染带"是猜的"尾注',
           '（这句是猜的，不一定准）' in txt,
-          txt.splitlines()[-1] if txt else '')
+          '含尾注=%s' % ('（这句是猜的，不一定准）' in txt))
     ms4 = new_ms('D4')
     ms4.remember_key('user_told', '我总是早起', importance=0.9)
     ms4.add_fragment('昨天我没早起', who='user', now=now - 10)
@@ -199,14 +199,14 @@ def t_behavior():
     txt2 = ms4.recall_text('早起', limit=3)
     check('D7 被挑战过的主张渲染带"后来好像不是这样了"',
           '（不过后来好像不是这样了）' in txt2,
-          [ln for ln in txt2.splitlines() if '早起' in ln][:1])
+          '含尾注=%s' % ('（不过后来好像不是这样了）' in txt2))
     ms5 = new_ms('D5')
     ms5.add_fragment('我们去公园散步了', who='user', now=now - 30)
     txt3 = ms5.recall_text('公园', limit=3)
     check('D8 负控制：普通片段渲染不带任何尾注',
           '说过「' in txt3 and '（这句是猜的' not in txt3
           and '后来好像不是' not in txt3,
-          txt3.splitlines()[-1] if txt3 else '')
+          '含说过=%s' % ('说过「' in txt3))
 
 
 # ============================================================ E 归档不删
@@ -229,7 +229,7 @@ def t_archive():
     check('E2 归档片段不再被召回（日摘要梗概不算，负控制）',
           not any((not h.get('is_digest'))
                   and '碎碎念' in str(h.get('text') or '') for h in hits),
-          [(h.get('is_digest'), str(h.get('text'))[:14]) for h in hits])
+          'is_digest=%s' % [bool(h.get('is_digest')) for h in hits])
     ms.save_memory()
     ms2 = MS.MemorySystem(_P(), memory_dir=ms.memory_dir)
     check('E3 落盘再读回：archive 保留、stats 计数一致',

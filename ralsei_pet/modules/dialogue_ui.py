@@ -1818,6 +1818,15 @@ class DialogueUI(QWidget):
             **所有**括号旁白；拿它拆记忆，会把外在表现一起吞掉（§201.4 明写
             「动作/动画＝外在表现（→旁白）」，旁白是应该说出口的）。
         """
+        if speaker == 'user':
+            # ★ 第247轮（借鉴 Lysmor proactive_outcome）：用户真的发话了 ⇒ 告诉 main
+            #   （主动开口的"被忽略退避"清零；`note_user_active` 由 main.RalseiPet 提供）
+            try:
+                _note_active = getattr(self.parent, 'note_user_active', None)
+                if callable(_note_active):
+                    _note_active()
+            except Exception as e:
+                _log.debug("dialogue_ui 防御性异常（已忽略）: %s", e)
         try:
             ms = getattr(self.parent, 'memory_system', None)
             if ms is None or not callable(getattr(ms, 'add_fragment', None)):
