@@ -30,6 +30,10 @@ for _p_early in (_project_root_early, _modules_dir_early):
 import random
 import math
 import statistics
+# ★★★ 第243轮（全量审查 · 高）：模块级补 `import json`。`_scene_label_map()` 里
+#   `json.load(fh)` 用了模块级从未导入的 json ⇒ NameError 被 except 吞掉、缓存成 `{}`
+#   且再也不重试 ⇒ 场景标签 / `_scene_rooms()` / `_activity_places()` 恒空。
+import json
 from PyQt5.QtWidgets import QApplication, QMainWindow, QLabel, QMessageBox
 from PyQt5.QtGui import (QPainter, QBrush, QColor, QCursor, QTransform,
                          QPixmap, QBitmap, QRegion, QImage)
@@ -2849,7 +2853,10 @@ class RalseiPet(QMainWindow):
         if poss is None:
             return None
         try:
-            scene = self.__dict__.get('current_scene')
+            # ★ 第243轮（全量审查 · 高）：`world_of_scene` 只认 `SceneState` 或 dict ——
+            #   `current_scene` 是**字符串**（场景 id），传进去恒返回 None（速度表退回
+            #   HERO_SPEED_PX：暗世界 4 / 奔跑 4~9 全失效）。改传 `_scene_state`。
+            scene = self.__dict__.get('_scene_state')
             world = scene_system_mod.world_of_scene(scene) if scene else None
             return poss.set_world(world)
         except Exception as e:
@@ -4477,7 +4484,13 @@ class RalseiPet(QMainWindow):
                     self.npc_bonds.meet(npc_id, _others[0])
         except Exception as e:
             _log.debug('NPC 传话异常（已忽略）: %s', e)
-        self._npc_talking = npc_id
+        # ★ 第243轮（全量审查 · 高）：「正在跟谁说话」只在**用户真的对他说了话**
+        #   （text 非空 = `@某人 内容`）时才记。原来连自主开口（`_npc_life_speak_main`）
+        #   和 Z 交互搭话（text=''）都写它 ⇒ 第一次 NPC 开口后 `_npc_talking` 永远挂着
+        #   （全仓没有清零点）：`_npc_life_gate` 恒 False ⇒ NPC 自主开口整场停摆；
+        #   差事解析还会把用户当成仍在跟那个 NPC 说话（派活 / 回执串味）。
+        if text:
+            self._npc_talking = npc_id
         if npc_id not in self._npc_invited:
             self._npc_invited.append(npc_id)
         # 模型不可用 ⇒ **明确拒绝**（返回 False），而不是"发了一个不会回来的请求"。
@@ -6187,6 +6200,13 @@ class RalseiPet(QMainWindow):
             nonlocal _text
             if isinstance(r, str) and r.strip():
                 _text = r.strip()
+                # ★ 第243轮（全量审查 · 高）：模型回复原来只写进局部 `_text` 就再也没
+                #   读过 —— 用户屏幕上永远看不到这句（只进了他的记忆）。走 NPC 台词
+                #   唯一出口 `_npc_say_line` 显示（与 `_npc_life_speak_plain` 同一条）。
+                try:
+                    self._npc_say_line(speaker, _text)
+                except Exception as e:
+                    _log.debug('主线开口显示异常（已忽略）: %s', e)
 
         try:
             sent = self.npc_speak(speaker, '', _on_reply)
@@ -6205,16 +6225,8 @@ class RalseiPet(QMainWindow):
                 self._npc_face_pair(speaker, others[0])
             except Exception as e:
                 _log.debug('NPC 说话转向异常（已忽略）: %s', e)
-        if others and self.npc_memory is not None:
-            try:
-                npc_life_mod.transmit(self.npc_memory, speaker, others[0])
-            except Exception as e:
-                _log.debug('传话 %s → %s 异常（已忽略）: %s', speaker, others[0], e)
-            if self.npc_bonds is not None:
-                try:
-                    self.npc_bonds.meet(speaker, others[0])
-                except Exception:
-                    pass
+        # ★ 第243轮：转告（transmit）与结对记账（meet）**已经在 `npc_speak` 里做过一次**
+        #   —— 这里原来又调一遍 ⇒ 同一段记忆被复制两次、meet 也 +两次。只留那一处。
         loop.finish(now, speaker)
         return [speaker]
 
@@ -8882,7 +8894,8 @@ class RalseiPet(QMainWindow):
           不另判一遍，否则"暗世界里射线没加长、速度却按暗世界算"。
         """
         try:
-            w = scene_system_mod.world_of_scene(getattr(self, 'current_scene', None))
+            # ★ 第243轮：同上 —— 传 `_scene_state`（SceneState），不是 `current_scene` 字符串。
+            w = scene_system_mod.world_of_scene(self.__dict__.get('_scene_state'))
             if w == 'dark':
                 return npc_interact_mod.DARKZONE_DARK
         except Exception as e:
@@ -18330,7 +18343,14 @@ class RalseiPet(QMainWindow):
         # 第十八轮：options（对话采样参数）同样没有控件，一并按现有值保留 ——
         # 否则用户点一次"保存配置"就会把 temperature 悄悄打回旧行为。
         _cur_cfg = getattr(self, 'api_config', None) or {}
-        api_config = {
+        # ★★★ 第243轮（全量审查 · 中）：以**现有配置为底**再覆盖对话框字段。
+        #   原实现从零拼一个 dict 直接 `self.api_config = api_config` ⇒ 对话框里没有
+        #   控件的键（`stream` / `event_speech` / `keep_alive` / `keep_warm` /
+        #   `keep_warm_poll` / `headers`）在**内存快照**里被丢掉：点一次保存 ⇒
+        #   保温看门狗被 `_sync_warm_keeper` 停掉且不再启动（keep_alive 变空串）、
+        #   手设的 stream:false 被当缺省 True 重新打开。
+        api_config = dict(_cur_cfg)
+        api_config.update({
             'enabled': self.api_enabled_checkbox.isChecked(),
             'api_key': self.api_key_input.text(),
             'base_url': self.base_url_input.text(),
@@ -18341,7 +18361,7 @@ class RalseiPet(QMainWindow):
             'max_retries': _cur_cfg.get('max_retries', 3),
             'retry_delay': _cur_cfg.get('retry_delay', 1.0),
             'options': _cur_cfg.get('options', {'temperature': 0.85, 'max_tokens': 256})
-        }
+        })
         
         # 保存API配置
         self.config_manager.update_api_config(api_config)
@@ -19183,6 +19203,8 @@ class RalseiPet(QMainWindow):
                 self._last_user_chat_ts = time.time()
             except Exception as e:
                 _log.debug("main 防御性异常（已忽略）: %s", e)
+            # ★ 第243轮：用户又跟 Ralsei 说话了 ⇒「正在跟某个 NPC 说话」作废。
+            self._npc_talking = None
         if not self.api_enabled:
             try:
                 on_reply(None)
@@ -20426,6 +20448,10 @@ class RalseiPet(QMainWindow):
         # ★★ 第190轮续：两个出口共用**同一份状态**，取走任一个都要把另一个也清掉，
         #   否则"先取了情绪、片段还挂着"⇒ 下一句凭空多出一条上一句的旁白。
         self._pending_paren_acts = []
+        # ★ 第243轮（全量审查 · 中）：内在活动（`_pending_inner_acts`）也归这一句 ——
+        #   显示层取走这一句的括号料时一并消费掉，否则残留到下一句：
+        #   之后任何 `_event_say` 罐头/instant 台词都会先停 420~900ms + 播 look_up。
+        self._pending_inner_acts = []
         return v
 
     def pop_pending_paren_acts(self):
@@ -20440,6 +20466,8 @@ class RalseiPet(QMainWindow):
         v = getattr(self, '_pending_paren_acts', None)
         self._pending_paren_acts = []
         self._pending_face_emotion = None
+        # ★ 第243轮：内在活动同属这一句，一并消费（见 pop_pending_face_emotion 注释）。
+        self._pending_inner_acts = []
         return list(v or [])
 
     def peek_pending_paren_acts(self):
@@ -21612,6 +21640,9 @@ class RalseiPet(QMainWindow):
                 self._bounce_params['bounce_count'] = self._bounce_params['max_bounces']
                 self._bounce_timer.stop()
                 delattr(self, '_bounce_params')
+                # ★ 第243轮（全量审查 · 低）：最后一帧触地也要**落到地面**再收工 ——
+                #   原来直接 return 跳过了下面的 self.move ⇒ 弹完停在上一帧（悬空十几像素）。
+                self.move(start_pos.x(), new_y)
                 return
         
         # 移动到新位置
@@ -22555,6 +22586,70 @@ def install_crash_guard():
     return _hook
 
 
+def _pid_alive(pid):
+    """进程是否还活着（Windows 安全版 —— **绝不能用 `os.kill(pid, 0)`**）。
+
+    ★ 第243轮（全量审查 · 高）：Windows 上 `os.kill(pid, sig)` 除 Ctrl+C/Break 外
+      一律 `TerminateProcess(handle, sig)` —— `sig=0` 会**杀掉**那个进程。
+      这里用 `kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION)` +
+      `GetExitCodeProcess == STILL_ACTIVE(259)` 判活；`OpenProcess` 失败时：
+      ERROR_ACCESS_DENIED(5) ⇒ 进程存在但没权限（当活着）；其它 ⇒ 不存在。
+      判活本身异常 ⇒ 当作**残留**（False），宁可让新实例起来也不误杀。
+    """
+    try:
+        pid = int(pid)
+    except Exception:                                 # noqa: BLE001
+        return False
+    if pid <= 0:
+        return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+        k32 = ctypes.windll.kernel32
+        k32.OpenProcess.restype = wintypes.HANDLE
+        k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        k32.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+        k32.CloseHandle.argtypes = [wintypes.HANDLE]
+        h = k32.OpenProcess(0x1000, False, pid)       # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            err = ctypes.GetLastError()
+            return err == 5                           # ERROR_ACCESS_DENIED ⇒ 进程在
+        try:
+            code = wintypes.DWORD()
+            ok = k32.GetExitCodeProcess(h, ctypes.byref(code))
+            return bool(ok) and int(code.value) == 259  # STILL_ACTIVE
+        finally:
+            k32.CloseHandle(h)
+    except Exception as e:                            # noqa: BLE001
+        _log.debug("pid 判活异常（按残留锁处理）: %s", e)
+        return False
+
+
+def _notify_already_running():
+    """「已经在运行中」提示 —— **不依赖 Qt**（这里 `QApplication` 还没创建）。
+
+    ★ 第243轮（全量审查 · 高）：原来两处直接 `QMessageBox.warning(...)`，而
+      `__main__` 是先 `check_single_instance()` 再 `QApplication(sys.argv)` ⇒
+      第二次启动必走这里 ⇒ Qt5 qFatal abort（用户看不到提示，崩溃日志也还没装）。
+      Windows 上用 `user32.MessageBoxW`；其它平台或异常时，有 QApplication 才用 Qt。
+    """
+    msg = "Ralsei Pet 已经在运行中！"
+    title = "提示"
+    try:
+        if os.name == 'nt':
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, msg, title, 0x40)
+            return
+    except Exception as e:                            # noqa: BLE001
+        _log.debug("MessageBoxW 提示失败（已忽略）: %s", e)
+    try:
+        from PyQt5.QtWidgets import QApplication, QMessageBox
+        if QApplication.instance() is not None:
+            QMessageBox.warning(None, title, msg)
+    except Exception:                                 # noqa: BLE001
+        pass
+
+
 def check_single_instance():
     """
     单实例检查 — 确保同时只有一个 Ralsei Pet 在运行。
@@ -22580,7 +22675,10 @@ def check_single_instance():
             _log.warning("单实例检查失败，Ralsei Pet 已经在运行中了！")
             _log.debug(" Ralsei 是独一无二的哦~")
             win32api.CloseHandle(mutex)
-            QMessageBox.warning(None, "提示", "Ralsei Pet 已经在运行中！")
+            # ★ 第243轮（全量审查 · 高）：这里 `QApplication` 还没创建（`__main__` 里
+            #   先调 `check_single_instance()` 再 `QApplication(sys.argv)`）——
+            #   Qt5 无 QApplication 时构造 QWidget 直接 qFatal abort，用户连提示都看不到。
+            _notify_already_running()
             sys.exit(0)
         else:
             _log.debug("单实例检查通过，互斥量已创建")
@@ -22620,14 +22718,16 @@ def check_single_instance():
             with open(lock_file_path, 'r') as lock_file:
                 pid = int(lock_file.read().strip())
             # 检查进程是否还活着
-            try:
-                os.kill(pid, 0)
+            # ★★★ 第243轮（全量审查 · 高）：**Windows 上 `os.kill(pid, 0)` 不是探测** ——
+            #   Python 文档：Windows 下除 CTRL_C_EVENT / CTRL_BREAK_EVENT 外一律
+            #   TerminateProcess(handle, sig)。sig=0 会把正在运行的实例**直接杀掉**
+            #   （退出码 0、不抛 OSError），然后本进程又 sys.exit(0) ⇒ 两个都没了；
+            #   若 PID 被系统复用给别的进程，杀掉的就是无关进程。
+            #   改用 kernel32.OpenProcess + GetExitCodeProcess 判活（ctypes，无新依赖）。
+            if _pid_alive(pid):
                 _log.debug("Ralsei Pet 已经在运行中了哦！")
-                QMessageBox.warning(None, "提示", "Ralsei Pet 已经在运行中！")
+                _notify_already_running()
                 sys.exit(0)
-            except OSError:
-                # 进程不存在了，锁文件是残留的
-                pass
         except (ValueError, OSError):
             pass
 

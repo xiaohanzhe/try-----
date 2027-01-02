@@ -6682,6 +6682,24 @@ SUITES = [
                 '★ C 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 13（在自身追加前评估 = 13，总 15）· 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check243',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第243轮-全量审查修复', '_tools', 'check243.py'),
+        'offscreen': False,
+        'desc': '第243轮：**全量审查后的第一批 bug 修复**（4 个只读审查子代理通读 main.py + modules，本批全在 main.py）。'
+                'A 模块级补 import json（_scene_label_map 的 json.load 原抛 NameError 被吞 ⇒ 场景标签恒空；真跑读出索引）· '
+                'B _npc_talking 只在用户真的对 NPC 说话（text 非空）时写、跟 Ralsei 说话时清（原来首次 NPC 开口后永久锁死自主开口）· '
+                'C world_of_scene 传 _scene_state 而不是 current_scene 字符串（恒 None；负控制：对字符串确实返回 None）· '
+                'D _npc_life_speak_main 的回复走 _npc_say_line 显示（原来只写局部变量、屏幕看不到）、删掉重复 transmit/meet（行为：真跑一次）· '
+                'E 单实例：os.kill(pid,0) 在 Windows 上是 TerminateProcess ⇒ 换 _pid_alive（ctypes OpenProcess+GetExitCodeProcess）；'
+                'QMessageBox（QApplication 还没建 ⇒ qFatal）换 _notify_already_running（user32.MessageBoxW）· '
+                'F save_config 以现有 api_config 为底合并（不再丢 stream/keep_alive/headers 等）· '
+                'G pop_pending_face_emotion / pop_pending_paren_acts 一并清 _pending_inner_acts · '
+                'H update_bounce 最后一帧触地也 move 到地面（行为：真跑一次）。'
+                '★ I 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 28（在自身追加前评估 = 28，总 30）· 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')
