@@ -581,13 +581,13 @@
       "exit": 0,
       "fail": 0,
       "pass": 28,
-      "sha256": "c1b852cb409207b02d2f04f0edd19ab494cdc4aa3edfea7774d06b19bef942d2"
+      "sha256": "f51afe6b2572b9d7e9fb0ded4514412b25ae044837158418d23468f0c7b0bbcf"
     },
     "check195": {
       "exit": 0,
       "fail": 0,
       "pass": 23,
-      "sha256": "8be426c4cf34af50d7e8098d54c4d2ccf1944c99cc04fbdf398db19b07cd7102"
+      "sha256": "4961fb26a763f187aca21387eafa3b5019a73f671270713e343dea2c9cb418ab"
     },
     "check196": {
       "exit": 0,
@@ -647,7 +647,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 38,
-      "sha256": "73d126283a589c2b3e9d5a66d5eb1bd83613ec1378b289a3037487fe6ecb1c44"
+      "sha256": "3f502b195db725851f64208b258095d57bf0df6366f6c0d61f65be037a2c00d2"
     },
     "check228": {
       "exit": 0,
@@ -756,6 +756,12 @@
       "fail": 0,
       "pass": 26,
       "sha256": "27a05f3bfd11493115a9fd7cc5c9d57544c433688cef9f73776b79fbc2afd02a"
+    },
+    "check246": {
+      "exit": 0,
+      "fail": 0,
+      "pass": 36,
+      "sha256": "ec949cd6b168417ccb5e92f72ba3a20084fb312e00cd4a643a13a0e75f6cf335"
     },
     "check67": {
       "exit": 0,
@@ -1163,7 +1169,7 @@
       "exit": 0,
       "fail": 0,
       "pass": 16,
-      "sha256": "1bc5ba4b1c3ede2576016df0ccc84c58cbed2c7f9824dd4d30f6193223f42b93"
+      "sha256": "ca09e6d3604a2815a0bf075fea4712606a70a5a72a42c6408362dee8b1a2588b"
     },
     "round6_verify": {
       "exit": 0,

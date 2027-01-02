@@ -6736,6 +6736,26 @@ SUITES = [
                 '★ K 自检 4：改过的 6 个文件无 BOM · 判据名无重复 · 条数固定 24（在自身追加前评估 = 24，总 26）· 零外部盘。'
                 '零网络、零外部盘。',
     },
+    {
+        'id': 'check246',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第246轮-Lysmor借鉴记忆层', '_tools', 'check246.py'),
+        'offscreen': False,
+        'desc': '第246轮：**借鉴 Lysmor（AGPL-3.0/已归档，只借思路不抄代码）的记忆层升级**。'
+                'A 元记忆 classify_claim：事实 fact 0.90 / 偏好 preference 0.80 / 推断 inference 0.55'
+                '（带"说不清/记不清"→0.45），纯规则、老记忆无字段按 fact/1.0 不惩罚 · '
+                'B 写入落字段：add_fragment 与 remember_key（非 inner）落 claim_type/confidence，inner 保持原形状 · '
+                'C 冲突护栏纯函数 claim_kind / _claim_polarity / _claim_subject / claim_conflict：'
+                '主张vs主张（同主题反极性）→ supersede · 否定事件vs肯定主张 → tension（不改写）· '
+                '事件vs事件永不冲突 · 不同主题/同极性不冲突（负控制）· "不错/特别"不算否定 · '
+                'D 行为级：新主张取代旧片段+旧关键记忆（superseded/superseded_by）· 被取代的不再被想起 · '
+                '1 条否定事件只记张力、第 2 条才 challenged（置信度 ×0.6）· 渲染：推断带"（这句是猜的，不一定准）"、'
+                '被挑战主张带"（不过后来好像不是这样了）"、普通片段不带尾注（负控制）· '
+                'E 归档不删：forget_cycle 忘掉的片段进 archive（archived_at/archive_reason）· 不再被召回（日摘要梗概除外）· '
+                '落盘读回保留 + stats 计数 · reset_all 连归档一起清 · 超 MAX_ARCHIVE 丢最旧 · 硬上限溢出也归档（overflow）。'
+                '★ K 自检 4：memory_system.py 无 BOM · 判据名无重复 · 条数固定 34（在自身追加前评估 = 34，总 36）· 零外部盘。'
+                '零网络、零 Qt 构造、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

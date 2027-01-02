@@ -140,6 +140,30 @@ class MemorySystem:
     RERANK_OVERLAP = 0.6           # 重排去重：关键词 Jaccard 重叠 ≥ 此值视为"说的是同一件事"
     RERANK_MAX_PER_DAY = 3         # 重排去重：同一天最多留几条（防一次性刷屏；默认不卡死 limit=3）
 
+    # ---- 第246轮（借鉴 Lysmor 的 memory_claim / persona_guard）：元记忆 + 冲突护栏 + 归档 ----
+    #   ① 元记忆：同一句话，「事实 / 偏好 / 推断」的可信度不一样 —— 推断是"猜的"，
+    #      召回渲染时必须带"是猜的"口径，不能把猜的当成对方说过的原话复述。
+    CLAIM_TYPES = ('fact', 'preference', 'inference')
+    CLAIM_INFERENCE_CUES = ('大概', '可能', '应该', '似乎', '好像', '估计', '想必', '看来',
+                            '感觉', '恐怕', '说不定', '也许', '或许', '猜', '推测', '多半',
+                            '八成', '像是', '有点像')
+    CLAIM_PREFERENCE_CUES = ('喜欢', '爱喝', '爱吃', '讨厌', '偏爱', '习惯了', '最怕',
+                             '受不了', '合胃口', '爱听', '爱玩', '最爱')
+    CLAIM_UNCERTAIN_CUES = ('说不清', '没明说', '不确定', '好像没', '记不清')
+    #   ② 冲突护栏：主张（总是/从来/再也不… 或 偏好）才可能互相取代；事件永不改写主张，
+    #      否定事件只记「张力」，同一主张攒够 2 条才标 challenged（置信度 ×0.6）。
+    CLAIM_MARKERS = ('总是', '从来', '永远', '再也不', '老是', '不会', '一直', '每次',
+                     '都是', '从没', '从不')
+    CLAIM_NEG_RE = re.compile(u'(不|没|别|讨厌|受不了|从不|从没|再也不)')
+    CLAIM_STOP_WORDS = ('喜欢', '讨厌', '最爱', '爱喝', '爱吃', '爱听', '爱玩', '不爱',
+                        '总是', '从来', '永远', '再也不', '再也', '老是', '不会', '一直',
+                        '每次', '都是', '从没', '从不', '觉得', '感觉', '有点', '其实',
+                        '真的', '很', '太', '最', '不', '没', '别')
+    CLAIM_CHALLENGE_AT = 2         # ≥2 条否定事件才挑战一条主张
+    CLAIM_TENSION_MAX = 6          # 一条主张最多记几条张力证据
+    #   ③ 归档不删：忘掉的片段移进 archive（不参与召回/索引，可追溯），超上限才丢最旧的
+    MAX_ARCHIVE = 200
+
     def __init__(self, parent, memory_dir=None):
         self.parent = parent
 
@@ -221,6 +245,7 @@ class MemorySystem:
         self.fragments = []        # 日常小片段（episodic）
         self.keys = []             # 关键记忆（永不主动遗忘）
         self.digests = {}          # 'YYYY-MM-DD' -> 那天的印象摘要
+        self.archive = []          # 第246轮：被忘掉的片段归档（不参与召回，可追溯）
         # 关联图（第十轮）：分层边 + hub 惩罚 + PPR + 路径打分。
         # `self.assoc` 是**属性**，始终指向图里的边字典，落盘格式即 `{词: {邻词: 边记录}}`。
         self._graph = MemoryGraph() if MemoryGraph is not None else None
@@ -542,6 +567,7 @@ class MemorySystem:
         self.fragments = list(getattr(self, 'fragments', []) or [])
         self.keys = list(getattr(self, 'keys', []) or [])
         self.digests = dict(getattr(self, 'digests', {}) or {})
+        self.archive = list(getattr(self, 'archive', []) or [])
         self.assoc = dict(getattr(self, 'assoc', {}) or {})
         self._next_id = int(getattr(self, '_next_id', 1) or 1)
 
@@ -574,6 +600,9 @@ class MemorySystem:
                      if isinstance(k, dict) and 'text' in k]
         _dg = data.get('digests') or {}
         self.digests = {str(k): str(v) for k, v in _dg.items()} if isinstance(_dg, dict) else {}
+        # 第246轮：归档（老文件没有这个键 ⇒ 空列表）
+        self.archive = [f for f in (data.get('archive') or [])
+                        if isinstance(f, dict) and 'text' in f]
         _as = data.get('assoc') or {}
         self.assoc = {str(k): dict(v) for k, v in _as.items()
                       if isinstance(v, dict)} if isinstance(_as, dict) else {}
@@ -645,6 +674,7 @@ class MemorySystem:
             'fragments': self.fragments,
             'keys': self.keys,
             'digests': self.digests,
+            'archive': self.archive,
             'assoc': self.assoc,
             'next_id': self._next_id,
             # 第十轮：图的检索参数（弱边压制量是"学"出来的，重启不能丢）
@@ -735,6 +765,7 @@ class MemorySystem:
         self.fragments = []
         self.keys = []
         self.digests = {}
+        self.archive = []
         self.assoc = {}
         self._index = {}
         self._next_id = 1
@@ -1241,6 +1272,83 @@ class MemorySystem:
         except Exception:
             return False
 
+    # ------------------------------------------------ 第246轮：元记忆与冲突护栏
+    @classmethod
+    def classify_claim(cls, text):
+        """元记忆：这句话是「事实 / 偏好 / 推断」？返回 (claim_type, confidence)。
+
+        借鉴 Lysmor 的 memory_claim —— 三种话在记忆里不该同权：
+          · fact（"你说下午三点去拿快递"）0.90；
+          · preference（"你喜欢…/讨厌…"）0.80 —— 口味会变，不是铁律；
+          · inference（"大概/好像/可能…"）0.55（带"记不清/不确定"再降到 0.45）——
+            是猜的，召回时**必须带"是猜的"**，不能当成对方说过的原话复述。
+        纯规则、不调模型；老记忆没有这两个字段 ⇒ 一律按 fact / 1.0 处理（不惩罚）。
+        """
+        t = str(text or '')
+        if any(w in t for w in cls.CLAIM_INFERENCE_CUES):
+            if any(w in t for w in cls.CLAIM_UNCERTAIN_CUES):
+                return 'inference', 0.45
+            return 'inference', 0.55
+        if any(w in t for w in cls.CLAIM_PREFERENCE_CUES):
+            return 'preference', 0.80
+        return 'fact', 0.90
+
+    @classmethod
+    def claim_kind(cls, text):
+        """主张（对模式的断言）还是事件（发生过的一件事）？"""
+        s = str(text or '')
+        if any(w in s for w in cls.CLAIM_MARKERS):
+            return 'claim'
+        if cls.classify_claim(s)[0] == 'preference':
+            return 'claim'
+        return 'event'
+
+    @classmethod
+    def _claim_polarity(cls, text):
+        """正/负极性（粗规则：去掉"不错/特别"这类假否定后，带否定词 ⇒ neg）。"""
+        t = str(text or '').replace('不错', '').replace('特别', '')
+        return 'neg' if cls.CLAIM_NEG_RE.search(t) else 'pos'
+
+    @classmethod
+    def _claim_subject(cls, text):
+        """主题词集合：去掉极性/主张/程度词后剩下的双字切片（"我喜欢喝奶茶"→{喝奶,奶茶}）。"""
+        t = str(text or '')
+        for w in cls.CLAIM_STOP_WORDS:
+            t = t.replace(w, '')
+        t = re.sub(u'[^\u4e00-\u9fffA-Za-z0-9]+', '', t)
+        stop_chars = u'我你他她它的了啦啊呢吧吗呀哦嗯'
+        out = set()
+        for i in range(len(t) - 1):
+            bg = t[i:i + 2]
+            if bg[0] in stop_chars or bg[1] in stop_chars:
+                continue
+            out.add(bg)
+        return out
+
+    @classmethod
+    def claim_conflict(cls, old_text, new_text):
+        """旧记忆 vs 新记忆的冲突判定（借鉴 Lysmor persona_guard）。返回 '' / 'supersede' / 'tension'。
+
+          · 'supersede'：两边都是主张、同主题、反极性 ⇒ 新的保留，旧的标 superseded；
+          · 'tension'：新的是否定事件、旧的是肯定主张、同主题 ⇒ **不改写**主张，只记一次张力；
+          · ''：其余（事件之间永不矛盾；同极性不冲突）。
+        """
+        old_s, new_s = str(old_text or ''), str(new_text or '')
+        if not old_s or not new_s:
+            return ''
+        if not (cls._claim_subject(old_s) & cls._claim_subject(new_s)):
+            return ''
+        po, pn = cls._claim_polarity(old_s), cls._claim_polarity(new_s)
+        if po == pn:
+            return ''
+        old_claim = cls.claim_kind(old_s) == 'claim'
+        new_claim = cls.claim_kind(new_s) == 'claim'
+        if old_claim and new_claim:
+            return 'supersede'
+        if old_claim and not new_claim and pn == 'neg':
+            return 'tension'
+        return ''
+
     # ------------------------------------------------------------ 索引
     def _build_index(self):
         self._index = {}
@@ -1288,6 +1396,7 @@ class MemorySystem:
                     self.autosave()
                     return f
 
+            _claim_type, _claim_conf = self.classify_claim(s)
             frag = {
                 'id': self._next_id, 't': now, 'day': self._day_of(now),
                 'who': who, 'kind': kind, 'text': s, 'kw': kw, 'emotion': emotion,
@@ -1297,11 +1406,15 @@ class MemorySystem:
                 # ★ 第227轮：四类记忆的档位（瞬时 / 短期 / 长期 / 终身）
                 'tier': self._initial_tier(sal),
                 'rehearsals': 1, 'hits': 0, 'seen': now, 'norm': norm,
+                # ★ 第246轮：元记忆（事实 / 偏好 / 推断 + 置信度）
+                'claim_type': _claim_type, 'confidence': round(float(_claim_conf), 2),
             }
             self._next_id += 1
             self.fragments.append(frag)
             self._index_add(frag, len(self.fragments) - 1)
             self.add_assoc(kw)
+            if who == 'user':
+                self._reconcile_claims(frag, now, is_key=False)
             # ★ 第227轮：重要的话自动升成"关键记忆"（终身不遗忘）——
             #   `remember_key` 原来全仓零调用 ⇒ 关键记忆恒 0 条。
             if who == 'user' and self.looks_important(s):
@@ -1337,8 +1450,15 @@ class MemorySystem:
                 'salience': round(max(0.5, min(1.0, float(importance or 0.85))), 4),
                 'meta': dict(meta) if meta else {},
             }
+            # ★ 第246轮：元记忆（内在活动有自己的渲染口径，不加）
+            if str(kind) != 'inner':
+                _ct, _conf = self.classify_claim(s)
+                rec['claim_type'] = _ct
+                rec['confidence'] = round(float(_conf), 2)
             self._next_id += 1
             self.keys.append(rec)
+            if str(kind) != 'inner':
+                self._reconcile_claims(rec, now, is_key=True)
             if len(self.keys) > self.MAX_KEYS:
                 self.keys.sort(key=lambda k: (float(k.get('salience', 0.5)),
                                               float(k.get('last_at', 0))), reverse=True)
@@ -1348,6 +1468,57 @@ class MemorySystem:
         except Exception as e:
             _log.debug("memory_system 关键记忆写入失败（已忽略）: %s", e)
             return None
+
+    def _reconcile_claims(self, rec, now, is_key=False):
+        """第246轮：新入账的用户记忆 vs 已有记忆的冲突护栏（借鉴 Lysmor persona_guard）。
+
+        · 主张 vs 主张（同主题、反极性）⇒ 旧的标 superseded（`superseded_by` 指向新条目）；
+        · 否定事件 vs 肯定主张 ⇒ **不改写**主张，只记一条张力证据（`challenges`）；
+          同一主张攒够 `CLAIM_CHALLENGE_AT` 条才标 `challenged`、置信度 ×0.6；
+        · 事件之间永不互相取代（"那天"和"昨天"可以同时为真）。
+        只对用户的话生效（who == 'user' 的片段 / 非 inner 的关键记忆）。
+        """
+        try:
+            text = str(rec.get('text') or '')
+            if not text:
+                return
+            if self.claim_kind(text) != 'claim' and self._claim_polarity(text) != 'neg':
+                return          # 普通的肯定事件：既不取代谁、也不构成张力
+            now = float(now if now is not None else time.time())
+            if is_key:
+                kind = str(rec.get('kind') or '')
+                cands = [k for k in self.keys
+                         if k is not rec and str(k.get('kind')) == kind
+                         and not k.get('superseded')][-80:]
+            else:
+                cands = [k for k in self.keys
+                         if str(k.get('kind')) == 'user_told'
+                         and not k.get('superseded')][-80:]
+                cands += [f for f in self.fragments[-60:]
+                          if f is not rec and str(f.get('who')) == 'user'
+                          and not f.get('superseded')]
+            for c in cands:
+                rel = self.claim_conflict(c.get('text'), text)
+                if rel == 'supersede':
+                    c['superseded'] = True
+                    c['superseded_by'] = rec.get('id')
+                    c['superseded_at'] = now
+                    c['superseded_reason'] = '同主题主张冲突'
+                elif rel == 'tension':
+                    ch = list(c.get('challenges') or [])
+                    if rec.get('id') is not None and rec.get('id') not in ch:
+                        ch.append(rec.get('id'))
+                    c['challenges'] = ch[-self.CLAIM_TENSION_MAX:]
+                    if (len(c['challenges']) >= self.CLAIM_CHALLENGE_AT
+                            and not c.get('challenged')):
+                        c['challenged'] = True
+                        c['challenged_at'] = now
+                        try:
+                            c['confidence'] = round(float(c.get('confidence', 0.9)) * 0.6, 2)
+                        except Exception:
+                            c['confidence'] = 0.5
+        except Exception as e:
+            _log.debug("memory_system 冲突护栏异常（已忽略）: %s", e)
 
     # ------------------------------------------------------ 内在活动（第193轮）
     def note_inner(self, verb, who='ralsei', where='', now=None):
@@ -1472,8 +1643,9 @@ class MemorySystem:
             now = float(now if now is not None else time.time())
             cue_kw = self._kw_of(cue, limit=8)
             if not cue_kw:
-                # 没有线索：像人发呆一样，给出最近的印象
-                for f in reversed(self.fragments[-limit:]):
+                # 没有线索：像人发呆一样，给出最近的印象（被新主张取代的旧主张不算）
+                _live = [x for x in self.fragments if not x.get('superseded')]
+                for f in reversed(_live[-limit:]):
                     out.append(self._digest_item(f, 0.1, now))
                 return out
 
@@ -1553,6 +1725,8 @@ class MemorySystem:
             ranked = []
             for idx, src in frag_src.items():
                 f = self.fragments[idx]
+                if f.get('superseded'):
+                    continue      # 第246轮：被新主张取代的旧主张不再被想起
                 st = float(f.get('strength', 0.4))
                 sal = float(f.get('salience', 0.4))
                 try:
@@ -1569,6 +1743,8 @@ class MemorySystem:
             key_hits = []
             _probe = list(cue_kw) + list(kw_assoc)
             for k in self.keys:
+                if k.get('superseded'):
+                    continue      # 第246轮：被取代的旧主张不再被想起
                 t = str(k.get('text') or '')
                 # ★★★ 第193轮：内在活动只有「动词 + 地点」两个词，而没有人会在聊天时
                 #   说出"盘算"这两个字 ⇒ 只拿 `text` 匹配，它**永远召不回来**。
@@ -1591,6 +1767,10 @@ class MemorySystem:
                     'where': str(_km.get('where') or ''),
                     'who_meta': str(_km.get('who') or ''),
                     'score': 1.0, 'is_key': True,
+                    # ★ 第246轮：元记忆（推断要带"是猜的"；被挑战过的主张要留余地）
+                    'claim_type': k.get('claim_type') or 'fact',
+                    'confidence': k.get('confidence'),
+                    'challenged': bool(k.get('challenged')),
                 })
 
             for score, idx, src in ranked:
@@ -1627,9 +1807,11 @@ class MemorySystem:
                                 'text': str(self.digests.get(_day) or ''),
                                 'when': _day, 'day': _day, 'tod': '', 'score': 0.2,
                                 'is_digest': True})
-                elif self.fragments:
-                    _f = max(self.fragments, key=lambda x: float(x.get('t', 0) or 0))
-                    out.append(self._digest_item(_f, 0.2, now, direct=True))
+                else:
+                    _live = [x for x in self.fragments if not x.get('superseded')]
+                    if _live:
+                        _f = max(_live, key=lambda x: float(x.get('t', 0) or 0))
+                        out.append(self._digest_item(_f, 0.2, now, direct=True))
 
             # ④ 重排去重降冗余（MMR 式：说的是同一件事的只留一条；同日限 N 条）
             from memory_graph import MemoryGraph as _MG
@@ -1814,6 +1996,11 @@ class MemorySystem:
             it['direct'] = bool(direct)
         if match_kw:
             it['match_kw'] = match_kw
+        # ★ 第246轮：元记忆随召回条目带出（推断在渲染时要带"是猜的"）
+        if frag.get('claim_type'):
+            it['claim_type'] = frag.get('claim_type')
+        if frag.get('confidence') is not None:
+            it['confidence'] = frag.get('confidence')
         return it
 
     # ------------------------------------------------------------ 记错（第198轮）
@@ -1924,13 +2111,27 @@ class MemorySystem:
                 #   走样时加"好像"，并且**只用两类变换**：细节降级 / 时间漂移。
                 #   ★ 不做"把两件事混成一件"——那会改归属，容易变成编造。
                 mode = self.misfire_mode(it)
+                # ★ 第246轮（元记忆）：推断（confidence < 0.7）不能当"原话"复述；被否定事件
+                #   挑战过的主张要留余地。只在命中时才加尾注，普通片段输出逐字不变。
+                _hedge = ''
+                try:
+                    _conf = it.get('confidence')
+                    if it.get('challenged'):
+                        # 被 ≥2 条否定事件挑战过的主张：先提示"后来好像不是这样了"
+                        # （挑战会把 confidence 压到 0.6 倍，不能让它掉进"是猜的"那一档）
+                        _hedge = u'（不过后来好像不是这样了）'
+                    elif (str(it.get('claim_type') or '') == 'inference'
+                            or (isinstance(_conf, (int, float)) and float(_conf) < 0.7)):
+                        _hedge = u'（这句是猜的，不一定准）'
+                except Exception:
+                    _hedge = ''
                 if mode:
                     _stamp = self._misfire_shift(when, tod) if mode == 'timeshift' else stamp
                     _body = self._misfire_soften(body) if mode == 'soften' else body
-                    lines.append(u"· %s，%s好像说过「%s」%s"
-                                 % (_stamp or '以前', who, _body, hint))
+                    lines.append(u"· %s，%s好像说过「%s」%s%s"
+                                 % (_stamp or '以前', who, _body, hint, _hedge))
                 else:
-                    lines.append("· %s，%s说过「%s」%s" % (stamp or '以前', who, body, hint))
+                    lines.append("· %s，%s说过「%s」%s%s" % (stamp or '以前', who, body, hint, _hedge))
         return "\n".join(lines)
 
     def reconstruct_scene(self, cue, limit=6):
@@ -2032,6 +2233,7 @@ class MemorySystem:
                 if not protected and float(f.get('strength', 0.0)) < _floor:
                     stats['forgotten'] += 1
                     dropped.append(f)
+                    self._archive_fragment(f, now, 'forgotten')
                     continue
                 kept.append(f)
             # ★ 第227轮：细节忘了，梗概留下 —— 被忘掉的片段如果那天还没有日摘要，
@@ -2053,6 +2255,8 @@ class MemorySystem:
                                          (0.5 + float(f.get('salience', 0))),
                                          float(f.get('t', 0))), reverse=True)
                 stats['forgotten'] += len(kept) - self.MAX_FRAGMENTS
+                for _f in kept[self.MAX_FRAGMENTS:]:
+                    self._archive_fragment(_f, now, 'overflow')
                 kept = kept[:self.MAX_FRAGMENTS]
 
             self.fragments = kept
@@ -2079,6 +2283,23 @@ class MemorySystem:
         except Exception as e:
             _log.warning("遗忘周期异常（跳过本轮）: %s", e)
         return stats
+
+    def _archive_fragment(self, frag, now, reason='forgotten'):
+        """第246轮：忘掉 ≠ 物理删除 —— 移进归档（不参与召回/索引，可追溯）。
+
+        借鉴 Lysmor「归档不删」：被遗忘的片段从 `fragments` 移出（召回、索引、摘要
+        都不再碰它），但留一份带 `archived_at` / `archive_reason` 的副本在 `archive`；
+        超过 `MAX_ARCHIVE` 才丢最旧的。隐私清理（`reset_all`）会连归档一起清。
+        """
+        try:
+            rec = dict(frag)
+            rec['archived_at'] = float(now)
+            rec['archive_reason'] = str(reason)
+            self.archive.append(rec)
+            if len(self.archive) > self.MAX_ARCHIVE:
+                self.archive = self.archive[-self.MAX_ARCHIVE:]
+        except Exception as e:
+            _log.debug("memory_system 归档失败（已忽略）: %s", e)
 
     def _make_digest(self, frags):
         """把一天的片段压成一句"印象"：那天聊了什么 + 最难忘的一句。"""
@@ -2146,6 +2367,7 @@ class MemorySystem:
             'fragments': len(self.fragments),
             'keys': len(self.keys),
             'digests': len(self.digests),
+            'archive': len(self.archive),
             'assoc_keys': len(self.assoc),
             'short_term': len(self.short_term_memory),
             'interaction_history': len(self.long_term_memory.get('interaction_history') or []),
