@@ -1440,6 +1440,9 @@ class MemorySystem:
             frag['strength'] = round(max(0.0, min(1.0, f1)), 4)
             frag['rehearsals'] = int(frag.get('rehearsals', 0)) + 1
             frag['seen'] = float(now)
+            # ★ 第245轮：衰减时钟跟着一起归零 —— 强化后的强度从**现在**重新起算
+            #   （否则下一拍会拿旧的 `decay_at` 把刚强化的强度按更长的区间衰减）。
+            frag['decay_at'] = float(now)
             # ★ 第227轮：复述够多 ⇒ 升一档（瞬时→短期→长期→终身）。
             #   终身记忆不再衰减、不再被忘（`TIER_TAU['permanent'] is None`）。
             _t = self.tier_of(frag)
@@ -1979,6 +1982,13 @@ class MemorySystem:
             today = self._day_of(now)
 
             # ① 强度衰减（艾宾浩斯式）：按**记忆档位**取时间常数，显著度做"侧重点"加权
+            # ★★ 第245轮（全量审查 · 高）：衰减基准必须是**上次衰减到的时刻**
+            #   （`decay_at`），不是 `seen`。`update()` 每 10 秒调一次本函数，
+            #   而 `seen` 只在写入 / 复习时更新 ⇒ 原来每拍都拿 `now - seen` 去乘
+            #   **已经衰减过的** `strength` ⇒ 衰减被反复叠乘（10 秒一拍 = 一天被乘
+            #   几千次，几分钟就把几天的记忆抹成 0）。改成逐段衰减：本次只乘
+            #   `exp(-(now - decay_at)/tau)`，逐次相乘 == 一次衰减到同一时刻（数学等价）。
+            #   首次（无 `decay_at`）回落 `seen`/`t` ⇒ **单次结果与原来逐值相同**。
             for f in self.fragments:
                 try:
                     _tier = self.tier_of(f)
@@ -1987,10 +1997,11 @@ class MemorySystem:
                         continue          # 终身记忆：不衰减
                     st = float(f.get('strength', 0.4))
                     sal = float(f.get('salience', 0.4))
-                    last = float(f.get('seen') or f.get('t') or now)
+                    last = float(f.get('decay_at') or f.get('seen') or f.get('t') or now)
                     dt = max(0.0, now - last)
                     tau = _tau * (0.5 + sal)
                     f['strength'] = round(max(0.0, st * math.exp(-dt / tau)), 4)
+                    f['decay_at'] = now
                 except Exception:
                     continue
 

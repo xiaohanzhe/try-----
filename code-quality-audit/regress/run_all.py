@@ -6719,6 +6719,23 @@ SUITES = [
                 '★ K 自检 4：main.py 无 BOM · 判据名无重复 · 条数固定 44（在自身追加前评估 = 44，总 46）· 零外部盘。'
                 '零网络、零 Qt 构造、零外部盘。',
     },
+    {
+        'id': 'check245',
+        'script': os.path.join(ROOT, 'code-quality-audit',
+                               '第245轮-模块层审查修复', '_tools', 'check245.py'),
+        'offscreen': False,
+        'desc': '第245轮：**全量审查后的第三批 bug 修复**（modules 层 5 处 + main.py 1 处）。'
+                'A memory_system.forget_cycle：衰减基准记 `decay_at`（原来用只在写入/复习时更新的 `seen` ⇒ update() 每 10s 一拍把已衰减的 strength 再乘一遍衰减、叠乘成灾；'
+                '行为：单次与旧公式逐值一致 / 同刻重复幂等 / 两段≈一段 / _reinforce 归零 decay_at / 强化后只按 10s 衰减）· '
+                'B npc_intent / npc_roam 时段小时改**本地时钟** `_local_hour`（原来 `now%86400/3600` 是 UTC ⇒ Asia/Shanghai 偏 8 小时；'
+                '行为：localtime 小时 / 24 整点同源 / 本地 22:00=night 12:00=day / 坏输入 12.0 / decide 传给 phase_of 的是本地小时）· '
+                'C main.py 读回的 roam 继承当前 `NPC_AUTONOMOUS_MOVE`（关 ⇒ clear()；原来照搬书里的 enabled ⇒ 关了还自己挪窝）· '
+                'D dr_textbox.paint_dark_box_scaled：未缩放几何跑 darkbox_blits 再整体过 _m（原来把已乘倍率的边界传进去又只补乘带厚/角块 ⇒ 偏移没按倍率；'
+                '行为：s=1 与原版逐值等价 / s=2 顶带 x=64 / 右下角 (1178,378) / 全部矩形在放大外框内）· '
+                'E scene_controller.context_snapshot 的 ctx["mood"] 补探 `get_current_emotion()`（原来只探全仓不存在的 current_mood / get_mood ⇒ 恒 None；含真 EmotionSystem）。'
+                '★ K 自检 4：改过的 6 个文件无 BOM · 判据名无重复 · 条数固定 24（在自身追加前评估 = 24，总 26）· 零外部盘。'
+                '零网络、零外部盘。',
+    },
 ]
 # ---------------------------------------------------------------- 归一化
 _TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[,.]\d+)?')

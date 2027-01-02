@@ -35,6 +35,7 @@ import ast
 import io
 import os
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -290,21 +291,34 @@ print('G 时段同源：_phase_name() 与 npc_intent.phase_of() 逐时同值')
 print('=' * 74)
 
 _DAY = 86400.0
+
+
+def _at(h, day=1):
+    """**本地时钟** `day` 日 `h:00` 的 epoch 秒。
+
+    ★ 第245轮：时段口径已从 UTC 改成**本地时钟**（`npc_intent._local_hour` /
+      `npc_roam._local_hour`）⇒ 夹具必须按本地整点造时间戳（`time.mktime` 吃
+      本地时间），不能再用 `86400 + h*3600`（那是 UTC 整点，本地偏 8 小时）。
+      判据本意不变：逐时同值 / 5 点不是 day / 四个时段齐。
+    """
+    return time.mktime((2026, 1, day, int(h), 0, 0, 0, 0, -1))
+
+
 _diffs = []
 for h in range(24):
-    _now = _DAY + h * 3600.0
+    _now = _at(h)
     a, b = R._phase_name(_now), NI.phase_of(h)
     if a != b:
         _diffs.append((h, a, b))
 check('G1 ★ 24 个整点逐时同值（防悄悄漂移）', not _diffs, '差异=%s' % (_diffs[:5] or '无'))
 
 # ★ 负控制：故意错一小时的写法必须被判不同
-_now5 = _DAY + 5 * 3600.0
+_now5 = _at(5)
 check('G1n 负控制：把 5 点错当成 day 必须与人设层判"不同"',
       R._phase_name(_now5) != 'day', '5点=%s' % R._phase_name(_now5))
 
 check('G2 PHASES 覆盖四个时段且与 intent 同名',
-      set(R._phase_name(_DAY + h * 3600.0) for h in range(24))
+      set(R._phase_name(_at(h)) for h in range(24))
       == set(NI.PHASES.keys()), '')
 
 # ================================================================ H
@@ -643,7 +657,7 @@ check('J6 ★ 决策结果 = 他现在待的地方 ⇒ `(None, \'already\')`（�
 
 # ---- J7 ★★★ 零回归：`enabled=False` 时**就寝也一个字节都不改** ----
 _DAY = 86400.0
-_NIGHT = _DAY * 3 + 22 * 3600.0            # 冻时段：第3天 22:00（`night`）
+_NIGHT = time.mktime((2026, 1, 3, 22, 0, 0, 0, 0, -1))   # 冻时段：第3天**本地** 22:00（`night`）
 check('J7p 前置：冻的那个时刻确实是 `night`（否则 J7 测的不是就寝路径）',
       R._phase_name(_NIGHT) == 'night', 'phase=%s' % R._phase_name(_NIGHT))
 

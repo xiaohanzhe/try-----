@@ -48,6 +48,7 @@ NPC 的意图只由 **他自己的人设 + 熟络度 + 场景特质 + 时间** �
 import collections
 import hashlib
 import random
+import time
 
 # ---------------------------------------------------------------- 常量
 
@@ -115,6 +116,21 @@ EXPLORE_MAX = 1.8
 DEFAULT_PLAN_DAYS = 1            # 规划只看今天（L5：下次决策读上次结果，不是排 7 天）
 
 # ---------------------------------------------------------------- 时间
+
+
+def _local_hour(now):
+    """`now`（epoch 秒）→ **本地时钟**的小时数（含小数）。
+
+    ★★ 第245轮（全量审查 · 中）：原来 `(now % 86400) / 3600` 取的是 **UTC** 小时
+      ⇒ 在 Asia/Shanghai 整体偏 8 小时（本地 22:00 被判成 14:00 = `day`，
+      "夜里回家"全都落在白天）。全仓别处（`ai_driver` / `pet_ai` /
+      `dialogue_system` / `main`）都用 `time.localtime()`，这里对齐同一条口径。
+    """
+    try:
+        t = time.localtime(float(now))
+        return t.tm_hour + (t.tm_min * 60.0 + t.tm_sec) / 3600.0
+    except (TypeError, ValueError, OverflowError, OSError):
+        return 12.0
 
 
 def phase_of(hour):
@@ -306,7 +322,8 @@ def decide(npc_id, now, *, phase=None, traits=None, familiar=0.0,
 
     返回 `Intent`。
     """
-    ph = phase or phase_of(((float(now) % 86400.0) / 3600.0))
+    # ★ 第245轮：时段按**本地时钟**取（`_local_hour`），不是 UTC。
+    ph = phase or phase_of(_local_hour(now))
     traits = list(traits or ())
     reach = [s for s in (reachable or ()) if isinstance(s, str) and s.strip()]
 

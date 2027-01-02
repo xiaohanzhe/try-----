@@ -785,6 +785,10 @@ class SceneController(object):
             # 心情：emotion_system 的 API 面在不同轮次有变动，这里用**鸭子类型**
             # 探测（有 current_mood 属性或 get_mood() 方法都接受），探测不到就
             # 保持 None —— 不去猜、不去造。
+            # ★★ 第245轮（全量审查 · 中）：真源是 `EmotionSystem.get_current_emotion()`
+            #   → `(主导情绪, 强度)`；`current_mood` / `get_mood()` 全仓都不存在 ⇒
+            #   原来这两条探测恒落空、`ctx['mood']` 恒 None（`when_mood` 规则永不命中）。
+            #   新增第三条探测（排在最后，前两条兼容面保持原样）。
             emo = self.p.__dict__.get('emotion_system')
             if emo is not None:
                 mood = getattr(emo, 'current_mood', None)
@@ -793,6 +797,15 @@ class SceneController(object):
                     if callable(getter):
                         try:
                             mood = getter()
+                        except Exception:
+                            mood = None
+                if not (isinstance(mood, str) and mood):
+                    getter = getattr(emo, 'get_current_emotion', None)
+                    if callable(getter):
+                        try:
+                            got = getter()
+                            if isinstance(got, (tuple, list)) and got:
+                                mood = got[0]
                         except Exception:
                             mood = None
                 if isinstance(mood, str) and mood:

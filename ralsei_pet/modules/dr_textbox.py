@@ -283,26 +283,30 @@ def paint_dark_box_scaled(painter, x1, y1, x2, y2, frame, scale, sprites=None):
         return int(round(float(v) * s))
 
     sp = sprites or default_sprites()
-    # 黑底：四边各内缩 BLACK_INSET × s（与原式同构，只是每项都过 _m）
-    painter.fillRect(QRect(_m(x1) + _m(BLACK_INSET), _m(y1) + _m(BLACK_INSET),
+    # 黑底：按**未缩放**几何算完再整体乘倍率（与 paint_dark_box 同构）
+    painter.fillRect(QRect(_m(x1 + BLACK_INSET), _m(y1 + BLACK_INSET),
                            max(0, _m((x2 - x1) - 2 * BLACK_INSET)),
                            max(0, _m((y2 - y1) - 2 * BLACK_INSET))),
                      QColor(0, 0, 0))
-    # 框体：先把矩形边界映射到缩放后坐标，再跑**同一套** darkbox_blits
-    for item in darkbox_blits(_m(x1), _m(y1), _m(x2), _m(y2), frame):
+    # 框体：几何在**未缩放**空间里跑同一套 darkbox_blits（BAND / CORNER_SIZE /
+    # BLACK_INSET 都是未缩放常量 ⇒ 位置与宽高口径一致），再把每个矩形整体过 _m。
+    # ★★ 第245轮（全量审查 · 中）：原来把**已乘倍率**的边界传进 darkbox_blits、
+    #   再只把带厚/角块宽高补乘一次 ⇒ 偏移量没按倍率（`x1*s + BAND` 而不是
+    #   `x1*s + BAND*s`、右角 `x2*s + 1 - CORNER_SIZE` 而不是 `- CORNER_SIZE*s`）
+    #   ⇒ s≠1 时框体错位/重叠（"二次缩放"）。现在所有偏移都来自未缩放几何、
+    #   统一过 `_m`；s == 1.0 时 `_m(v) == v` ⇒ 与 `paint_dark_box` 仍逐值等价。
+    for item in darkbox_blits(x1, y1, x2, y2, frame):
         kind = item[0]
         r = item[1]
         if kind == 'fill':
             continue
-        # 注意：darkbox_blits 内部的 BAND/CORNER_SIZE 是**未缩放**常量，
-        # 直接拿来当像素宽高会偏小 ⇒ 这里按倍率补回（带厚 × s、角块 × s）。
         if kind in ('top', 'top_v'):
-            rect = QRect(int(r[0]), int(r[1]), int(r[2]), _m(BAND))
+            rect = QRect(_m(r[0]), _m(r[1]), _m(r[2]), _m(BAND))
         elif kind in ('left', 'left_h'):
-            rect = QRect(int(r[0]), int(r[1]), _m(BAND), int(r[3]))
+            rect = QRect(_m(r[0]), _m(r[1]), _m(BAND), _m(r[3]))
         else:
             _cs = _m(CORNER_SIZE)
-            rect = QRect(int(r[0]), int(r[1]), _cs, _cs)
+            rect = QRect(_m(r[0]), _m(r[1]), _cs, _cs)
         if kind == 'top':
             pm = sp.top(False)
         elif kind == 'top_v':

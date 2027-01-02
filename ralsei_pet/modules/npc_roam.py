@@ -55,6 +55,7 @@
 import collections
 import hashlib
 import math
+import time
 
 
 def _sha256_hex(b):
@@ -403,16 +404,28 @@ def step(state, now, *, decide_fn=None, roster=None, traits_of=None,
     return out
 
 
+def _local_hour(now):
+    """`now`（epoch 秒）→ **本地时钟**的小时数（含小数）。
+
+    ★★ 第245轮（全量审查 · 中）：原来 `(now % 86400) / 3600` 取的是 **UTC** 小时
+      ⇒ 在 Asia/Shanghai 整体偏 8 小时（本地 22:00 被判成 14:00 = `day`，
+      就寝 / 夜里回家全都落在白天）。全仓别处都用 `time.localtime()`，这里对齐。
+    """
+    try:
+        t = time.localtime(float(now))
+        return t.tm_hour + (t.tm_min * 60.0 + t.tm_sec) / 3600.0
+    except (TypeError, ValueError, OverflowError, OSError):
+        return 12.0
+
+
 def _phase_name(now):
     """本模块**自带**的时段名（★ 不 import `npc_intent` —— 零依赖纪律）。
 
     ★ 与 `npc_intent.PHASES` **同值**是刻意的：两边都只是"倾向"，
       真源在各自的模块里；由 `check79` 断言两者**逐字相等**（防悄悄漂移）。
+    ★ 第245轮：小时改取**本地时钟**（`_local_hour`）。
     """
-    try:
-        h = (float(now) % 86400.0) / 3600.0
-    except (TypeError, ValueError):
-        h = 12.0
+    h = _local_hour(now)
     if 5 <= h < 8:
         return 'dawn'
     if 8 <= h < 17:

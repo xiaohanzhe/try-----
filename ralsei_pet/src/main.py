@@ -4250,6 +4250,13 @@ class RalseiPet(QMainWindow):
         #   的人偷偷打开（书里那份的 `enabled` 忠实于写盘时）。
         _roam_from_book = getattr(self.npc_plan_book, 'roam', None)
         if _roam_from_book is not None:
+            # ★ 第245轮（全量审查 · 中）：开关一律**继承当前**（与下面差事看板同一口径）——
+            #   原来照搬书里的 `enabled` ⇒ 上次开着时存下的 `stays` 在本次把
+            #   `NPC_AUTONOMOUS_MOVE` 关掉后照样生效（"关了还自己挪窝"）。
+            #   关掉 ⇒ 驻留表清空（= 全体回站位表，与新建空表逐字相同）。
+            _roam_from_book.enabled = bool(RalseiPet.NPC_AUTONOMOUS_MOVE)
+            if not _roam_from_book.enabled:
+                _roam_from_book.clear()
             self.npc_roam = _roam_from_book
         elif self.npc_roam is not None:
             # 书里没有驻留表（首次运行 / 版本不符）⇒ 把**新建的**空表放进书，
